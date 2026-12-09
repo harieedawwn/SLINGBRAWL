@@ -2,6 +2,8 @@ import type { BossDef, EnemyDef, GameData } from '../../data/schema';
 import { Combat } from '../combat/combat';
 import { Skills } from '../heroes/skills';
 import { SandboxWaves } from '../enemies/waves';
+import { newMods, type HitMod } from '../relics/mods';
+import { Run } from '../run/run';
 import { EventBus, type HitStopKind } from '../events';
 import { hashSnapshot } from './hash';
 import { Rng } from './rng';
@@ -18,6 +20,8 @@ export interface GameOptions {
   combat?: boolean;
   /** Spawn endless sandbox waves (needs combat). */
   waves?: boolean;
+  /** Real run loop: staged waves, draft, rest stop, relics (needs combat). */
+  run?: boolean;
 }
 
 const MAX_SUBSTEPS_PER_STEP = 64;
@@ -41,11 +45,21 @@ export class Game {
   readonly bal: GameData['balance'];
   readonly combat: Combat | undefined;
   readonly waves: SandboxWaves | undefined;
+  /** Run loop (waves, draft, relics); undefined in sandbox and physics tests. */
+  readonly run: Run | undefined;
+  /** Stat modifiers written by relics. */
+  readonly mods = newMods();
+  /** Direct-hit adjusters registered by relics and the run. */
+  hitMods: HitMod[] = [];
+  /** Shots whose heroes break enemy shields (giant marble). */
+  readonly shieldBreak = new Set<number>();
   /** Hero skills, statuses and their timers. */
   readonly skills: Skills;
   /** Shared squad HP bar; `shield` soaks damage first. */
   readonly team = { hp: 0, max: 0, shield: 0 };
-  private readonly squadIds: string[];
+  readonly squadIds: string[];
+  readonly seed: number;
+  readonly biomeId: string;
   private readonly h: number;
   private acc = 0;
   private idSeq = 0;
@@ -54,12 +68,14 @@ export class Game {
 
   constructor(readonly data: GameData, seed: number, opts: GameOptions = {}) {
     this.bal = data.balance;
+    this.seed = seed;
     this.h = 1 / this.bal.physics.substepHz;
     this.rng = new Rng(seed);
     this.time = new TimeState(this.bal.time);
     const biomeId = opts.biome ?? this.bal.run.biomes[0];
     const biome = data.biomes.find((b) => b.id === biomeId);
     if (!biome) throw new Error(`createGame: không có biome "${biomeId}"`);
+    this.biomeId = biomeId;
     this.world = createWorld(biome, this.rng, () => ++this.idSeq);
     const squadIds = opts.squad ?? data.heroes.filter((x) => x.starter).slice(0, 3).map((x) => x.id);
     squadIds.forEach((id, i) => {
@@ -76,6 +92,7 @@ export class Game {
     if (opts.combat) this.combat = new Combat(this);
     if (opts.combat && opts.waves) this.waves = new SandboxWaves(this, biomeId);
     this.skills = new Skills(this);
+    if (opts.combat && opts.run) this.run = new Run(this, biomeId);
   }
 
   // ---------- commands ----------
@@ -83,6 +100,7 @@ export class Game {
   /** Slingshot a hero. `power` is 0..1 (pull length mapped by the view). Returns false if refused. */
   launch(heroId: string, dirX: number, dirZ: number, power: number): boolean {
     if (this.paused || this.charges < 1 || this.combat?.over) return false;
+    if (this.run && this.run.phase !== 'fight') return false;
     const b = this.heroBody(heroId);
     if (!b || b.shotId !== 0) return false;
     const len = Math.sqrt(dirX * dirX + dirZ * dirZ);
@@ -119,8 +137,17 @@ export class Game {
     }
     this.charges = this.bal.charges.max; this.chargeProgress = 0;
     this.team.hp = this.team.max; this.team.shield = 0;
-    this.combat?.reset(); this.waves?.reset(); this.skills.reset();
+    this.combat?.reset(); this.waves?.reset(); this.skills.reset(); this.run?.restart();
     this.time.hitStop = 0;
+  }
+
+  /** Apply relic mass changes to the hero bodies. */
+  applyHeroMods(): void {
+    for (const b of this.world.bodies) {
+      if (b.kind !== 'hero') continue;
+      const def = this.data.heroes.find((d) => d.id === b.defId);
+      if (def) b.mass = def.stats.mass * this.bal.physics.heroMass * this.mods.heroMassMul;
+    }
   }
 
   select(heroId: string): void {
@@ -215,7 +242,7 @@ export class Game {
       })),
       team: { hp: this.team.hp, max: this.team.max, shield: this.team.shield, over: this.combat?.over ?? false },
       projectiles: this.combat?.projectileSnaps() ?? [],
-      wave: this.waves?.wave ?? 0,
+      wave: this.run?.waveNo ?? this.waves?.wave ?? 0,
       rng: this.rng.state,
     };
   }
@@ -229,6 +256,7 @@ export class Game {
     this.t += dt;
     this.regenCharges(dt);
     this.waves?.update(dt);
+    this.run?.update(dt);
     this.combat?.update(dt);
     this.skills.update(dt);
     const bodies = this.world.bodies;
@@ -249,8 +277,9 @@ export class Game {
     const c = this.bal.charges;
     if (this.charges >= c.max) { this.chargeProgress = 0; return; }
     this.chargeProgress += dt;
-    if (this.chargeProgress >= c.regen) {
-      this.chargeProgress -= c.regen;
+    const need = c.regen * this.mods.chargeRegenMul;
+    if (this.chargeProgress >= need) {
+      this.chargeProgress -= need;
       this.charges += 1;
       this.events.emit('charge', { charges: this.charges, reason: 'regen' });
     }
@@ -274,6 +303,7 @@ export class Game {
     const drag = b.kind === 'hero' ? phys.drag : (b.knock > 0 || !b.driven ? phys.enemyDrag : null);
     if (drag && (b.vx !== 0 || b.vz !== 0)) {
       let fm = this.world.friction * this.zoneFrictionMul(b);
+      if (b.kind === 'hero') fm *= this.mods.heroFrictionMul;
       const shot = b.shotId ? this.shots.get(b.shotId) : undefined;
       if (shot?.overtime) fm *= this.bal.shot.overtimeDrag;
       const sp = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
@@ -312,7 +342,7 @@ export class Game {
     const hx = this.world.w / 2;
     const hz = this.world.d / 2;
     const phys = this.bal.physics;
-    const e = b.kind === 'hero' ? Math.min(1, phys.restitution.wall * b.bounce) : phys.restitution.enemyWall;
+    const e = b.kind === 'hero' ? Math.min(Math.max(1, this.mods.bounceMul), phys.restitution.wall * b.bounce * this.mods.bounceMul) : phys.restitution.enemyWall;
     const hit = (nx: number, nz: number, vn: number): void => {
       if (vn < 0.5) return;
       this.countBounce(b);
@@ -351,7 +381,7 @@ export class Game {
       b.z = bp.z + nz * min;
       const vn = b.vx * nx + b.vz * nz;
       if (vn >= 0) continue;
-      const k = b.kind === 'hero' ? 1 + bp.boost : 1 + this.bal.physics.restitution.enemyWall;
+      const k = b.kind === 'hero' ? 1 + bp.boost * this.mods.bounceMul : 1 + this.bal.physics.restitution.enemyWall;
       b.vx -= vn * k * nx;
       b.vz -= vn * k * nz;
       if (-vn >= 0.5) {
@@ -438,6 +468,7 @@ export class Game {
       hero.vz = dz * target;
     }
     enemy.knock = combat.knockTime;
+    if (this.mods.knockbackMul !== 1) { enemy.vx *= this.mods.knockbackMul; enemy.vz *= this.mods.knockbackMul; }
     const shot = this.shotOf(hero);
     this.events.emit('enemyHit', {
       shotId: shot?.id ?? 0, chain: shot?.chain ?? 0, heroId: hero.defId, heroBodyId: hero.id,

@@ -6,7 +6,7 @@ import { t, tList } from './i18n';
 import { IconClose } from './icons';
 import { useStore, type Store } from './store';
 
-export function StartCard({ store, onPlay }: { store: Store; onPlay(): void }) {
+export function StartCard({ store, onPlay, onNew }: { store: Store; onPlay(): void; onNew(): void }) {
   const s = useStore(store);
   const lines = tList('tutorial').slice(0, 3);
   return (
@@ -14,20 +14,8 @@ export function StartCard({ store, onPlay }: { store: Store; onPlay(): void }) {
       <div class="card" role="dialog" aria-modal="true" aria-label="SLINGBRAWL">
         <h1 class="wordmark">SLINGBRAWL</h1>
         <ul class="card__list">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
-        <button type="button" class="cta" id="btn-play" onClick={onPlay}>{t('title.play')}</button>
-      </div>
-    </div>
-  );
-}
-
-export function GameOverCard({ store, onRestart }: { store: Store; onRestart(): void }) {
-  const s = useStore(store);
-  return (
-    <div class="overlay overlay--over" hidden={!s.over || s.rotate}>
-      <div class="card" role="dialog" aria-modal="true" aria-label={t('result.lose')}>
-        <h2 class="card__title">{t('result.lose')}</h2>
-        <p class="card__sub num">{t('hud.overSub', { wave: s.wave, kills: s.kills, best: s.best })}</p>
-        <button type="button" class="cta" id="btn-retry" onClick={onRestart}>{t('result.retry')}</button>
+        <button type="button" class="cta" id="btn-play" onClick={onPlay}>{s.hasSave ? t('title.continue') : t('title.play')}</button>
+        {s.hasSave ? <button type="button" class="btn btn--new" id="btn-new" onClick={onNew}>{t('title.newRun')}</button> : null}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { h, render } from 'preact';
 import './ui/styles.css';
 import { createGame } from './core/sim';
+import { readSave, type SaveStore } from './core/run';
 import { getData } from './data';
 import { Sfx, bindAudio } from './audio';
 import { Boot } from './platform/boot';
@@ -12,7 +13,8 @@ import { App } from './ui/app';
 import { FxLayer } from './ui/fx';
 import { t, tList } from './ui/i18n';
 import { mountDevSquad, readSquad } from './ui/devsquad';
-import { Store } from './ui/store';
+import { relicView } from './ui/draft/relics';
+import { EMPTY_RUN, Store, type RunView } from './ui/store';
 import type { HudRefs } from './ui/hud';
 import { Input } from './view3d/input';
 import { bindJuice } from './view3d/juice';
@@ -31,7 +33,17 @@ Boot.guard(() => {
   const bal = data.balance;
   const biomeId = bal.run.biomes[0] ?? 'san_thuong';
   const seed = (Date.now() >>> 0) ^ 0x5b1d;
-  const game = createGame(data, seed, { biome: biomeId, combat: true, waves: true, squad: readSquad(data) });
+  const ls: SaveStore = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage full or blocked: the run just won't resume */ } },
+    remove: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+  const found = readSave(ls);
+  const save = found && data.biomes.some((b) => b.id === found.biome) && found.squad.every((id) => data.heroes.some((h) => h.id === id)) ? found : null;
+  const game = createGame(data, save?.seed ?? seed, { biome: save?.biome ?? biomeId, combat: true, run: true, squad: save?.squad ?? readSquad(data) });
+  const run = game.run!;
+  run.storage = ls;
+  if (save) run.restore(save);
   game.pause(true);
 
   const app = document.getElementById('app')!;
@@ -51,14 +63,13 @@ Boot.guard(() => {
     started: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
     selected: game.selected,
     heroes: squad.map((b) => ({ id: b.defId, name: data.heroes.find((d) => d.id === b.defId)?.name ?? b.defId, img: '', busy: false })),
-    wave: 1, waveTotal: bal.run.wavesPerBiome, hp: hpMax, hpMax, best: 1, kills: 0, hint: tut[0] ?? '', over: false,
+    wave: 1, waveTotal: run.waveTotal, hp: hpMax, hpMax, best: 1, kills: 0, hint: tut[0] ?? '', result: '', hasSave: save !== null, run: EMPTY_RUN,
   });
   const refs: HudRefs = { pips: null, top: null, bottom: null };
   let launches = 0;
 
-  let kills = 0; let best = 1; let overFor = 0;
-  game.events.on('kill', () => { kills++; });
-  game.events.on('chain', (e) => { best = Math.max(best, e.chain); });
+  let endFor = 0;
+  game.events.on('waveEnd', (e) => { fx.float(app.clientWidth / 2, app.clientHeight * 0.4, t('draft.waveDone', { n: ((e.wave - 1) % bal.run.wavesPerBiome) + 1 }), 'big'); });
   game.events.on('teamHit', () => {
     const el = refs.top?.querySelector('.teamhp'); if (!el) return;
     el.classList.remove('hit'); void (el as HTMLElement).offsetWidth; el.classList.add('hit');
@@ -76,10 +87,27 @@ Boot.guard(() => {
   const skillFx = new SkillFx(view, game.events);
   mountDevSquad(data, squad.map((b) => b.defId));
   const restart = (): void => {
-    game.reset(); kills = 0; best = 1; overFor = 0;
-    store.set({ over: false, kills: 0, best: 1, hp: game.team.max, wave: 1 });
+    game.reset(); endFor = 0;
+    store.set({ result: '', hasSave: false, hp: game.team.max });
     syncRun();
   };
+  const viewOf = (): RunView => {
+    const phase = run.phase;
+    return {
+      phase, coins: run.coins, boss: run.isBossWave,
+      relics: run.relics.map((id) => relicView(data, id)),
+      offers: run.offers.map((id) => relicView(data, id)),
+      rerollCost: run.rerollPrice, skipGold: bal.run.skipCoins,
+      restOffer: run.restOffer ? relicView(data, run.restOffer) : null, restPrice: run.restPrice,
+      healPct: bal.run.restStop.healPct, boostPct: bal.run.restStop.heroDmgPct,
+      stats: {
+        wave: phase === 'won' ? run.waveTotal : run.waveIdx, waveTotal: run.waveTotal, kills: run.stats.kills,
+        bestChain: run.stats.bestChain, time: run.stats.time, reward: run.coins,
+      },
+    };
+  };
+  let seenVersion = -1;
+  let lastWave = -1;
 
   const syncRun = (): void => {
     const blocked = !store.state.started || store.state.paused || store.state.rotate;
@@ -88,7 +116,7 @@ Boot.guard(() => {
     if (blocked) input.cancel();
   };
   const input = new Input(canvas, game, view, {
-    canAim: () => store.state.started && !store.state.paused && !store.state.rotate,
+    canAim: () => store.state.started && !store.state.paused && !store.state.rotate && run.phase === 'fight',
     uiScale: () => uiScale,
     onAimStart: () => sfx.aimStart(),
     onAim: (p) => sfx.aim(p),
@@ -101,20 +129,30 @@ Boot.guard(() => {
   });
 
   const pause = (on: boolean): void => { store.set({ paused: on }); syncRun(); };
+  const start = (): void => {
+    sfx.init();
+    if (Boot.env.touch && fullscreenSupported) void enterFullscreen();
+    store.set({ started: true, paused: false }); syncRun();
+  };
   render(h(App, {
     store, refs, charges: bal.charges.max,
     hud: { select: (id: string) => game.select(id), pause: () => pause(true) },
     pause: {
       resume: () => pause(false),
       fullscreen: () => { void enterFullscreen(); },
-      quit: () => { store.set({ paused: false, started: false }); syncRun(); },
+      quit: () => { store.set({ paused: false, started: false }); restart(); },
+    },
+    run: {
+      pick: (id) => { run.pick(id); },
+      reroll: () => { run.reroll(); },
+      skip: () => { run.skip(); },
+      restHeal: () => { run.restHeal(); },
+      restBuy: () => { run.restBuy(); },
+      restBoost: (id) => { run.restBoost(id); },
     },
     onRestart: restart,
-    onPlay: () => {
-      sfx.init();
-      if (Boot.env.touch && fullscreenSupported) void enterFullscreen();
-      store.set({ started: true, paused: false }); syncRun();
-    },
+    onNew: () => { restart(); start(); },
+    onPlay: start,
   }), document.getElementById('ui')!);
 
   // ---------- layout ----------
@@ -173,10 +211,16 @@ Boot.guard(() => {
     const busy = (id: string): boolean => snap.bodies.some((b) => b.kind === 'hero' && b.defId === id && b.shotId !== 0);
     const heroes = store.state.heroes;
     if (heroes.some((hc) => hc.busy !== busy(hc.id))) store.set({ heroes: heroes.map((hc) => ({ ...hc, busy: busy(hc.id) })) });
-    if (snap.team.over) { overFor += dt; } else overFor = 0;
+    if (run.over) endFor += dt; else endFor = 0;
+    if (run.version !== seenVersion) { seenVersion = run.version; store.set({ run: viewOf() }); }
+    if (run.waveIdx !== lastWave && run.phase === 'fight') {
+      lastWave = run.waveIdx;
+      if (run.isBossWave) fx.float(app.clientWidth / 2, app.clientHeight * 0.38, t('hud.bossWave'), 'big');
+    }
     store.set({
-      selected: snap.selected, best, kills, hp: snap.team.hp, hpMax: snap.team.max,
-      wave: Math.max(1, ((snap.wave - 1) % bal.run.wavesPerBiome) + 1), over: overFor > 0.9,
+      selected: snap.selected, best: run.stats.bestChain, kills: run.stats.kills, hp: snap.team.hp, hpMax: snap.team.max,
+      wave: Math.min(run.waveTotal, run.waveIdx + 1), waveTotal: run.waveTotal,
+      result: run.phase === 'won' && endFor > 0.6 ? 'won' : run.phase === 'lost' && endFor > 0.9 ? 'lost' : '',
     });
     const hpEl = refs.top?.querySelector('.teamhp');
     if (hpEl) hpEl.classList.toggle('low', snap.team.hp / Math.max(1, snap.team.max) < 0.3);

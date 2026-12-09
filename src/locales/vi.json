@@ -5,7 +5,8 @@
  "title": {
   "play": "Chơi ngay",
   "continue": "Tiếp tục lượt chơi",
-  "settings": "Cài đặt"
+  "settings": "Cài đặt",
+  "newRun": "Lượt chơi mới"
  },
  "hub": {
   "start": "Vào trận",
@@ -39,7 +40,9 @@
   "kills": "Đã hạ {n}",
   "killsShort": "Hạ {n}",
   "pause": "Tạm dừng",
-  "overSub": "Đợt {wave} · {kills} quái đã hạ · chuỗi x{best}"
+  "overSub": "Đợt {wave} · {kills} quái đã hạ · chuỗi x{best}",
+  "coins": "{n} Xu",
+  "relics": "{n} thẻ"
  },
  "float": {
   "wall": "Nảy tường!",
@@ -61,14 +64,17 @@
   "waveDone": "Qua đợt {n}!",
   "reroll": "Đổi thẻ ({cost} Xu)",
   "skip": "Bỏ qua (+{gold} Xu)",
-  "notEnough": "Không đủ Xu."
+  "notEnough": "Không đủ Xu.",
+  "owned": "Thẻ đã có",
+  "pick": "Chọn"
  },
  "rest": {
   "title": "Trạm nghỉ",
   "heal": "Hồi {pct}% máu đội",
   "buy": "Mua 1 thẻ Hiếm ({cost} Xu)",
   "boost": "+{pct}% sát thương cho 1 nhân vật",
-  "pickHero": "Chọn nhân vật"
+  "pickHero": "Chọn nhân vật",
+  "noRelic": "Hết thẻ Hiếm."
  },
  "result": {
   "waveWin": "Qua đợt!",
@@ -83,7 +89,9 @@
   "next": "Chơi tiếp",
   "retry": "Thử lại",
   "hub": "Về Sân chung",
-  "endless": "Đi tiếp Vô tận"
+  "endless": "Đi tiếp Vô tận",
+  "wavesLine": "{n}/{total}",
+  "coins": "{n} Xu"
  },
  "pause": {
   "title": "Tạm dừng",

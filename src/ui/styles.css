@@ -74,6 +74,7 @@ button{font-family:inherit}
 .hint.hide{opacity:0}
 .stats{font:700 max(12px,calc(12px*var(--ui) + 3px))/1.35 var(--font-ui);color:var(--cream);white-space:nowrap;flex:0 0 auto}
 .stats .short{display:none}
+.stats .coins{color:var(--yellow);font-family:var(--font-game);font-weight:800}
 .is-short .stats .long,.is-portrait .stats .long{display:none}.is-short .stats .short,.is-portrait .stats .short{display:inline}
 .band--bottom{min-width:0}.hint{overflow:hidden;text-overflow:ellipsis}
 
@@ -147,3 +148,4 @@ button{font-family:inherit}
 .card__title{margin:0;font:800 calc(30px*var(--ui) + 8px)/1.15 var(--font-game);color:var(--yellow);-webkit-text-stroke:calc(3px*var(--ui) + 1px) #3a1c06;paint-order:stroke fill}
 .card__sub{margin:8px 0 16px;color:#e8ecf7;font-size:max(13px,calc(13px*var(--ui) + 3px))}
 .overlay--over{background:rgba(40,8,12,.55)}
+.btn--new{display:block;margin:12px auto 0}

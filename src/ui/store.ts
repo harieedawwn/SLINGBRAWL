@@ -2,6 +2,24 @@ import { useEffect, useState } from 'preact/hooks';
 
 export interface HeroChip { id: string; name: string; img: string; busy: boolean }
 
+export interface RelicView { id: string; name: string; desc: string; rarity: 'common' | 'rare' | 'epic'; rarityName: string }
+
+/** What the run screens need; rebuilt only when `Run.version` changes. */
+export interface RunView {
+  phase: 'fight' | 'clear' | 'draft' | 'rest' | 'won' | 'lost';
+  coins: number;
+  boss: boolean;
+  relics: RelicView[];
+  offers: RelicView[];
+  rerollCost: number;
+  skipGold: number;
+  restOffer: RelicView | null;
+  restPrice: number;
+  healPct: number;
+  boostPct: number;
+  stats: { wave: number; waveTotal: number; kills: number; bestChain: number; time: number; reward: number };
+}
+
 export interface UiState {
   started: boolean;
   paused: boolean;
@@ -13,8 +31,16 @@ export interface UiState {
   hp: number; hpMax: number;
   best: number; kills: number;
   hint: string;
-  over: boolean;
+  /** '' while playing; set (after a short delay on defeat) when the run ends. */
+  result: '' | 'won' | 'lost';
+  hasSave: boolean;
+  run: RunView;
 }
+
+export const EMPTY_RUN: RunView = {
+  phase: 'fight', coins: 0, boss: false, relics: [], offers: [], rerollCost: 0, skipGold: 0, restOffer: null, restPrice: 0, healPct: 0, boostPct: 0,
+  stats: { wave: 0, waveTotal: 0, kills: 0, bestChain: 1, time: 0, reward: 0 },
+};
 
 type Fn = (s: UiState) => void;
 

@@ -76,6 +76,7 @@ export class Combat {
   /** Damage to the shared bar. Returns false when the hero is in i-frames or the run is over. */
   damageTeam(dmg: number, hero: Body, x: number, z: number): boolean {
     if (this.over || dmg <= 0 || this.iframes.has(hero.id)) return false;
+    dmg = Math.max(1, Math.round(dmg * this.g.mods.damageTakenMul));
     const team = this.g.team;
     const soak = Math.min(team.shield, dmg);
     team.shield -= soak;
@@ -182,7 +183,7 @@ export class Combat {
     const bal = this.bal; const c = bal.combat;
     st.knockShot = e.shotId; st.knockChain = e.chain;
     const shieldDeg = numOf(trait(st.def, 'frontShieldDeg'), 0);
-    if (shieldDeg > 0 && e.chain < bal.chain.breakShieldAt && st.state !== 'stun'
+    if (shieldDeg > 0 && e.chain < bal.chain.breakShieldAt && !this.g.shieldBreak.has(e.shotId) && st.state !== 'stun'
       && shieldBlocks(st.fx, st.fz, -e.nx, -e.nz, shieldDeg)) {
       const k = numOf(trait(st.def, 'shieldKnockbackPct'), 100) / 100;
       b.vx *= k; b.vz *= k;
@@ -193,11 +194,18 @@ export class Combat {
     let mul = 1;
     if (interrupt) mul *= c.critMul;
     if (st.state === 'recover') mul *= 1 + c.recoverVulnPct / 100;
-    this.hurt(b, st, hitDamage(bal, e.impact, e.chain, mul), e.shotId, e.chain, 'hit', interrupt, e.x, e.z);
+    let crit = interrupt;
+    for (const m of this.g.hitMods) {
+      const r = m(e, st, { interrupt });
+      if (!r) continue;
+      if (r.mul) mul *= r.mul;
+      if (r.crit && !crit) { crit = true; mul *= c.critMul; }
+    }
+    this.hurt(b, st, hitDamage(bal, e.impact, e.chain, mul), e.shotId, e.chain, 'hit', crit, e.x, e.z);
     if (interrupt && !st.done) {
       this.g.events.emit('interrupt', { shotId: e.shotId, enemyId: e.enemyId, enemyDef: e.enemyDef });
       this.g.requestHitStop('interrupt');
-      if (st.def.attack.kind !== 'fuse') { st.locked = false; setState(st, 'stun', c.interrupt.stun); }
+      if (st.def.attack.kind !== 'fuse') { st.locked = false; setState(st, 'stun', c.interrupt.stun + this.g.mods.stunAdd); }
     }
     const slow = numOf(trait(st.def, 'slowOnDirectHitPct'), 0);
     const hero = this.g.body(e.heroBodyId);
