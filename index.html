@@ -2,12 +2,28 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
+  <script src="./boot.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10162a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SLINGBRAWL" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
+  <meta name="x5-fullscreen" content="true" />
+  <meta name="description" content="Kéo ngược để bắn đội thú tròn, nảy tường, tông đồng đội để nối chuỗi." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>SLINGBRAWL</title>
 </head>
 <body>
-  <div id="app"></div>
-  <!-- P02 swaps this inline stub for /src/main.ts -->
-  <script type="module">document.getElementById("app").textContent = "SLINGBRAWL";</script>
+  <div class="app-screen" id="app">
+    <canvas id="c"></canvas>
+    <div class="vignette" id="slowmo"></div>
+    <div id="ui"></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

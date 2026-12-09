@@ -1,0 +1,101 @@
+/** Procedural Web Audio (0 MB). Starts only after a user gesture (init). */
+const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
+const VOL = 0.75;
+
+type AC = typeof AudioContext;
+
+export class Sfx {
+  private ctx: AudioContext | null = null;
+  private master!: GainNode;
+  private lp!: BiquadFilterNode;
+  private noise!: AudioBuffer;
+  private aimOsc: OscillatorNode | null = null;
+  private aimGain: GainNode | null = null;
+  private aimF: BiquadFilterNode | null = null;
+  private slowOn = false;
+  private duck = false;
+  constructor(public on: boolean) {}
+
+  init(): void {
+    if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
+    const Ctor: AC | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AC }).webkitAudioContext;
+    if (!Ctor) return;
+    const ctx = new Ctor(); this.ctx = ctx;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 18000;
+    this.master = ctx.createGain(); this.master.gain.value = this.level();
+    this.master.connect(this.lp); this.lp.connect(comp); comp.connect(ctx.destination);
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = this.noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  private level(): number { return this.on ? (this.duck ? 0.15 : VOL) : 0; }
+  private applyLevel(): void { if (this.ctx) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.03); }
+  setOn(on: boolean): void { this.on = on; this.applyLevel(); }
+  /** Rotate gate / pause: keep the context but play quietly. */
+  setDuck(d: boolean): void { this.duck = d; this.applyLevel(); }
+  suspend(): void { void this.ctx?.suspend(); }
+  resume(): void { if (this.ctx && this.on) void this.ctx.resume(); }
+
+  private ok(): boolean { return !!this.ctx && this.ctx.state === 'running'; }
+  private env(g: GainNode, t: number, a: number, peak: number, dur: number): void {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  private osc(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, a = 0.004, delay = 0): void {
+    if (!this.ok()) return;
+    const ctx = this.ctx!; const t = ctx.currentTime + delay; const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.9);
+    this.env(g, t, a, vol, dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  private nz(type: BiquadFilterType, f0: number, f1: number, q: number, dur: number, vol: number, a = 0.004, delay = 0): void {
+    if (!this.ok()) return;
+    const ctx = this.ctx!; const t = ctx.currentTime + delay; const s = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain();
+    s.buffer = this.noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    this.env(g, t, a, vol, dur); s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+
+  /** Low-pass everything during slow-mo. */
+  slow(scale: number): void {
+    const z = scale < 0.6; if (z === this.slowOn || !this.ctx) return; this.slowOn = z;
+    this.lp.frequency.setTargetAtTime(z ? 1100 : 18000, this.ctx.currentTime, 0.06);
+  }
+  aimStart(): void {
+    if (!this.ok() || this.aimOsc) return;
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 55;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300;
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    o.connect(f); f.connect(g); g.connect(this.master); o.start();
+    this.aimOsc = o; this.aimF = f; this.aimGain = g;
+  }
+  /** Rubber stretch while aiming. */
+  aim(p: number): void {
+    if (!this.aimOsc || !this.ctx) return; const t = this.ctx.currentTime;
+    this.aimOsc.frequency.setTargetAtTime(55 + p * 85, t, 0.04); this.aimF!.frequency.setTargetAtTime(260 + p * 900, t, 0.04); this.aimGain!.gain.setTargetAtTime(0.012 + p * 0.05, t, 0.04);
+  }
+  aimEnd(): void {
+    if (!this.aimOsc || !this.ctx) return;
+    this.aimGain!.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02); this.aimOsc.stop(this.ctx.currentTime + 0.1);
+    this.aimOsc = null; this.aimGain = null; this.aimF = null;
+  }
+  launch(p: number): void { this.nz('bandpass', 380, 2600, 1.2, 0.16, 0.5 * (0.4 + p)); this.osc('sine', 150, 55, 0.14, 0.35 * p); }
+  wall(v: number): void { const k = clamp(v / 18, 0.1, 1); this.osc('sine', 190, 62, 0.13, 0.55 * k); this.nz('lowpass', 900, 300, 0.7, 0.06, 0.18 * k); }
+  tyre(v: number): void { const k = clamp(v / 18, 0.2, 1); this.osc('triangle', 120, 330, 0.2, 0.32 * k, 0.003); this.osc('sine', 240, 90, 0.16, 0.2 * k, 0.003, 0.02); }
+  /** Pentatonic bell; `semitone` from C5. */
+  bell(semitone: number): void {
+    const f = 523.25 * Math.pow(2, semitone / 12);
+    this.osc('sine', f, f, 0.55, 0.32, 0.003); this.osc('sine', f * 2.005, f * 2.005, 0.3, 0.11, 0.003); this.osc('triangle', f / 2, f / 2, 0.22, 0.14, 0.003);
+  }
+  hit(v: number): void { const k = clamp(v / 16, 0.25, 1); this.nz('bandpass', 1400, 500, 1.5, 0.09, 0.42 * k); this.osc('square', 230, 110, 0.09, 0.08 * k); this.osc('sine', 160, 70, 0.12, 0.35 * k); }
+  pop(): void { this.osc('sine', 520, 1500, 0.08, 0.28); this.nz('lowpass', 2400, 400, 0.8, 0.25, 0.3); }
+  bonk(): void { this.osc('sine', 980, 760, 0.08, 0.16); this.osc('sine', 1460, 1200, 0.07, 0.09, 0.003, 0.03); }
+  tick(): void { this.osc('sine', 1320, 1320, 0.06, 0.08); }
+  /** Enemy wind-up: rising whine over the telegraph. */
+  windup(seconds: number): void { this.osc('sawtooth', 220, 880, seconds, 0.05, 0.08); this.osc('sine', 440, 1320, seconds, 0.05, 0.08); }
+  /** Interrupt: metal clank + bell. */
+  interrupt(): void { this.nz('bandpass', 3200, 1800, 6, 0.12, 0.35); this.osc('square', 620, 590, 0.08, 0.1); this.bell(12); }
+  teamHit(): void { this.osc('sine', 95, 45, 0.25, 0.6); this.nz('lowpass', 400, 120, 0.7, 0.2, 0.3); }
+  wallSlam(): void { this.nz('lowpass', 1600, 200, 0.9, 0.22, 0.55); this.osc('sine', 120, 40, 0.22, 0.6); this.osc('square', 80, 50, 0.1, 0.08, 0.002, 0.02); }
+}
