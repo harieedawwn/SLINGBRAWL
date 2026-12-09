@@ -1,0 +1,324 @@
+{
+ "version": 2,
+ "heroes": [
+  {
+   "id": "capy",
+   "name": "Capy",
+   "species": "capybara",
+   "role": "Gom quái",
+   "starter": true,
+   "stats": {
+    "hp": 110,
+    "mass": 1.15,
+    "bounce": 0.9,
+    "speed": 1.0
+   },
+   "model": {
+    "recipe": "capy",
+    "body": "#d09a62",
+    "accent": "#a9764a",
+    "hat": {
+     "kind": "beanie",
+     "color": "#f2b630"
+    }
+   },
+   "launch": {
+    "effect": "pull_enemies",
+    "params": {
+     "radius": 2.4,
+     "force": 9
+    },
+    "desc": "Hút nhẹ quái trong bán kính {radius} quanh đường bay."
+   },
+   "bump": {
+    "effect": "shockwave",
+    "params": {
+     "radius": 2.6,
+     "force": 9,
+     "reflectProjectiles": true
+    },
+    "desc": "Tạo sóng đẩy lùi quái và đạn trong bán kính {radius}."
+   },
+   "blurb": "Chắc chắn, dễ giữ vị trí giữa sân."
+  },
+  {
+   "id": "banh_quy",
+   "name": "Bánh Quy",
+   "species": "shiba",
+   "role": "Đột kích",
+   "starter": true,
+   "stats": {
+    "hp": 120,
+    "mass": 1.3,
+    "bounce": 0.8,
+    "speed": 1.0
+   },
+   "model": {
+    "recipe": "shiba",
+    "body": "#e8a052",
+    "accent": "#fff3e2",
+    "hat": {
+     "kind": "knight_helmet",
+     "color": "#b9bec6"
+    },
+    "extra": [
+     {
+      "kind": "scarf",
+      "color": "#2fa39b"
+     }
+    ]
+   },
+   "launch": {
+    "effect": "pierce_first",
+    "params": {
+     "knockbackPct": 60
+    },
+    "desc": "Lao xuyên qua mục tiêu đầu tiên, đẩy lùi mạnh hơn {knockbackPct}%."
+   },
+   "bump": {
+    "effect": "ally_speed_boost",
+    "params": {
+     "pct": 40
+    },
+    "desc": "Đẩy đồng đội bay nhanh thêm {pct}%."
+   },
+   "blurb": "Nặng, húc mạnh và giữ hướng tốt."
+  },
+  {
+   "id": "hong_dao",
+   "name": "Hồng Đào",
+   "species": "axolotl",
+   "role": "Hỗ trợ",
+   "starter": true,
+   "stats": {
+    "hp": 95,
+    "mass": 0.9,
+    "bounce": 1.0,
+    "speed": 1.1
+   },
+   "model": {
+    "recipe": "axolotl",
+    "body": "#f6a3b6",
+    "accent": "#e86a8c",
+    "hat": {
+     "kind": "cap_backwards",
+     "color": "#2a9aa6"
+    }
+   },
+   "launch": {
+    "effect": "curve",
+    "params": {
+     "deg": 25
+    },
+    "desc": "Đường bay cong nhẹ {deg}° theo hướng kéo cuối."
+   },
+   "bump": {
+    "effect": "slick_zone",
+    "params": {
+     "radius": 2.0,
+     "duration": 4,
+     "frictionMul": 0.4
+    },
+    "desc": "Tung sơn làm sân trơn trong {duration} giây."
+   },
+   "blurb": "Nhẹ, nảy tốt và dễ đổi góc."
+  },
+  {
+   "id": "muc",
+   "name": "Mực",
+   "species": "tuxedo_cat",
+   "role": "Tốc độ",
+   "starter": true,
+   "stats": {
+    "hp": 95,
+    "mass": 0.85,
+    "bounce": 0.95,
+    "speed": 1.2
+   },
+   "model": {
+    "recipe": "cat",
+    "body": "#2b2a30",
+    "accent": "#f4f1ec",
+    "hat": {
+     "kind": "bandana",
+     "color": "#d8312e"
+    }
+   },
+   "launch": {
+    "effect": "backstab",
+    "params": {
+     "mul": 2
+    },
+    "desc": "Gây gấp {mul} sát thương khi đánh trúng lưng quái."
+   },
+   "bump": {
+    "effect": "next_hit_double",
+    "params": {
+     "window": 1.5
+    },
+    "desc": "Cú va chạm kế tiếp gây gấp đôi sát thương (trong {window} giây)."
+   },
+   "blurb": "Bay nhanh, mạnh khi đánh từ phía sau."
+  },
+  {
+   "id": "com",
+   "name": "Cốm",
+   "species": "frog",
+   "role": "Khống chế",
+   "starter": true,
+   "stats": {
+    "hp": 110,
+    "mass": 1.0,
+    "bounce": 0.85,
+    "speed": 1.0
+   },
+   "model": {
+    "recipe": "frog",
+    "body": "#7fcf7a",
+    "accent": "#c9f0b8",
+    "hat": {
+     "kind": "goggles",
+     "color": "#6b4a2e"
+    }
+   },
+   "launch": {
+    "effect": "frost_trail",
+    "params": {
+     "slowPct": 40,
+     "duration": 3
+    },
+    "desc": "Để lại vệt lạnh làm chậm quái {slowPct}% trong {duration} giây."
+   },
+   "bump": {
+    "effect": "freeze_nova",
+    "params": {
+     "radius": 2.0,
+     "duration": 3
+    },
+    "desc": "Nổ vòng băng, đóng băng quái trong {duration} giây."
+   },
+   "blurb": "Cân bằng, chuyên làm chậm và đóng băng."
+  },
+  {
+   "id": "tia",
+   "name": "Tia",
+   "species": "otter",
+   "role": "Nảy tường",
+   "starter": true,
+   "stats": {
+    "hp": 90,
+    "mass": 0.75,
+    "bounce": 1.05,
+    "speed": 1.2
+   },
+   "model": {
+    "recipe": "otter",
+    "body": "#6fa8dc",
+    "accent": "#d7ecff",
+    "hat": {
+     "kind": "headband",
+     "color": "#f2c230"
+    }
+   },
+   "launch": {
+    "effect": "no_wall_loss",
+    "params": {
+     "bounces": 3
+    },
+    "desc": "Không giảm tốc trong {bounces} lần nảy tường đầu."
+   },
+   "bump": {
+    "effect": "lightning_link",
+    "params": {
+     "dmg": 14,
+     "width": 0.5
+    },
+    "desc": "Bắn tia điện nối 2 đồng đội, gây {dmg} sát thương cho quái ở giữa."
+   },
+   "blurb": "Rất nhẹ, bật tường nhiều lần liên tiếp."
+  },
+  {
+   "id": "bo_dong",
+   "name": "Bọ Đồng",
+   "species": "beetle",
+   "role": "Chống chịu",
+   "starter": false,
+   "unlock": {
+    "kind": "beat_boss",
+    "boss": "nguoi_tuyet_be_tong"
+   },
+   "stats": {
+    "hp": 140,
+    "mass": 1.5,
+    "bounce": 0.75,
+    "speed": 0.9
+   },
+   "model": {
+    "recipe": "beetle",
+    "body": "#b87333",
+    "accent": "#5c3a1e",
+    "hat": {
+     "kind": "none"
+    }
+   },
+   "launch": {
+    "effect": "immune_slow",
+    "params": {},
+    "desc": "Không bị làm chậm bởi bùn và vũng sơn."
+   },
+   "bump": {
+    "effect": "spring_pad",
+    "params": {
+     "mul": 1.8,
+     "shield": 20
+    },
+    "desc": "Biến thành lò xo bật đồng đội mạnh gấp {mul} và tạo {shield} giáp cho đội."
+   },
+   "blurb": "Nặng, chịu đòn tốt."
+  },
+  {
+   "id": "gau_do",
+   "name": "Gấu Đỏ",
+   "species": "red_panda",
+   "role": "Gây nổ",
+   "starter": false,
+   "unlock": {
+    "kind": "reach_chain",
+    "chain": 5
+   },
+   "stats": {
+    "hp": 100,
+    "mass": 1.0,
+    "bounce": 0.9,
+    "speed": 1.05
+   },
+   "model": {
+    "recipe": "red_panda",
+    "body": "#c8562b",
+    "accent": "#f6e7d8",
+    "hat": {
+     "kind": "headphones",
+     "color": "#ff8a2a"
+    }
+   },
+   "launch": {
+    "effect": "blast_first",
+    "params": {
+     "radius": 1.8,
+     "dmg": 15
+    },
+    "desc": "Nổ lan {dmg} sát thương tại điểm va chạm đầu tiên."
+   },
+   "bump": {
+    "effect": "delayed_bomb",
+    "params": {
+     "delay": 1,
+     "radius": 2.0,
+     "dmg": 25
+    },
+    "desc": "Đặt pháo nhỏ, nổ sau {delay} giây gây {dmg} sát thương."
+   },
+   "blurb": "Nhanh nhẹn, thích gây nổ."
+  }
+ ]
+}

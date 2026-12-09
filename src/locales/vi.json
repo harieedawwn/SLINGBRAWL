@@ -1,0 +1,163 @@
+{
+ "game": {
+  "title": "SLINGBRAWL"
+ },
+ "title": {
+  "play": "Chơi ngay",
+  "continue": "Tiếp tục lượt chơi",
+  "settings": "Cài đặt"
+ },
+ "hub": {
+  "start": "Vào trận",
+  "heroes": "Nhân vật",
+  "gacha": "Máy quay đồ",
+  "collection": "Sổ tay",
+  "daily": "Thử thách ngày",
+  "trophies": "Thành tích",
+  "squad": "Đội hình hiện tại",
+  "changeSquad": "Đổi đội hình",
+  "locked": "Chưa mở khóa",
+  "endless": "Chế độ Vô tận",
+  "tier": "Cấp khó {n}"
+ },
+ "modes": {
+  "main": "Chơi chính",
+  "mainDesc": "Vượt qua các sân đấu, đánh bại Trùm và mở khóa nhân vật mới.",
+  "daily": "Thử thách ngày",
+  "dailyDesc": "Sân đấu và đội hình cố định mỗi ngày. So với kỷ lục của bạn.",
+  "endless": "Chế độ Vô tận",
+  "endlessDesc": "Các đợt quái tăng dần không giới hạn."
+ },
+ "hud": {
+  "wave": "Đợt {current}/{total}",
+  "bossWave": "Đợt Trùm",
+  "chain": "Chuỗi x{n}!",
+  "overdrive": "Tăng tốc cực đại!",
+  "charges": "Lượt bắn",
+  "teamHp": "Máu đội",
+  "best": "Chuỗi dài nhất x{n}",
+  "kills": "Đã hạ {n}",
+  "killsShort": "Hạ {n}",
+  "pause": "Tạm dừng"
+ },
+ "float": {
+  "wall": "Nảy tường!",
+  "back": "Đánh sau lưng!",
+  "shieldBreak": "Phá giáp!",
+  "freeze": "Đóng băng!",
+  "shatter": "Vỡ băng!",
+  "burn": "Bốc cháy!",
+  "shock": "Giật điện!",
+  "refund": "Hồi lượt!",
+  "crit": "Chí mạng!",
+  "interrupt": "Ngắt đòn!",
+  "wallSlam": "Đập tường!",
+  "domino": "Va dây chuyền!",
+  "blocked": "Bị chặn!"
+ },
+ "draft": {
+  "title": "Chọn 1 thẻ nâng cấp",
+  "waveDone": "Qua đợt {n}!",
+  "reroll": "Đổi thẻ ({cost} Xu)",
+  "skip": "Bỏ qua (+{gold} Xu)",
+  "notEnough": "Không đủ Xu."
+ },
+ "rest": {
+  "title": "Trạm nghỉ",
+  "heal": "Hồi {pct}% máu đội",
+  "buy": "Mua 1 thẻ Hiếm ({cost} Xu)",
+  "boost": "+{pct}% sát thương cho 1 nhân vật",
+  "pickHero": "Chọn nhân vật"
+ },
+ "result": {
+  "waveWin": "Qua đợt!",
+  "biomeWin": "Hoàn thành sân đấu",
+  "runWin": "Chiến thắng",
+  "lose": "Thất bại",
+  "waves": "Đợt đã qua",
+  "bestChain": "Chuỗi dài nhất",
+  "kills": "Quái đã hạ",
+  "time": "Thời gian",
+  "reward": "Phần thưởng",
+  "next": "Chơi tiếp",
+  "retry": "Thử lại",
+  "hub": "Về Sân chung",
+  "endless": "Đi tiếp Vô tận"
+ },
+ "pause": {
+  "title": "Tạm dừng",
+  "resume": "Tiếp tục",
+  "settings": "Cài đặt",
+  "fullscreen": "Toàn màn hình",
+  "iosHint": "Thêm vào màn hình chính để chơi toàn màn hình.",
+  "quit": "Thoát lượt chơi",
+  "quitAsk": "Thoát khỏi lượt chơi này? Tiến trình hiện tại sẽ không được lưu.",
+  "stay": "Ở lại",
+  "leave": "Thoát"
+ },
+ "settings": {
+  "sfx": "Âm thanh hiệu ứng",
+  "music": "Nhạc nền",
+  "shake": "Rung màn hình",
+  "shakeOpts": [
+   "Bật",
+   "Nhẹ",
+   "Tắt"
+  ],
+  "graphics": "Đồ họa",
+  "graphicsOpts": [
+   "Thấp",
+   "Trung bình",
+   "Cao"
+  ],
+  "numbers": "Hiển thị số sát thương",
+  "on": "Bật",
+  "off": "Tắt",
+  "controls": "Điều khiển",
+  "controlOpts": [
+   "Kéo ngược",
+   "Kéo thuận"
+  ]
+ },
+ "tutorial": [
+  "Kéo ngược để ngắm, thả tay để bắn.",
+  "Khi giữ tay kéo ngắm, thời gian sẽ chậm lại.",
+  "Bắn trúng đồng đội để kích hoạt kỹ năng va chạm và nối chuỗi.",
+  "Quái hiện vòng đỏ là sắp ra đòn. Bắn trúng lúc đó để ngắt đòn.",
+  "Hất quái đập vào tường hoặc vào quái khác để gây thêm sát thương.",
+  "Sau mỗi đợt, chọn 1 thẻ nâng cấp cho lượt chơi này."
+ ],
+ "rotate": {
+  "title": "Xoay ngang điện thoại để chơi",
+  "sub": "Game chỉ hỗ trợ màn hình ngang."
+ },
+ "gacha": {
+  "one": "Quay 1 lần ({cost} Xu)",
+  "five": "Quay 5 lần ({cost} Xu)",
+  "new": "Mở khóa mới!",
+  "dup": "Đã sở hữu — Đổi thành +{n} Xu",
+  "equip": "Trang bị",
+  "equipped": "Đang dùng",
+  "remove": "Gỡ bỏ",
+  "cats": [
+   "Mũ & Phụ kiện",
+   "Vệt bay",
+   "Hiệu ứng va chạm"
+  ]
+ },
+ "errors": {
+  "squad": "Cần chọn đủ 3 nhân vật trước khi vào trận.",
+  "saved": "Đã lưu tiến trình.",
+  "loadFail": "Chưa tải được game. Kiểm tra mạng rồi tải lại trang.",
+  "reload": "Tải lại"
+ },
+ "rarity": {
+  "common": "Thường",
+  "rare": "Hiếm",
+  "epic": "Cực hiếm"
+ },
+ "currency": {
+  "coins": "Xu",
+  "amount": "{n} Xu"
+ }
+}

@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "biomes": [
+    {
+      "id": "san_thuong", "name": "Sân Thượng", "boss": "vua_binh_xit",
+      "arena": { "w": 13.4, "d": 8.4 }, "friction": 1.0,
+      "bumpers": [
+        { "kind": "tyre", "x": -5.2, "z": -2.85, "r": 0.72, "boost": 1.35 },
+        { "kind": "tyre", "x": 5.2, "z": -2.85, "r": 0.72, "boost": 1.35 },
+        { "kind": "tyre", "x": -5.2, "z": 2.85, "r": 0.72, "boost": 1.35 },
+        { "kind": "tyre", "x": 5.2, "z": 2.85, "r": 0.72, "boost": 1.35 },
+        { "kind": "hydrant", "x": 0, "z": 0, "r": 0.45, "boost": 1.15 },
+        { "kind": "half_tyre", "x": 0, "z": -4.2, "r": 0.6, "boost": 1.4 },
+        { "kind": "half_tyre", "x": 0, "z": 4.2, "r": 0.6, "boost": 1.4 }
+      ],
+      "zones": [],
+      "waves": [
+        { "binh_son": 4 },
+        { "binh_son": 4, "bun_nhua": 1 },
+        { "binh_son": 3, "golem_nap_thung": 1, "phao_chay": 1 },
+        { "binh_son": 4, "golem_nap_thung": 1, "phao_chay": 2, "bun_nhua": 1 },
+        { "boss": "vua_binh_xit" }
+      ],
+      "dressing": "rooftop", "palette": { "floor": "#a49d90", "lines": ["#e2b938", "#4f86c6"], "sky": ["#6fa9de", "#f3dcc0"] }
+    },
+    {
+      "id": "hem_chao_nong", "name": "Hẻm Chảo Nóng", "boss": "chao_gang",
+      "arena": { "w": 13.4, "d": 8.4 }, "friction": 1.0,
+      "bumpers": [
+        { "kind": "pan_lid_spring", "x": -6.4, "z": 0, "r": 0.8, "boost": 1.4 },
+        { "kind": "pan_lid_spring", "x": 6.4, "z": 0, "r": 0.8, "boost": 1.4 },
+        { "kind": "steamer", "x": -4.8, "z": 3.0, "r": 0.7, "boost": 1.2 },
+        { "kind": "steamer", "x": 4.8, "z": -3.0, "r": 0.7, "boost": 1.2 }
+      ],
+      "zones": [ { "kind": "oil", "random": 3, "r": 1.1, "speedMul": 1.3, "frictionMul": 0.4 } ],
+      "waves": [
+        { "binh_son": 3, "chai_tuong_ot": 2 },
+        { "chai_tuong_ot": 2, "banh_bao_hoi": 1, "phao_chay": 2 },
+        { "binh_son": 3, "golem_nap_thung": 1, "banh_bao_hoi": 1, "chai_tuong_ot": 1 },
+        { "chai_tuong_ot": 3, "banh_bao_hoi": 2, "phao_chay": 2, "golem_nap_thung": 1 },
+        { "boss": "chao_gang" }
+      ],
+      "dressing": "food_alley", "palette": { "floor": "#4a4440", "lines": ["#e2a238", "#c95a3a"], "sky": ["#3b3f6b", "#f0a46a"] }
+    },
+    {
+      "id": "quang_truong_bang", "name": "Quảng Trường Băng", "boss": "nguoi_tuyet_be_tong",
+      "arena": { "w": 13.4, "d": 8.4 }, "friction": 0.55,
+      "bumpers": [
+        { "kind": "frozen_fountain", "x": 0, "z": 0, "r": 0.9, "boost": 1.1 },
+        { "kind": "snow_tyre", "x": -5.2, "z": -2.85, "r": 0.72, "boost": 1.3 },
+        { "kind": "snow_tyre", "x": 5.2, "z": 2.85, "r": 0.72, "boost": 1.3 }
+      ],
+      "zones": [],
+      "rules": { "frozenEnemiesSlide": true, "frozenSlideDmg": 20 },
+      "waves": [
+        { "binh_son": 5, "bun_nhua": 1 },
+        { "golem_nap_thung": 2, "binh_son": 3, "phao_chay": 1 },
+        { "banh_bao_hoi": 2, "chai_tuong_ot": 2, "golem_nap_thung": 1, "phao_chay": 2 },
+        { "binh_son": 4, "golem_nap_thung": 2, "phao_chay": 2, "banh_bao_hoi": 1, "bun_nhua": 1 },
+        { "boss": "nguoi_tuyet_be_tong" }
+      ],
+      "dressing": "ice_plaza", "palette": { "floor": "#cfe3ee", "lines": ["#ffffff", "#8fb6d6"], "sky": ["#a9c9e8", "#eef4fa"] }
+    }
+  ]
+}

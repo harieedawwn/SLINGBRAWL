@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141b30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="x5-fullscreen" content="true">
+<link rel="icon" href="data:,">
+<title>Bật Nảy · Bản thử 3D</title>
+<meta name="claude:search" content="Bản chơi thử 3D của game bắn bi-a thú tròn Bật Nảy. Người chơi kéo ngược để ngắm và bắn các bé Capy đội mũ len trên sân thượng, nảy tường, tông đồng đội để nối chuỗi và hạ quái bình sơn. Có nút gạt so sánh hai kiểu đồ họa: vinyl mềm và pixel HD.">
+<script>/*BOOT*/</script>
+<style>/*CSS*/</style>
+<script type="importmap">/*IMPORTMAP*/</script>
+</head>
+<body>
+<div class="app-screen" id="app">
+  <canvas id="c" aria-label="Sân đấu"></canvas>
+
+  <div class="vignette" id="slowmo"></div>
+  <div class="fx" id="fx"></div>
+
+  <div class="hud" id="hud">
+    <div class="topbar" id="topbar">
+      <div class="chip brand"><span class="brand__name">Bật Nảy</span><span class="brand__tag">Bản thử</span></div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Kiểu đồ họa">
+          <button type="button" class="seg__btn" data-style="vinyl" aria-pressed="true">Vinyl mềm</button>
+          <button type="button" class="seg__btn" data-style="pixel" aria-pressed="false">Pixel HD</button>
+        </div>
+        <div class="seg seg--small" id="density" role="group" aria-label="Cỡ điểm ảnh" hidden>
+          <button type="button" class="seg__btn" data-px="360" aria-pressed="false">Mịn</button>
+          <button type="button" class="seg__btn" data-px="270" aria-pressed="true">Vừa</button>
+          <button type="button" class="seg__btn" data-px="200" aria-pressed="false">To</button>
+        </div>
+        <button type="button" class="ibtn" id="btn-reset" aria-label="Xếp lại" title="Xếp lại (R)">
+          <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="ibtn" id="btn-sound" aria-label="Âm thanh" aria-pressed="true" title="Âm thanh (M)">
+          <svg viewBox="0 0 24 24" class="on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" class="off"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="ibtn" id="btn-fs" aria-label="Toàn màn hình" title="Toàn màn hình">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chain" id="chain" aria-live="polite"><span class="chain__txt" id="chain-txt">Chuỗi x2!</span><span class="chain__sub" id="chain-sub"></span></div>
+
+    <div class="bottombar">
+      <div class="chip charges" id="charges" aria-label="Lượt bắn">
+        <span class="charges__label">Lượt bắn</span>
+        <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+      </div>
+      <div class="hint" id="hint">Kéo ngược để ngắm, thả tay để bắn.</div>
+      <div class="chip stats num" id="stats">Chuỗi dài nhất x1 · Đã hạ 0</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="start">
+    <div class="card">
+      <h1 class="card__title">Bật Nảy</h1>
+      <p class="card__sub">Bản thử tạo hình 3D và cảm giác tay</p>
+      <ul class="card__list">
+        <li>Chạm vào một bé Capy rồi kéo ngược để ngắm. Khi đang ngắm, thời gian chậm lại.</li>
+        <li>Bắn trúng đồng đội để nối chuỗi, tông quái để hạ.</li>
+        <li>Nút gạt góc trên: đổi giữa <b>Vinyl mềm</b> và <b>Pixel HD</b>.</li>
+      </ul>
+      <button type="button" class="cta" id="btn-start">Chơi thử</button>
+    </div>
+  </div>
+
+  <div class="overlay rotate" id="rotate">
+    <div class="rotate__phone" aria-hidden="true"><span></span></div>
+    <p class="rotate__title">Xoay ngang điện thoại để chơi</p>
+    <p class="rotate__sub">Game chỉ hỗ trợ màn hình ngang.</p>
+  </div>
+
+  <div class="overlay" id="loadfail" hidden>
+    <div class="card"><p class="card__title card__title--s">Chưa tải được thư viện 3D</p><p class="card__sub">Kiểm tra kết nối mạng rồi tải lại trang.</p><button type="button" class="cta" onclick="location.reload()">Tải lại</button></div>
+  </div>
+</div>
+<script>setTimeout(function(){ if(!window.__bnReady){ var o=document.getElementById('loadfail'); if(o) o.hidden=false; } }, 12000);</script>
+<script type="module">/*GAME*/</script>
+</body>
+</html>

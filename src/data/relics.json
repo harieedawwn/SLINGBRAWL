@@ -1,0 +1,315 @@
+{
+ "version": 2,
+ "rarities": {
+  "common": "Thường",
+  "rare": "Hiếm",
+  "epic": "Cực hiếm"
+ },
+ "relics": [
+  {
+   "id": "spring_pad",
+   "name": "Lớp Đệm Lò Xo",
+   "rarity": "common",
+   "hook": "passive",
+   "effect": "bounce_mul",
+   "params": {
+    "pct": 25
+   },
+   "desc": "Tăng {pct}% lực nảy khi chạm tường và lốp xe.",
+   "group": 1
+  },
+  {
+   "id": "push_glove",
+   "name": "Găng Tay Đẩy",
+   "rarity": "common",
+   "hook": "passive",
+   "effect": "knockback_mul",
+   "params": {
+    "pct": 35
+   },
+   "desc": "Tăng {pct}% lực đẩy lùi khi tông quái.",
+   "group": 1
+  },
+  {
+   "id": "fast_charge",
+   "name": "Hồi Lượt Nhanh",
+   "rarity": "common",
+   "hook": "passive",
+   "effect": "charge_regen",
+   "params": {
+    "pct": 15
+   },
+   "desc": "Giảm {pct}% thời gian hồi lượt bắn.",
+   "group": 1
+  },
+  {
+   "id": "spare_potion",
+   "name": "Bình Máu Dự Phòng",
+   "rarity": "common",
+   "hook": "onWaveEnd",
+   "effect": "heal_team",
+   "params": {
+    "pct": 20
+   },
+   "desc": "Hồi {pct}% máu đội sau mỗi đợt.",
+   "group": 1
+  },
+  {
+   "id": "rubber_link",
+   "name": "Dây Thun Nối",
+   "rarity": "common",
+   "hook": "onAllyBump",
+   "effect": "tether",
+   "params": {
+    "duration": 3,
+    "dmg": 8
+   },
+   "desc": "Nối 2 đồng đội vừa va chạm bằng dây thun trong {duration} giây. Quái chạm dây nhận {dmg} sát thương và bị bật lùi.",
+   "group": 3
+  },
+  {
+   "id": "magnet_wall",
+   "name": "Tường Nam Châm",
+   "rarity": "common",
+   "hook": "onWallBounce",
+   "effect": "home_to_ally",
+   "params": {
+    "deg": 15,
+    "firstOnly": true
+   },
+   "desc": "Sau lần nảy tường đầu, đường bay bẻ {deg}° về phía đồng đội gần nhất.",
+   "group": 3
+  },
+  {
+   "id": "coin_rain",
+   "name": "Tiền Rơi Gấp Đôi",
+   "rarity": "common",
+   "hook": "passive",
+   "effect": "coin_mul",
+   "params": {
+    "pct": 50,
+    "rerollPct": 50
+   },
+   "desc": "Quái rơi thêm {pct}% Xu, đổi thẻ rẻ hơn {rerollPct}%.",
+   "group": 1
+  },
+  {
+   "id": "backstab",
+   "name": "Đánh Lén",
+   "rarity": "rare",
+   "hook": "passive",
+   "effect": "back_damage",
+   "params": {
+    "pct": 60
+   },
+   "desc": "Tăng {pct}% sát thương khi đánh trúng lưng quái.",
+   "group": 1
+  },
+  {
+   "id": "light_body",
+   "name": "Thân Nhẹ",
+   "rarity": "rare",
+   "hook": "passive",
+   "effect": "light_body",
+   "params": {
+    "frictionPct": 25,
+    "dmgPct": 40
+   },
+   "desc": "Giảm {frictionPct}% ma sát khi bay, tăng {dmgPct}% sát thương va chạm.",
+   "group": 1
+  },
+  {
+   "id": "heavy_body",
+   "name": "Thân Nặng",
+   "rarity": "rare",
+   "hook": "passive",
+   "effect": "heavy_body",
+   "params": {
+    "massPct": 40,
+    "dmgTakenPct": 20
+   },
+   "desc": "Tăng {massPct}% trọng lượng, giảm {dmgTakenPct}% sát thương đội phải nhận.",
+   "group": 1
+  },
+  {
+   "id": "chain_crit",
+   "name": "Chí Mạng Chuỗi",
+   "rarity": "rare",
+   "hook": "onAllyBump",
+   "effect": "chain_crit",
+   "params": {
+    "minChain": 3
+   },
+   "desc": "Từ Chuỗi x{minChain}, mọi cú va chạm còn lại trong cú bắn đều chí mạng.",
+   "group": 2
+  },
+  {
+   "id": "nitro_tire",
+   "name": "Lốp Tăng Tốc",
+   "rarity": "rare",
+   "hook": "onWallBounce",
+   "effect": "wall_stack",
+   "params": {
+    "speedPct": 50,
+    "dmgPct": 20,
+    "maxStacks": 3
+   },
+   "desc": "Mỗi lần nảy tường tăng {speedPct}% tốc độ và {dmgPct}% sát thương, cộng dồn {maxStacks} lần.",
+   "group": 2
+  },
+  {
+   "id": "chain_armor",
+   "name": "Giáp Chuỗi",
+   "rarity": "rare",
+   "hook": "onAllyBump",
+   "effect": "chain_shield",
+   "params": {
+    "minChain": 3,
+    "shield": 15
+   },
+   "desc": "Đạt Chuỗi x{minChain} tạo giáp chặn {shield} sát thương cho đội.",
+   "group": 2
+  },
+  {
+   "id": "ice_shards",
+   "name": "Mảnh Băng Vỡ",
+   "rarity": "rare",
+   "hook": "onEnemyKill",
+   "effect": "frozen_burst",
+   "params": {
+    "dmg": 20,
+    "radius": 1.6
+   },
+   "desc": "Quái bị hạ khi đang đóng băng nổ ra, gây {dmg} sát thương xung quanh.",
+   "group": 2
+  },
+  {
+   "id": "wall_blast",
+   "name": "Nảy Tường Nổ Lan",
+   "rarity": "rare",
+   "hook": "onWallBounce",
+   "effect": "wall_blast",
+   "params": {
+    "dmg": 10,
+    "radius": 1.4
+   },
+   "desc": "Mỗi lần nảy tường gây {dmg} sát thương quanh điểm chạm.",
+   "group": 2
+  },
+  {
+   "id": "oil_trail",
+   "name": "Vệt Dầu Trượt",
+   "rarity": "rare",
+   "hook": "onWaveStart",
+   "effect": "oil_trail",
+   "params": {
+    "zones": 2
+   },
+   "desc": "Cú bắn đầu tiên mỗi đợt để lại {zones} vũng dầu tăng tốc.",
+   "group": 3
+  },
+  {
+   "id": "counter_punch",
+   "name": "Đòn Phản Công",
+   "rarity": "rare",
+   "hook": "onInterrupt",
+   "effect": "interrupt_boost",
+   "params": {
+    "critPct": 50,
+    "stunAdd": 1
+   },
+   "desc": "Ngắt đòn gây thêm {critPct}% sát thương và làm choáng lâu hơn {stunAdd} giây.",
+   "group": 2
+  },
+  {
+   "id": "overload",
+   "name": "Quá Tải Liên Hoàn",
+   "rarity": "epic",
+   "hook": "onEnemyKill",
+   "effect": "kill_refund",
+   "params": {
+    "kills": 3,
+    "charges": 1
+   },
+   "desc": "Hạ {kills} quái trong 1 cú bắn hồi ngay {charges} lượt bắn.",
+   "group": 2
+  },
+  {
+   "id": "giant_marble",
+   "name": "Bi Khổng Lồ",
+   "rarity": "epic",
+   "hook": "onLaunch",
+   "effect": "giant_first",
+   "params": {
+    "scale": 1.8
+   },
+   "desc": "Cú bắn đầu tiên mỗi đợt làm nhân vật to gấp {scale} lần và phá khiên.",
+   "group": 2
+  },
+  {
+   "id": "chain_lightning",
+   "name": "Sét Dây Chuyền",
+   "rarity": "epic",
+   "hook": "onWallBounce",
+   "effect": "wall_zap",
+   "params": {
+    "targets": 2,
+    "dmg": 12
+   },
+   "desc": "Mỗi lần nảy tường giật sét {targets} quái gần nhất, gây {dmg} sát thương.",
+   "group": 2
+  },
+  {
+   "id": "ghost_twin",
+   "name": "Bản Sao Bóng Mờ",
+   "rarity": "epic",
+   "hook": "onAllyBump",
+   "effect": "ghost_twin",
+   "params": {
+    "minChain": 3,
+    "duration": 2
+   },
+   "desc": "Đạt Chuỗi x{minChain} bắn thêm 1 bản sao bay theo góc đối xứng trong {duration} giây.",
+   "group": 3
+  },
+  {
+   "id": "wall_warp",
+   "name": "Tường Xuyên Thấu",
+   "rarity": "epic",
+   "hook": "onWallBounce",
+   "effect": "wall_warp",
+   "params": {
+    "perShot": 1
+   },
+   "desc": "Lần chạm tường trái hoặc phải đầu tiên mỗi cú bắn sẽ xuất hiện ở tường đối diện.",
+   "group": 3
+  },
+  {
+   "id": "gravity_well",
+   "name": "Hố Hút Trọng Lực",
+   "rarity": "epic",
+   "hook": "onAllyBump",
+   "effect": "gravity_well",
+   "params": {
+    "radius": 2.6,
+    "duration": 1.5,
+    "firstPerWave": true
+   },
+   "desc": "Lần va chạm đồng đội đầu tiên mỗi đợt tạo vùng hút quái trong {duration} giây.",
+   "group": 3
+  },
+  {
+   "id": "last_stand",
+   "name": "Bảo Hiểm Mạng",
+   "rarity": "epic",
+   "hook": "onTeamDown",
+   "effect": "revive",
+   "params": {
+    "healPct": 40,
+    "once": true
+   },
+   "desc": "Một lần mỗi lượt chơi: khi đội hết máu, hồi {healPct}% máu và đẩy văng toàn bộ quái.",
+   "group": 3
+  }
+ ]
+}
