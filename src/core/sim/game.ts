@@ -1,0 +1,468 @@
+import type { BossDef, EnemyDef, GameData } from '../../data/schema';
+import { EventBus, type HitStopKind } from '../events';
+import { hashSnapshot } from './hash';
+import { Rng } from './rng';
+import { TimeState } from './time';
+import type { Body, Shot, Snapshot, World, Zone } from './types';
+import { createWorld, heroStart, makeEnemyBody, makeHeroBody } from './world';
+
+export interface GameOptions {
+  /** Biome id; defaults to the first biome of the run. */
+  biome?: string;
+  /** Hero ids (up to 3); defaults to the first 3 starters. */
+  squad?: string[];
+}
+
+const MAX_SUBSTEPS_PER_STEP = 64;
+const MAX_REAL_DT = 0.1;
+
+export class Game {
+  readonly events = new EventBus();
+  readonly world: World;
+  readonly rng: Rng;
+  readonly time: TimeState;
+  readonly shots = new Map<number, Shot>();
+
+  tick = 0;
+  /** Game time in seconds. */
+  t = 0;
+  charges: number;
+  chargeProgress = 0;
+  selected: string;
+  paused = false;
+
+  private readonly bal: GameData['balance'];
+  private readonly h: number;
+  private acc = 0;
+  private idSeq = 0;
+  private shotSeq = 0;
+  private readonly pairLast = new Map<number, number>();
+
+  constructor(readonly data: GameData, seed: number, opts: GameOptions = {}) {
+    this.bal = data.balance;
+    this.h = 1 / this.bal.physics.substepHz;
+    this.rng = new Rng(seed);
+    this.time = new TimeState(this.bal.time);
+    const biomeId = opts.biome ?? this.bal.run.biomes[0];
+    const biome = data.biomes.find((b) => b.id === biomeId);
+    if (!biome) throw new Error(`createGame: không có biome "${biomeId}"`);
+    this.world = createWorld(biome, this.rng, () => ++this.idSeq);
+    const squadIds = opts.squad ?? data.heroes.filter((x) => x.starter).slice(0, 3).map((x) => x.id);
+    squadIds.forEach((id, i) => {
+      const def = data.heroes.find((x) => x.id === id);
+      if (!def) throw new Error(`createGame: không có nhân vật "${id}"`);
+      const p = heroStart(i, squadIds.length);
+      this.world.bodies.push(makeHeroBody(++this.idSeq, def, data, p.x, p.z));
+    });
+    this.selected = squadIds[0] ?? '';
+    this.charges = this.bal.charges.max;
+  }
+
+  // ---------- commands ----------
+
+  /** Slingshot a hero. `power` is 0..1 (pull length mapped by the view). Returns false if refused. */
+  launch(heroId: string, dirX: number, dirZ: number, power: number): boolean {
+    if (this.paused || this.charges < 1) return false;
+    const b = this.heroBody(heroId);
+    if (!b || b.shotId !== 0) return false;
+    const len = Math.sqrt(dirX * dirX + dirZ * dirZ);
+    if (!(len > 1e-6) || !Number.isFinite(power)) return false;
+    const a = this.bal.aim;
+    const pw = Math.max(0, Math.min(1, power));
+    const speed = Math.min(this.bal.physics.maxSpeed, (a.launchMin + (a.launchMax - a.launchMin) * pw) * b.speed);
+    const ux = dirX / len;
+    const uz = dirZ / len;
+    b.vx = ux * speed;
+    b.vz = uz * speed;
+    const shot: Shot = {
+      id: ++this.shotSeq, owner: b.id, members: new Set([b.id]),
+      chain: 1, t: 0, bounces: 0, overtime: false, refunded: false,
+    };
+    this.shots.set(shot.id, shot);
+    b.shotId = shot.id;
+    if (this.charges === this.bal.charges.max) this.chargeProgress = 0;
+    this.charges -= 1;
+    this.events.emit('launch', { shotId: shot.id, heroId, bodyId: b.id, x: b.x, z: b.z, dirX: ux, dirZ: uz, speed });
+    this.events.emit('charge', { charges: this.charges, reason: 'launch' });
+    return true;
+  }
+
+  select(heroId: string): void {
+    if (this.heroBody(heroId)) this.selected = heroId;
+  }
+
+  /** The view calls this while a valid aim is held; it drives slow-mo. */
+  setAiming(on: boolean): void { this.time.setAiming(on); }
+
+  pause(on: boolean): void { this.paused = on; }
+
+  // ---------- helpers for other core modules ----------
+
+  heroBody(heroId: string): Body | undefined {
+    return this.world.bodies.find((b) => b.kind === 'hero' && b.defId === heroId);
+  }
+
+  body(id: number): Body | undefined { return this.world.bodies.find((b) => b.id === id); }
+
+  addEnemy(defId: string, x: number, z: number): Body {
+    const e: EnemyDef | undefined = this.data.enemies.find((d) => d.id === defId);
+    if (e) {
+      const b = makeEnemyBody(++this.idSeq, e, 'enemy', x, z);
+      this.world.bodies.push(b);
+      return b;
+    }
+    const boss: BossDef | undefined = this.data.bosses.find((d) => d.id === defId);
+    if (!boss) throw new Error(`addEnemy: không có quái "${defId}"`);
+    const b = makeEnemyBody(++this.idSeq, boss, 'boss', x, z);
+    this.world.bodies.push(b);
+    return b;
+  }
+
+  removeBody(id: number): void {
+    const i = this.world.bodies.findIndex((b) => b.id === id);
+    if (i >= 0) this.world.bodies.splice(i, 1);
+  }
+
+  addZone(z: Omit<Zone, 'id'>): Zone {
+    const zone: Zone = { ...z, id: ++this.idSeq };
+    this.world.zones.push(zone);
+    return zone;
+  }
+
+  requestHitStop(kind: HitStopKind): void {
+    const seconds = this.bal.time.hitStop[kind];
+    this.time.requestHitStop(seconds);
+    this.events.emit('hitStop', { seconds, kind });
+  }
+
+  // ---------- stepping ----------
+
+  /** Advance by real seconds. Fixed 240 Hz substeps run inside. */
+  step(realDt: number): void {
+    if (this.paused || !(realDt > 0)) return;
+    const simDt = this.time.advance(Math.min(realDt, MAX_REAL_DT));
+    this.acc += simDt;
+    let n = 0;
+    while (this.acc >= this.h && n < MAX_SUBSTEPS_PER_STEP) {
+      this.substep(this.h);
+      this.acc -= this.h;
+      n++;
+    }
+    if (n === MAX_SUBSTEPS_PER_STEP) this.acc = 0;
+  }
+
+  /** True while any shot is flying. */
+  get shotActive(): boolean { return this.shots.size > 0; }
+
+  snapshot(): Snapshot {
+    return {
+      tick: this.tick, time: this.t, timeScale: this.time.scale, hitStop: this.time.hitStop,
+      paused: this.paused, aiming: this.time.aiming, selected: this.selected,
+      charges: this.charges, chargeProgress: this.chargeProgress,
+      arena: { w: this.world.w, d: this.world.d },
+      bodies: this.world.bodies.map((b) => ({
+        id: b.id, kind: b.kind, defId: b.defId, x: b.x, z: b.z, vx: b.vx, vz: b.vz, r: b.r,
+        shotId: b.shotId, knock: b.knock, hp: b.hp,
+      })),
+      bumpers: this.world.bumpers.map((b) => ({ ...b })),
+      zones: this.world.zones.map(({ id: _id, ...z }) => ({ ...z })),
+      shots: [...this.shots.values()].map((s) => ({
+        id: s.id, owner: s.owner, members: [...s.members], chain: s.chain, t: s.t,
+        bounces: s.bounces, overtime: s.overtime,
+      })),
+      rng: this.rng.state,
+    };
+  }
+
+  hash(): string { return hashSnapshot(this.snapshot()); }
+
+  // ---------- one fixed substep ----------
+
+  private substep(dt: number): void {
+    this.tick++;
+    this.t += dt;
+    this.regenCharges(dt);
+    const bodies = this.world.bodies;
+    for (const b of bodies) this.integrate(b, dt);
+    for (let i = 0; i < bodies.length; i++) {
+      for (let j = i + 1; j < bodies.length; j++) this.collidePair(bodies[i] as Body, bodies[j] as Body);
+    }
+    for (const b of bodies) {
+      this.collideBumpers(b);
+      this.collideWalls(b);
+      this.capSpeed(b);
+    }
+    this.tickZones(dt);
+    this.tickShots(dt);
+  }
+
+  private regenCharges(dt: number): void {
+    const c = this.bal.charges;
+    if (this.charges >= c.max) { this.chargeProgress = 0; return; }
+    this.chargeProgress += dt;
+    if (this.chargeProgress >= c.regen) {
+      this.chargeProgress -= c.regen;
+      this.charges += 1;
+      this.events.emit('charge', { charges: this.charges, reason: 'regen' });
+    }
+  }
+
+  private zoneFrictionMul(b: Body): number {
+    let m = 1;
+    for (const z of this.world.zones) {
+      const dx = b.x - z.x;
+      const dz = b.z - z.z;
+      if (dx * dx + dz * dz < z.r * z.r) m *= z.frictionMul;
+    }
+    return m;
+  }
+
+  private integrate(b: Body, dt: number): void {
+    if (b.knock > 0) b.knock = Math.max(0, b.knock - dt);
+    const phys = this.bal.physics;
+    const drag = b.kind === 'hero' ? phys.drag : (b.knock > 0 || !b.driven ? phys.enemyDrag : null);
+    if (drag && (b.vx !== 0 || b.vz !== 0)) {
+      let fm = this.world.friction * this.zoneFrictionMul(b);
+      const shot = b.shotId ? this.shots.get(b.shotId) : undefined;
+      if (shot?.overtime) fm *= this.bal.shot.overtimeDrag;
+      const sp = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
+      const ns = sp - (drag.a * fm + drag.b * fm * sp) * dt;
+      if (ns < phys.vStop) {
+        b.vx = 0;
+        b.vz = 0;
+      } else {
+        const k = ns / sp;
+        b.vx *= k;
+        b.vz *= k;
+      }
+    }
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+  }
+
+  private capSpeed(b: Body): void {
+    const max = this.bal.physics.maxSpeed;
+    const sp2 = b.vx * b.vx + b.vz * b.vz;
+    if (sp2 > max * max) {
+      const k = max / Math.sqrt(sp2);
+      b.vx *= k;
+      b.vz *= k;
+    }
+  }
+
+  private shotOf(b: Body): Shot | undefined { return b.shotId ? this.shots.get(b.shotId) : undefined; }
+
+  private countBounce(b: Body): void {
+    const s = this.shotOf(b);
+    if (s) s.bounces++;
+  }
+
+  private collideWalls(b: Body): void {
+    const hx = this.world.w / 2;
+    const hz = this.world.d / 2;
+    const phys = this.bal.physics;
+    const e = b.kind === 'hero' ? Math.min(1, phys.restitution.wall * b.bounce) : phys.restitution.enemyWall;
+    const hit = (nx: number, nz: number, vn: number): void => {
+      if (vn < 0.5) return;
+      this.countBounce(b);
+      this.events.emit('wall', {
+        bodyId: b.id, bodyKind: b.kind, defId: b.defId, shotId: b.shotId,
+        x: b.x, z: b.z, nx, nz, speed: vn,
+      });
+    };
+    if (b.x - b.r < -hx) {
+      b.x = -hx + b.r;
+      if (b.vx < 0) { const vn = -b.vx; b.vx = vn * e; hit(1, 0, vn); }
+    } else if (b.x + b.r > hx) {
+      b.x = hx - b.r;
+      if (b.vx > 0) { const vn = b.vx; b.vx = -vn * e; hit(-1, 0, vn); }
+    }
+    if (b.z - b.r < -hz) {
+      b.z = -hz + b.r;
+      if (b.vz < 0) { const vn = -b.vz; b.vz = vn * e; hit(0, 1, vn); }
+    } else if (b.z + b.r > hz) {
+      b.z = hz - b.r;
+      if (b.vz > 0) { const vn = b.vz; b.vz = -vn * e; hit(0, -1, vn); }
+    }
+  }
+
+  private collideBumpers(b: Body): void {
+    for (const bp of this.world.bumpers) {
+      const dx = b.x - bp.x;
+      const dz = b.z - bp.z;
+      const min = b.r + bp.r;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= min * min) continue;
+      const d = Math.sqrt(d2);
+      const nx = d > 1e-9 ? dx / d : 1;
+      const nz = d > 1e-9 ? dz / d : 0;
+      b.x = bp.x + nx * min;
+      b.z = bp.z + nz * min;
+      const vn = b.vx * nx + b.vz * nz;
+      if (vn >= 0) continue;
+      const k = b.kind === 'hero' ? 1 + bp.boost : 1 + this.bal.physics.restitution.enemyWall;
+      b.vx -= vn * k * nx;
+      b.vz -= vn * k * nz;
+      if (-vn >= 0.5) {
+        this.countBounce(b);
+        this.events.emit('bumper', {
+          bodyId: b.id, bodyKind: b.kind, defId: b.defId, shotId: b.shotId,
+          kind: bp.kind, x: b.x, z: b.z, speed: -vn,
+        });
+      }
+    }
+  }
+
+  private collidePair(a: Body, b: Body): void {
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const min = a.r + b.r;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= min * min) return;
+    const d = Math.sqrt(d2);
+    const nx = d > 1e-9 ? dx / d : 1;
+    const nz = d > 1e-9 ? dz / d : 0;
+    const wa = 1 / a.mass;
+    const wb = 1 / b.mass;
+    const ws = wa + wb;
+    // Anti-stuck: push apart along the normal first, shared by inverse mass.
+    const overlap = min - d;
+    a.x -= nx * overlap * (wa / ws);
+    a.z -= nz * overlap * (wa / ws);
+    b.x += nx * overlap * (wb / ws);
+    b.z += nz * overlap * (wb / ws);
+
+    const rel = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+    if (rel >= 0) return;
+    const impact = -rel;
+    const preSpeedA = Math.sqrt(a.vx * a.vx + a.vz * a.vz);
+    const preSpeedB = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
+    const preAvx = a.vx; const preAvz = a.vz;
+    const preBvx = b.vx; const preBvz = b.vz;
+
+    const rest = this.bal.physics.restitution;
+    const heroA = a.kind === 'hero';
+    const heroB = b.kind === 'hero';
+    const e = heroA && heroB ? rest.heroHero : heroA || heroB ? rest.heroEnemy : rest.enemyEnemy;
+    const j = (-(1 + e) * rel) / ws;
+    a.vx -= j * wa * nx; a.vz -= j * wa * nz;
+    b.vx += j * wb * nx; b.vz += j * wb * nz;
+    const cx = a.x + nx * a.r;
+    const cz = a.z + nz * a.r;
+
+    if (heroA && heroB) {
+      this.heroBump(a, b, impact, preSpeedA, preSpeedB, cx, cz);
+    } else if (heroA !== heroB) {
+      const hero = heroA ? a : b;
+      const enemy = heroA ? b : a;
+      const hn = heroA ? 1 : -1; // normal pointing from hero to enemy
+      const pre = heroA ? { vx: preAvx, vz: preAvz } : { vx: preBvx, vz: preBvz };
+      this.heroHitsEnemy(hero, enemy, impact, pre.vx, pre.vz, nx * hn, nz * hn, cx, cz);
+    } else {
+      if (impact >= 1) this.events.emit('enemyContact', { aId: a.id, bId: b.id, relSpeed: impact, x: cx, z: cz });
+    }
+  }
+
+  private heroHitsEnemy(hero: Body, enemy: Body, impact: number, preVx: number, preVz: number,
+    nx: number, nz: number, cx: number, cz: number): void {
+    const combat = this.bal.combat;
+    if (impact < combat.minImpact) return;
+    // Carry-through: keep at least carryMin of the pre-impact speed so one shot can hit 2-3 things.
+    const pre = Math.sqrt(preVx * preVx + preVz * preVz);
+    const target = this.bal.physics.carryMin * pre;
+    const sp = Math.sqrt(hero.vx * hero.vx + hero.vz * hero.vz);
+    if (sp < target) {
+      let dx: number; let dz: number;
+      if (sp > 1e-6) { dx = hero.vx / sp; dz = hero.vz / sp; }
+      else {
+        // Reflected direction of the incoming velocity about the contact normal.
+        const vn = preVx * nx + preVz * nz;
+        dx = preVx - 2 * vn * nx; dz = preVz - 2 * vn * nz;
+        const l = Math.sqrt(dx * dx + dz * dz) || 1;
+        dx /= l; dz /= l;
+      }
+      hero.vx = dx * target;
+      hero.vz = dz * target;
+    }
+    enemy.knock = combat.knockTime;
+    const shot = this.shotOf(hero);
+    this.events.emit('enemyHit', {
+      shotId: shot?.id ?? 0, chain: shot?.chain ?? 0, heroId: hero.defId, heroBodyId: hero.id,
+      enemyId: enemy.id, enemyDef: enemy.defId, impact, x: cx, z: cz, nx, nz,
+    });
+    this.requestHitStop(enemy.kind === 'boss' ? 'big' : 'enemy');
+  }
+
+  private heroBump(a: Body, b: Body, impact: number, preA: number, preB: number, cx: number, cz: number): void {
+    const cfg = this.bal.chain;
+    if (impact < cfg.minRelSpeed) return;
+    const striker = preA >= preB ? a : b;
+    const struck = striker === a ? b : a;
+    const shot = this.shotOf(striker) ?? this.shotOf(struck);
+    if (!shot) return;
+    const key = Math.min(a.id, b.id) * 65536 + Math.max(a.id, b.id);
+    const last = this.pairLast.get(key);
+    if (last !== undefined && this.t - last < cfg.pairCooldown) return;
+    this.pairLast.set(key, this.t);
+    for (const body of [striker, struck]) {
+      if (body.shotId === shot.id) continue;
+      this.shots.get(body.shotId)?.members.delete(body.id);
+      body.shotId = shot.id;
+      shot.members.add(body.id);
+    }
+    shot.chain += 1;
+    this.events.emit('allyBump', {
+      shotId: shot.id, chain: shot.chain, striker: striker.defId, struck: struck.defId,
+      strikerId: striker.id, struckId: struck.id, x: cx, z: cz, relSpeed: impact,
+    });
+    this.events.emit('chain', { shotId: shot.id, chain: shot.chain });
+    this.requestHitStop(shot.chain >= 3 ? 'big' : 'ally');
+    const ch = this.bal.charges;
+    if (!shot.refunded && shot.chain >= ch.refundAtChain) {
+      shot.refunded = true;
+      if (this.charges < ch.max) {
+        this.charges += 1;
+        this.events.emit('charge', { charges: this.charges, reason: 'refund' });
+      }
+    }
+  }
+
+  private tickZones(dt: number): void {
+    const zs = this.world.zones;
+    for (let i = zs.length - 1; i >= 0; i--) {
+      const z = zs[i] as Zone;
+      if (z.life === Infinity) continue;
+      z.life -= dt;
+      if (z.life <= 0) zs.splice(i, 1);
+    }
+  }
+
+  private tickShots(dt: number): void {
+    if (this.shots.size === 0) return;
+    const cfg = this.bal.shot;
+    for (const shot of this.shots.values()) {
+      shot.t += dt;
+      if (!shot.overtime && (shot.t >= cfg.maxTime || shot.bounces >= cfg.maxBounces)) {
+        shot.overtime = true;
+        this.events.emit('overtime', { shotId: shot.id });
+      }
+      let resting = true;
+      for (const id of shot.members) {
+        const b = this.body(id);
+        if (b && (b.vx !== 0 || b.vz !== 0)) { resting = false; break; }
+      }
+      if (!resting) continue;
+      for (const id of shot.members) {
+        const b = this.body(id);
+        if (b && b.shotId === shot.id) b.shotId = 0;
+      }
+      this.shots.delete(shot.id);
+      this.events.emit('shotEnd', { shotId: shot.id, chain: shot.chain, duration: shot.t, bounces: shot.bounces });
+    }
+  }
+}
+
+export function createGame(data: GameData, seed: number, opts?: GameOptions): Game {
+  return new Game(data, seed, opts);
+}
+

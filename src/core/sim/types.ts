@@ -1,0 +1,82 @@
+import type { BodyKind } from '../events';
+
+export interface Body {
+  id: number;
+  kind: BodyKind;
+  /** Hero id or enemy/boss id from data. */
+  defId: string;
+  x: number; z: number;
+  vx: number; vz: number;
+  r: number;
+  mass: number;
+  /** Wall restitution multiplier (hero `bounce` stat). */
+  bounce: number;
+  /** Launch speed multiplier (hero `speed` stat). */
+  speed: number;
+  /** Enemies: seconds left in knockback (AI suspended, full drag). */
+  knock: number;
+  /** Enemies: true while AI steers it; AI-driven bodies get no drag outside knockback. */
+  driven: boolean;
+  /** Active shot this body belongs to, 0 = none. */
+  shotId: number;
+  /** Enemies and bosses: hit points. Damage is applied by combat (P03); the sim only carries the number. */
+  hp: number;
+}
+
+export interface Bumper { kind: string; x: number; z: number; r: number; boost: number }
+
+export interface Zone {
+  id: number;
+  kind: string;
+  x: number; z: number; r: number;
+  speedMul: number;
+  frictionMul: number;
+  /** Seconds left; Infinity for floor zones that belong to the biome. */
+  life: number;
+}
+
+export interface Shot {
+  id: number;
+  owner: number; // body id
+  members: Set<number>; // body ids
+  chain: number;
+  t: number;
+  bounces: number;
+  overtime: boolean;
+  refunded: boolean;
+}
+
+export interface World {
+  w: number; d: number;
+  friction: number;
+  bodies: Body[];
+  bumpers: Bumper[];
+  zones: Zone[];
+}
+
+export interface BodySnap {
+  id: number; kind: BodyKind; defId: string;
+  x: number; z: number; vx: number; vz: number; r: number;
+  shotId: number; knock: number; hp: number;
+}
+
+export interface ShotSnap { id: number; owner: number; members: number[]; chain: number; t: number; bounces: number; overtime: boolean }
+
+export interface Snapshot {
+  tick: number;
+  /** Game time in seconds (scaled by timeScale). */
+  time: number;
+  timeScale: number;
+  hitStop: number;
+  paused: boolean;
+  aiming: boolean;
+  selected: string;
+  charges: number;
+  chargeProgress: number;
+  arena: { w: number; d: number };
+  bodies: BodySnap[];
+  bumpers: Bumper[];
+  zones: Omit<Zone, 'id'>[];
+  shots: ShotSnap[];
+  rng: number;
+}
