@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09T23:12:06Z
 Needs: P02
 Touches: src/view3d/actors/recipes/** (except capy, spray_jelly), src/view3d/actors/accessories/**, src/ui/portraits/**
 Model: Opus 5.5 · medium — new character designs are pure taste
