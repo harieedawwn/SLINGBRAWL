@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09T23:29Z
 Needs: P03
 Touches: src/core/heroes/**, src/view3d/vfx/skills/**, tests/core/skills*
 Model: Sonnet 5.5 · medium — each effect is spec'd with params and testable
