@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09T23:11:49Z
 Needs: P02
 Touches: src/core/combat/**, src/core/enemies/**, src/view3d/actors/enemy*/**, src/view3d/vfx/**, src/ui/hud/**, src/audio/**, tests/core/combat*
 Model: Sonnet 5.5 · medium — clear state machines and formulas; tuning happens in P12
