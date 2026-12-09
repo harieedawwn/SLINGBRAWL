@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09 22:27 UTC
 Needs: P01
 Touches: src/view3d/**, src/audio/**, src/ui/**, src/platform/**, src/main.ts, index.html, public/**
 Model: Opus 5.5 · medium — taste and feel (port of the approved look onto the real sim, HUD layout on phones)
