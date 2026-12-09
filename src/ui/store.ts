@@ -34,6 +34,7 @@ export class Store {
 
 export function useStore(store: Store): UiState {
   const [s, setS] = useState(store.state);
-  useEffect(() => store.sub(setS), [store]);
+  // re-sync on subscribe: a set() between first render and this effect would otherwise be lost
+  useEffect(() => { setS(store.state); return store.sub(setS); }, [store]);
   return s;
 }

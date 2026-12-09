@@ -5,6 +5,15 @@ import { makeFirecracker } from '../enemy/firecracker';
 import { makeGooBlob } from '../enemy/goo_blob';
 import { makeTrashGolem } from '../enemy/trash_golem';
 import { makeSprayJelly } from './spray_jelly';
+import '../accessories';
+import { axolotl } from './axolotl';
+import { beetle } from './beetle';
+import { cat } from './cat';
+import { frog } from './frog';
+import { buildMochi, type Species } from './mochi';
+import { otter } from './otter';
+import { redPanda } from './red_panda';
+import { shiba } from './shiba';
 
 const CAPY_BODY = '#d09a62';
 const CAPY_ACCENT = '#a9764a';
@@ -14,6 +23,14 @@ const HAT = '#f2b630';
 const HERO_RECIPES: Record<string, (def: HeroDef) => Actor> = {
   capy: (d) => makeCapy({ body: d.model.body ?? CAPY_BODY, accent: d.model.accent ?? CAPY_ACCENT, hat: d.model.hat?.color ?? HAT }),
 };
+const SPECIES: Record<string, Species> = { shiba, axolotl, cat, frog, otter, beetle, red_panda: redPanda };
+for (const [id, sp] of Object.entries(SPECIES)) {
+  HERO_RECIPES[id] = (d) => buildMochi(sp, {
+    body: d.model.body ?? CAPY_BODY, accent: d.model.accent ?? CAPY_ACCENT,
+    hat: d.model.hat as { kind: string; color?: string } | undefined,
+    extra: (d.model as { extra?: { kind: string; color?: string }[] }).extra,
+  });
+}
 
 /** Enemy recipe registry. `variant` picks a colour from the data entry. */
 const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> = {
@@ -26,10 +43,7 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
   firecracker: (d) => makeFirecracker(d.model.colors?.[0] ?? '#d8312e', d.radius),
 };
 
-/**
- * Build a hero. Recipes not built yet (P04) fall back to a Capy body that keeps the hero's hat colour,
- * so the sandbox shows "3 Capys with 3 hat colours".
- */
+/** Build a hero. Unknown recipes fall back to a Capy body that keeps the hero's hat colour. */
 export function buildHero(def: HeroDef): Actor {
   const make = HERO_RECIPES[def.model.recipe];
   if (make) return make(def);

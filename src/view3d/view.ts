@@ -7,6 +7,7 @@ import { AimView } from './aim';
 import { buildArena, type ArenaView } from './arena';
 import { EXPR, type Actor } from './actors/actor';
 import { buildEnemy, buildHero } from './actors/recipes';
+import { renderPortrait } from '../ui/portraits/render';
 import { fitCamera, type FitPoint } from './camera';
 import { GFX, createStage, type Stage } from './scene';
 import { angLerp, clamp, lerp, rand, sharedTextures } from './util';
@@ -308,37 +309,10 @@ export class View {
     }
   }
 
-  /** Render a hero once into a small square image for the HUD portrait. */
+  /** Render a hero once into a small square image for the HUD portrait (cached). */
   portrait(heroId: string, size = 128): string {
     const def = this.data.heroes.find((d) => d.id === heroId);
     if (!def) return '';
-    const actor = buildHero(def);
-    actor.setExpr(EXPR.happy);
-    actor.blob.visible = false;
-    const scene = new THREE.Scene();
-    scene.environment = this.stage.scene.environment; scene.environmentIntensity = 0.5;
-    scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x7d6a55, 1.0));
-    const key = new THREE.DirectionalLight(0xffe9cc, 2.6); key.position.set(-2, 3, 4); scene.add(key);
-    actor.root.rotation.y = 0.35;
-    scene.add(actor.root);
-    actor.rig.update(0.016);
-    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-    cam.position.set(0, 0.85, 3.4); cam.lookAt(0, 0.62, 0);
-    const rt = new THREE.WebGLRenderTarget(size, size, { samples: 4 });
-    rt.texture.colorSpace = THREE.SRGBColorSpace;
-    const { renderer } = this.stage;
-    const prevTarget = renderer.getRenderTarget();
-    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
-    renderer.render(scene, cam);
-    const px = new Uint8Array(size * size * 4);
-    renderer.readRenderTargetPixels(rt, 0, 0, size, size, px);
-    renderer.setRenderTarget(prevTarget);
-    rt.dispose();
-    const c = document.createElement('canvas'); c.width = size; c.height = size;
-    const g = c.getContext('2d')!;
-    const img = g.createImageData(size, size);
-    for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
-    g.putImageData(img, 0, 0);
-    return c.toDataURL();
+    return renderPortrait(this.stage.renderer, this.stage.scene.environment, heroId, () => buildHero(def), size);
   }
 }

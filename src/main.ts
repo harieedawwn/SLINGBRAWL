@@ -19,6 +19,11 @@ import { bindCombatFx } from './view3d/vfx/combat';
 import { View } from './view3d/view';
 
 Boot.guard(() => {
+  if (new URLSearchParams(location.search).has('lineup')) {
+    const c = document.getElementById('c') as HTMLCanvasElement;
+    void import('./ui/portraits/lineup').then((m) => m.runLineup(c, getData()));
+    return;
+  }
   registerSW();
   const data = getData();
   const bal = data.balance;
