@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09T22:17Z
 Needs: —
 Touches: package.json, vite.config.ts, tsconfig.json, index.html, .github/**, src/core/sim/**, src/core/events.ts, src/data/schema.ts, src/data/index.ts, tests/**
 Model: Sonnet 5.5 · high — precise spec checked by tests, but physics/chain edge cases reward self-checking
