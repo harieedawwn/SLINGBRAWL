@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-09T23:46:32Z
 Needs: P03 P05
 Touches: src/core/run/**, src/core/relics/**, src/ui/draft/**, src/ui/hud/**, src/ui/screens/result*, tests/core/run*, tests/core/relics*
 Model: Sonnet 5.5 · medium
