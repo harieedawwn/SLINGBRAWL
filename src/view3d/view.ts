@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GameData } from '../data';
 import type { Snapshot } from '../core/sim';
-import type { BodySnap } from '../core/sim/types';
+import type { AiSnap, BodySnap } from '../core/sim/types';
 import { shakeMul } from '../platform/settings';
 import { AimView } from './aim';
 import { buildArena, type ArenaView } from './arena';
@@ -11,6 +11,7 @@ import { fitCamera, type FitPoint } from './camera';
 import { GFX, createStage, type Stage } from './scene';
 import { angLerp, clamp, lerp, rand, sharedTextures } from './util';
 import { Decals } from './vfx/decals';
+import { CombatFloor } from './vfx/telegraph';
 import { Particles } from './vfx/particles';
 import { Trail } from './vfx/trail';
 
@@ -19,7 +20,7 @@ const TRAIL_COLORS = [0xffa93a, 0x3fd6d2, 0xff7aa8];
 interface ActorState {
   id: number; kind: BodySnap['kind']; actor: Actor; slot: number;
   face: number; expr: number; exprT: number; blinkT: number; hurtT: number; spawnT: number; deadT: number;
-  trail?: Trail; x: number; z: number; vx: number; vz: number; alive: boolean;
+  trail?: Trail; ai?: AiSnap; starT: number; x: number; z: number; vx: number; vz: number; alive: boolean;
 }
 
 /** What the input layer is doing, read by the view each frame. */
@@ -33,6 +34,7 @@ export class View {
   readonly fxStar: Particles;
   readonly decals: Decals;
   readonly aim: AimView;
+  readonly floor: CombatFloor;
   readonly aimState: AimState = { heroBodyId: 0, dirX: 0, dirZ: 1, power: 0, active: false };
   readonly actors = new Map<number, ActorState>();
   private readonly camBase = new THREE.Vector3();
@@ -64,6 +66,11 @@ export class View {
     this.fxStar = new Particles(T.star, 80, THREE.NormalBlending, scene, camera);
     this.decals = new Decals(scene, T.splat);
     this.aim = new AimView(scene);
+    this.floor = new CombatFloor(scene, (def) => {
+      const c = data.enemies.find((e) => e.id === def)?.model.colors?.[0] ?? '#8a4bd0';
+      return new THREE.Color(c).getHex();
+    });
+    this.isWindup = (id) => this.snap?.bodies.find((b) => b.id === id)?.ai?.state === 'windup';
   }
 
   // ---------- quality ----------
@@ -122,7 +129,7 @@ export class View {
     this.stage.scene.add(actor.root);
     st = {
       id: b.id, kind: b.kind, actor, slot, face: b.kind === 'hero' ? rand(-0.3, 0.3) : -Math.PI / 2,
-      expr: 0, exprT: 0, blinkT: rand(1, 4), hurtT: 0, spawnT: b.kind === 'hero' ? 0 : 0.0001, deadT: 0,
+      expr: 0, exprT: 0, blinkT: rand(1, 4), hurtT: 0, spawnT: b.kind === 'hero' ? 0 : 0.0001, deadT: 0, starT: 0,
       x: b.x, z: b.z, vx: 0, vz: 0, alive: true,
     };
     if (b.kind === 'hero') st.trail = new Trail(TRAIL_COLORS[slot % TRAIL_COLORS.length]!, this.stage.scene);
@@ -158,7 +165,7 @@ export class View {
 
     for (const b of snap.bodies) {
       const st = this.ensureActor(b);
-      st.x = b.x; st.z = b.z; st.vx = b.vx; st.vz = b.vz;
+      st.x = b.x; st.z = b.z; st.vx = b.vx; st.vz = b.vz; st.ai = b.ai;
       if (!st.alive) { st.alive = true; st.actor.root.visible = true; }
     }
     for (const st of this.actors.values()) {
@@ -169,6 +176,7 @@ export class View {
       else this.enemyFrame(st, dt, simDt, t);
     }
 
+    this.floor.update(snap, t);
     this.arena.update(dt);
     this.fxAdd.update(simDt); this.fxNorm.update(simDt); this.fxStar.update(simDt);
     this.decals.update(simDt, dt);
@@ -266,22 +274,38 @@ export class View {
       v.root.scale.setScalar(1 + Math.sin(u * Math.PI) * 0.25 * (1 - u) - (1 - u) * (1 - u) * 0.9);
       if (u >= 1) { st.spawnT = 0; v.root.scale.setScalar(1); }
     }
-    // face the nearest hero (enemies are passive until P03)
-    let best = 1e9; let fx = 0; let fz = 1;
-    for (const o of this.actors.values()) {
-      if (o.kind !== 'hero') continue;
-      const dx = o.x - st.x; const dz = o.z - st.z; const d = dx * dx + dz * dz;
-      if (d < best) { best = d; fx = dx; fz = dz; }
+    // face the lane while winding up / attacking, otherwise the nearest hero
+    const ai = st.ai;
+    let fx = 0; let fz = 1;
+    if (ai) { fx = ai.fx; fz = ai.fz; }
+    else {
+      let best = 1e9;
+      for (const o of this.actors.values()) {
+        if (o.kind !== 'hero') continue;
+        const dx = o.x - st.x; const dz = o.z - st.z; const d = dx * dx + dz * dz;
+        if (d < best) { best = d; fx = dx; fz = dz; }
+      }
     }
-    st.face = angLerp(st.face, Math.atan2(fx, fz), Math.min(1, dt * 4));
+    const winding = ai?.state === 'windup';
+    st.face = angLerp(st.face, Math.atan2(fx, fz), Math.min(1, dt * (winding || ai?.state === 'attack' ? 14 : 4)));
     v.rig.yaw.rotation.y = st.face;
     const sp = Math.hypot(st.vx, st.vz);
-    v.rig.vqTarget = 1 + 0.03 * Math.sin(t * 3 + st.slot);
+    const p = winding ? ai!.p : 0;
+    v.rig.vqTarget = 1 + 0.03 * Math.sin(t * 3 + st.slot) + (winding ? 0.1 * p * Math.sin(t * (24 + 20 * p)) - 0.06 * p : 0);
     v.rig.stTarget = 1 + clamp(sp / 14, 0, 0.3);
     v.rig.update(simDt, sp > 0.5 ? Math.atan2(-st.vz, st.vx) : undefined);
     st.hurtT -= dt;
-    v.setExpr(st.hurtT > 0 ? 1 : 0);
-    v.flash.value *= Math.exp(-dt * 14);
+    const stunned = ai?.state === 'stun';
+    v.setExpr(stunned || st.hurtT > 0 ? 1 : 0);
+    v.flash.value = Math.max(v.flash.value * Math.exp(-dt * 14), winding ? 0.18 * p * (0.6 + 0.4 * Math.sin(t * 30)) : 0);
+    if (stunned) {
+      st.starT -= dt;
+      if (st.starT <= 0) {
+        st.starT = 0.09;
+        const a = t * 7; const h = 0.9 + st.actor.root.scale.y * 0.55 * (v.rig.tilt.scale.y || 1);
+        this.fxStar.emit({ x: st.x + Math.cos(a) * 0.5, y: h, z: st.z + Math.sin(a) * 0.5, vx: 0, vy: 0.2, vz: 0, life: 0.45, size: 0.3, size1: 0.12, color: 0xffe066 });
+      }
+    }
   }
 
   /** Render a hero once into a small square image for the HUD portrait. */

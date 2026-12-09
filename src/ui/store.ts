@@ -13,6 +13,7 @@ export interface UiState {
   hp: number; hpMax: number;
   best: number; kills: number;
   hint: string;
+  over: boolean;
 }
 
 type Fn = (s: UiState) => void;

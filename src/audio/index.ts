@@ -20,6 +20,9 @@ export function bindAudio(sfx: Sfx, bus: EventBus, data: GameData): () => void {
     bus.on('interrupt', () => sfx.interrupt()),
     bus.on('teamHit', () => sfx.teamHit()),
     bus.on('wallSlam', () => sfx.wallSlam()),
+    bus.on('domino', () => sfx.wallSlam()),
+    bus.on('blocked', () => sfx.blocked()),
+    bus.on('attack', (e) => { if (e.kind === 'dash') sfx.dash(); else if (e.kind === 'spit') sfx.spit(); else sfx.boom(e.kind === 'fuse'); }),
   ];
   return () => offs.forEach((f) => f());
 }

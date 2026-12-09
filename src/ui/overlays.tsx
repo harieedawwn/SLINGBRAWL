@@ -20,6 +20,19 @@ export function StartCard({ store, onPlay }: { store: Store; onPlay(): void }) {
   );
 }
 
+export function GameOverCard({ store, onRestart }: { store: Store; onRestart(): void }) {
+  const s = useStore(store);
+  return (
+    <div class="overlay overlay--over" hidden={!s.over || s.rotate}>
+      <div class="card" role="dialog" aria-modal="true" aria-label={t('result.lose')}>
+        <h2 class="card__title">{t('result.lose')}</h2>
+        <p class="card__sub num">{t('hud.overSub', { wave: s.wave, kills: s.kills, best: s.best })}</p>
+        <button type="button" class="cta" id="btn-retry" onClick={onRestart}>{t('result.retry')}</button>
+      </div>
+    </div>
+  );
+}
+
 export function RotateGate({ store }: { store: Store }) {
   const s = useStore(store);
   return (

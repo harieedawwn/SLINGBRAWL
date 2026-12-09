@@ -11,11 +11,11 @@ import { onSettings, settings, updateSettings } from './platform/settings';
 import { App } from './ui/app';
 import { FxLayer } from './ui/fx';
 import { t, tList } from './ui/i18n';
-import { Sandbox } from './ui/sandbox';
 import { Store } from './ui/store';
 import type { HudRefs } from './ui/hud';
 import { Input } from './view3d/input';
 import { bindJuice } from './view3d/juice';
+import { bindCombatFx } from './view3d/vfx/combat';
 import { View } from './view3d/view';
 
 Boot.guard(() => {
@@ -24,7 +24,7 @@ Boot.guard(() => {
   const bal = data.balance;
   const biomeId = bal.run.biomes[0] ?? 'san_thuong';
   const seed = (Date.now() >>> 0) ^ 0x5b1d;
-  const game = createGame(data, seed, { biome: biomeId });
+  const game = createGame(data, seed, { biome: biomeId, combat: true, waves: true });
   game.pause(true);
 
   const app = document.getElementById('app')!;
@@ -39,24 +39,38 @@ Boot.guard(() => {
 
   const tut = tList('tutorial');
   const squad = game.snapshot().bodies.filter((b) => b.kind === 'hero');
-  const hpMax = squad.reduce((s, b) => s + (data.heroes.find((d) => d.id === b.defId)?.stats.hp ?? 0), 0);
+  const hpMax = game.team.max;
   const store = new Store({
     started: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
     selected: game.selected,
     heroes: squad.map((b) => ({ id: b.defId, name: data.heroes.find((d) => d.id === b.defId)?.name ?? b.defId, img: '', busy: false })),
-    wave: 1, waveTotal: bal.run.wavesPerBiome, hp: hpMax, hpMax, best: 1, kills: 0, hint: tut[0] ?? '',
+    wave: 1, waveTotal: bal.run.wavesPerBiome, hp: hpMax, hpMax, best: 1, kills: 0, hint: tut[0] ?? '', over: false,
   });
   const refs: HudRefs = { pips: null, top: null, bottom: null };
   let launches = 0;
 
-  const sandbox = new Sandbox(game, 'binh_son', 4, (x, z, dmg, big) => {
-    const p = view.toScreen(x, 1.5, z, { x: 0, y: 0 });
-    fx.float(p.x, p.y, String(dmg), big ? 'big' : 'dmg');
+  let kills = 0; let best = 1; let overFor = 0;
+  game.events.on('kill', () => { kills++; });
+  game.events.on('chain', (e) => { best = Math.max(best, e.chain); });
+  game.events.on('teamHit', () => {
+    const el = refs.top?.querySelector('.teamhp'); if (!el) return;
+    el.classList.remove('hit'); void (el as HTMLElement).offsetWidth; el.classList.add('hit');
   });
-  bindJuice(view, game.events, bal, {
-    float: (x, y, z, text, kind) => { const p = view.toScreen(x, y, z, { x: 0, y: 0 }); fx.float(p.x, p.y, text, kind); },
-    chain: (n) => fx.chain(n, bal.chain.breakShieldAt),
-  }, t('float.refund'));
+  const juiceUi = {
+    float: (x: number, y: number, z: number, text: string, kind: 'dmg' | 'big' | 'info' | 'crit') => {
+      const p = view.toScreen(x, y, z, { x: 0, y: 0 }); fx.float(p.x, p.y, text, kind);
+    },
+    chain: (n: number) => fx.chain(n, bal.chain.breakShieldAt),
+  };
+  bindJuice(view, game.events, bal, juiceUi, t('float.refund'));
+  bindCombatFx(view, game.events, bal, juiceUi, {
+    crit: t('float.crit'), interrupt: t('float.interrupt'), wallSlam: t('float.wallSlam'), domino: t('float.domino'), blocked: t('float.blocked'),
+  });
+  const restart = (): void => {
+    game.reset(); kills = 0; best = 1; overFor = 0;
+    store.set({ over: false, kills: 0, best: 1, hp: game.team.max, wave: 1 });
+    syncRun();
+  };
 
   const syncRun = (): void => {
     const blocked = !store.state.started || store.state.paused || store.state.rotate;
@@ -86,6 +100,7 @@ Boot.guard(() => {
       fullscreen: () => { void enterFullscreen(); },
       quit: () => { store.set({ paused: false, started: false }); syncRun(); },
     },
+    onRestart: restart,
     onPlay: () => {
       sfx.init();
       if (Boot.env.touch && fullscreenSupported) void enterFullscreen();
@@ -127,13 +142,10 @@ Boot.guard(() => {
   store.set({ heroes: store.state.heroes.map((hc) => ({ ...hc, img: view.portrait(hc.id) })) });
 
   // ---------- frame ----------
-  let lastTime = 0;
   const pipEls: HTMLElement[] = [];
   Boot.loop((dt) => {
     game.step(dt);
     const snap = game.snapshot();
-    const simDt = Math.max(0, snap.time - lastTime); lastTime = snap.time;
-    sandbox.update(simDt);
     view.frame(snap, dt);
     fx.update(dt);
     vignette.classList.toggle('on', snap.timeScale < 0.6 && !snap.paused);
@@ -151,7 +163,13 @@ Boot.guard(() => {
     const busy = (id: string): boolean => snap.bodies.some((b) => b.kind === 'hero' && b.defId === id && b.shotId !== 0);
     const heroes = store.state.heroes;
     if (heroes.some((hc) => hc.busy !== busy(hc.id))) store.set({ heroes: heroes.map((hc) => ({ ...hc, busy: busy(hc.id) })) });
-    store.set({ selected: snap.selected, best: sandbox.best, kills: sandbox.kills });
+    if (snap.team.over) { overFor += dt; } else overFor = 0;
+    store.set({
+      selected: snap.selected, best, kills, hp: snap.team.hp, hpMax: snap.team.max,
+      wave: Math.max(1, ((snap.wave - 1) % bal.run.wavesPerBiome) + 1), over: overFor > 0.9,
+    });
+    const hpEl = refs.top?.querySelector('.teamhp');
+    if (hpEl) hpEl.classList.toggle('low', snap.team.hp / Math.max(1, snap.team.max) < 0.3);
   });
 
   // test hooks for tools/check_devices and manual checks

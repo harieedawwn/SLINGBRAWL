@@ -98,4 +98,11 @@ export class Sfx {
   interrupt(): void { this.nz('bandpass', 3200, 1800, 6, 0.12, 0.35); this.osc('square', 620, 590, 0.08, 0.1); this.bell(12); }
   teamHit(): void { this.osc('sine', 95, 45, 0.25, 0.6); this.nz('lowpass', 400, 120, 0.7, 0.2, 0.3); }
   wallSlam(): void { this.nz('lowpass', 1600, 200, 0.9, 0.22, 0.55); this.osc('sine', 120, 40, 0.22, 0.6); this.osc('square', 80, 50, 0.1, 0.08, 0.002, 0.02); }
+  /** Enemy lunge. */
+  dash(): void { this.nz('bandpass', 500, 1800, 1.4, 0.18, 0.4); this.osc('sine', 180, 90, 0.16, 0.2); }
+  /** Enemy spits a blob. */
+  spit(): void { this.osc('sine', 300, 90, 0.14, 0.3); this.nz('lowpass', 1800, 300, 0.8, 0.12, 0.3); }
+  /** Burst / firecracker blast. */
+  boom(big: boolean): void { this.nz('lowpass', big ? 2400 : 1600, 120, 0.8, big ? 0.5 : 0.3, big ? 0.8 : 0.5); this.osc('sine', big ? 110 : 150, 35, big ? 0.45 : 0.25, big ? 0.8 : 0.5); }
+  blocked(): void { this.bonk(); this.nz('bandpass', 2800, 1600, 5, 0.1, 0.25); }
 }

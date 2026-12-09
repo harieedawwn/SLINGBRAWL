@@ -38,7 +38,8 @@
   "best": "Chuỗi dài nhất x{n}",
   "kills": "Đã hạ {n}",
   "killsShort": "Hạ {n}",
-  "pause": "Tạm dừng"
+  "pause": "Tạm dừng",
+  "overSub": "Đợt {wave} · {kills} quái đã hạ · chuỗi x{best}"
  },
  "float": {
   "wall": "Nảy tường!",

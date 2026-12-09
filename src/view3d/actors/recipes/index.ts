@@ -1,6 +1,9 @@
 import type { EnemyDef, HeroDef } from '../../../data';
 import type { Actor } from '../actor';
 import { makeCapy } from './capy';
+import { makeFirecracker } from '../enemy/firecracker';
+import { makeGooBlob } from '../enemy/goo_blob';
+import { makeTrashGolem } from '../enemy/trash_golem';
 import { makeSprayJelly } from './spray_jelly';
 
 const CAPY_BODY = '#d09a62';
@@ -18,6 +21,9 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
     const cols = d.model.colors ?? ['#37cfc6'];
     return makeSprayJelly(cols[v % cols.length] ?? '#37cfc6', d.radius);
   },
+  goo_blob: (d) => makeGooBlob(d.model.colors?.[0] ?? '#4b2f6b', d.radius),
+  trash_golem: (d) => makeTrashGolem(d.model.colors?.[0] ?? '#9aa1a8', d.radius),
+  firecracker: (d) => makeFirecracker(d.model.colors?.[0] ?? '#d8312e', d.radius),
 };
 
 /**
