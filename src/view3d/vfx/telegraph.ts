@@ -88,7 +88,7 @@ export class CombatFloor {
   private zones(snap: Snapshot): void {
     let n = 0;
     for (const z of snap.zones) {
-      if (z.life === Infinity || z.life === null || n >= this.puddles.length) continue;
+      if (z.life === Infinity || z.life === null || z.kind === 'frost' || z.kind === 'slick' || n >= this.puddles.length) continue; // frost + slick: vfx/skills
       const m = this.puddles[n++]!;
       m.position.set(z.x, 0.03, z.z); m.scale.set(z.r, 1, z.r); m.visible = true;
       (m.material as THREE.MeshStandardMaterial).opacity = Math.min(0.8, z.life * 1.6);

@@ -64,6 +64,12 @@ export function tickEnemy(c: Combat, b: Body, st: EnemyAI, dt: number): void {
     if (st.state === 'windup' || st.state === 'attack') setState(st, 'cooldown', cooldownDur(c, st));
     return;
   }
+  // Frozen: the AI sleeps and the body is a plain slidable ball until it thaws.
+  if (c.g.skills.isFrozen(b.id)) {
+    b.driven = false;
+    if (st.state === 'windup' || st.state === 'attack') { st.locked = false; setState(st, 'cooldown', cooldownDur(c, st)); }
+    return;
+  }
   b.driven = true;
 
   const hero = nearestHero(c, b);
@@ -83,7 +89,7 @@ export function tickEnemy(c: Combat, b: Body, st: EnemyAI, dt: number): void {
         st.locked = false; st.hitDone = false;
         b.vx = b.vz = 0;
         c.g.events.emit('windupStart', { enemyId: b.id, enemyDef: st.def.id });
-      } else { b.vx = st.fx * st.def.walk; b.vz = st.fz * st.def.walk; }
+      } else { const w = st.def.walk * c.g.skills.walkMul(b.id); b.vx = st.fx * w; b.vz = st.fz * w; }
       return;
     }
     case 'windup': {

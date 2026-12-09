@@ -1,5 +1,6 @@
 import type { BossDef, EnemyDef, GameData } from '../../data/schema';
 import { Combat } from '../combat/combat';
+import { Skills } from '../heroes/skills';
 import { SandboxWaves } from '../enemies/waves';
 import { EventBus, type HitStopKind } from '../events';
 import { hashSnapshot } from './hash';
@@ -40,8 +41,10 @@ export class Game {
   readonly bal: GameData['balance'];
   readonly combat: Combat | undefined;
   readonly waves: SandboxWaves | undefined;
-  /** Shared squad HP bar. */
-  readonly team = { hp: 0, max: 0 };
+  /** Hero skills, statuses and their timers. */
+  readonly skills: Skills;
+  /** Shared squad HP bar; `shield` soaks damage first. */
+  readonly team = { hp: 0, max: 0, shield: 0 };
   private readonly squadIds: string[];
   private readonly h: number;
   private acc = 0;
@@ -72,6 +75,7 @@ export class Game {
     this.team.hp = this.team.max;
     if (opts.combat) this.combat = new Combat(this);
     if (opts.combat && opts.waves) this.waves = new SandboxWaves(this, biomeId);
+    this.skills = new Skills(this);
   }
 
   // ---------- commands ----------
@@ -114,8 +118,8 @@ export class Game {
       b.x = p.x; b.z = p.z; b.vx = 0; b.vz = 0; b.shotId = 0; b.knock = 0;
     }
     this.charges = this.bal.charges.max; this.chargeProgress = 0;
-    this.team.hp = this.team.max;
-    this.combat?.reset(); this.waves?.reset();
+    this.team.hp = this.team.max; this.team.shield = 0;
+    this.combat?.reset(); this.waves?.reset(); this.skills.reset();
     this.time.hitStop = 0;
   }
 
@@ -200,6 +204,8 @@ export class Game {
       bodies: this.world.bodies.map((b) => ({
         id: b.id, kind: b.kind, defId: b.defId, x: b.x, z: b.z, vx: b.vx, vz: b.vz, r: b.r,
         shotId: b.shotId, knock: b.knock, hp: b.hp, ...(b.kind === 'enemy' ? { ai: this.combat?.aiSnap(b) } : {}),
+        ...(b.kind !== 'hero' && this.skills.isFrozen(b.id) ? { frozen: true } : {}),
+        ...(b.kind !== 'hero' && this.skills.isSlowed(b.id) ? { slowed: true } : {}),
       })),
       bumpers: this.world.bumpers.map((b) => ({ ...b })),
       zones: this.world.zones.map(({ id: _id, ...z }) => ({ ...z })),
@@ -207,7 +213,7 @@ export class Game {
         id: s.id, owner: s.owner, members: [...s.members], chain: s.chain, t: s.t,
         bounces: s.bounces, overtime: s.overtime,
       })),
-      team: { hp: this.team.hp, max: this.team.max, over: this.combat?.over ?? false },
+      team: { hp: this.team.hp, max: this.team.max, shield: this.team.shield, over: this.combat?.over ?? false },
       projectiles: this.combat?.projectileSnaps() ?? [],
       wave: this.waves?.wave ?? 0,
       rng: this.rng.state,
@@ -224,6 +230,7 @@ export class Game {
     this.regenCharges(dt);
     this.waves?.update(dt);
     this.combat?.update(dt);
+    this.skills.update(dt);
     const bodies = this.world.bodies;
     for (const b of bodies) this.integrate(b, dt);
     for (let i = 0; i < bodies.length; i++) {
@@ -254,7 +261,9 @@ export class Game {
     for (const z of this.world.zones) {
       const dx = b.x - z.x;
       const dz = b.z - z.z;
-      if (dx * dx + dz * dz < z.r * z.r) m *= z.frictionMul;
+      if (dx * dx + dz * dz >= z.r * z.r) continue;
+      if (this.skills.immune.has(b.id) && z.frictionMul > 1) continue; // Bọ Đồng ignores goo and mud
+      m *= z.frictionMul;
     }
     return m;
   }

@@ -44,9 +44,13 @@ export interface GameEvents {
   /** Sim asked for a freeze of `seconds` real time. */
   hitStop: { seconds: number; kind: HitStopKind };
   overtime: { shotId: number };
+  /** A hero skill fired (view: ring, line, zone decal). `x2,z2` = second point (links), `dur` = lifetime of the thing it made. */
+  skill: { effect: string; slot: 'launch' | 'bump'; heroId: string; bodyId: number; shotId: number; x: number; z: number; r: number; x2?: number; z2?: number; dur?: number };
+  /** An enemy got (or lost) a status from a skill. */
+  status: { enemyId: number; kind: 'frozen' | 'slowed'; seconds: number; x: number; z: number };
 }
 
-export type DamageSrc = 'hit' | 'slam' | 'domino' | 'blast' | 'deflect';
+export type DamageSrc = 'hit' | 'slam' | 'domino' | 'blast' | 'deflect' | 'skill';
 
 export type HitStopKind = 'enemy' | 'ally' | 'big' | 'interrupt' | 'teamHit';
 

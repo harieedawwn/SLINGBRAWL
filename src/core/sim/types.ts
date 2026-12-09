@@ -58,6 +58,8 @@ export interface BodySnap {
   id: number; kind: BodyKind; defId: string;
   x: number; z: number; vx: number; vz: number; r: number;
   shotId: number; knock: number; hp: number;
+  /** Enemies: skill statuses. */
+  frozen?: boolean; slowed?: boolean;
   /** Enemies only: AI view state (telegraph, lane, stun). */
   ai?: AiSnap;
 }
@@ -76,7 +78,7 @@ export interface AiSnap {
 }
 
 export interface ProjectileSnap { id: number; x: number; z: number; r: number; def: string; deflected: boolean }
-export interface TeamSnap { hp: number; max: number; over: boolean }
+export interface TeamSnap { hp: number; max: number; shield: number; over: boolean }
 
 export interface ShotSnap { id: number; owner: number; members: number[]; chain: number; t: number; bounces: number; overtime: boolean }
 

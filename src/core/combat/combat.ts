@@ -77,7 +77,9 @@ export class Combat {
   damageTeam(dmg: number, hero: Body, x: number, z: number): boolean {
     if (this.over || dmg <= 0 || this.iframes.has(hero.id)) return false;
     const team = this.g.team;
-    team.hp = Math.max(0, team.hp - dmg);
+    const soak = Math.min(team.shield, dmg);
+    team.shield -= soak;
+    team.hp = Math.max(0, team.hp - (dmg - soak));
     this.iframes.set(hero.id, this.bal.combat.heroIframes);
     this.g.events.emit('teamHit', { dmg, heroId: hero.defId, x, z });
     this.g.requestHitStop('teamHit');

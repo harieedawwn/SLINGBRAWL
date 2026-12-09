@@ -11,11 +11,13 @@ import { onSettings, settings, updateSettings } from './platform/settings';
 import { App } from './ui/app';
 import { FxLayer } from './ui/fx';
 import { t, tList } from './ui/i18n';
+import { mountDevSquad, readSquad } from './ui/devsquad';
 import { Store } from './ui/store';
 import type { HudRefs } from './ui/hud';
 import { Input } from './view3d/input';
 import { bindJuice } from './view3d/juice';
 import { bindCombatFx } from './view3d/vfx/combat';
+import { SkillFx } from './view3d/vfx/skills';
 import { View } from './view3d/view';
 
 Boot.guard(() => {
@@ -29,7 +31,7 @@ Boot.guard(() => {
   const bal = data.balance;
   const biomeId = bal.run.biomes[0] ?? 'san_thuong';
   const seed = (Date.now() >>> 0) ^ 0x5b1d;
-  const game = createGame(data, seed, { biome: biomeId, combat: true, waves: true });
+  const game = createGame(data, seed, { biome: biomeId, combat: true, waves: true, squad: readSquad(data) });
   game.pause(true);
 
   const app = document.getElementById('app')!;
@@ -71,6 +73,8 @@ Boot.guard(() => {
   bindCombatFx(view, game.events, bal, juiceUi, {
     crit: t('float.crit'), interrupt: t('float.interrupt'), wallSlam: t('float.wallSlam'), domino: t('float.domino'), blocked: t('float.blocked'),
   });
+  const skillFx = new SkillFx(view, game.events);
+  mountDevSquad(data, squad.map((b) => b.defId));
   const restart = (): void => {
     game.reset(); kills = 0; best = 1; overFor = 0;
     store.set({ over: false, kills: 0, best: 1, hp: game.team.max, wave: 1 });
@@ -152,6 +156,7 @@ Boot.guard(() => {
     game.step(dt);
     const snap = game.snapshot();
     view.frame(snap, dt);
+    skillFx.update(snap, dt);
     fx.update(dt);
     vignette.classList.toggle('on', snap.timeScale < 0.6 && !snap.paused);
     sfx.slow(snap.timeScale);
