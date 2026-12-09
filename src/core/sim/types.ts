@@ -58,7 +58,25 @@ export interface BodySnap {
   id: number; kind: BodyKind; defId: string;
   x: number; z: number; vx: number; vz: number; r: number;
   shotId: number; knock: number; hp: number;
+  /** Enemies only: AI view state (telegraph, lane, stun). */
+  ai?: AiSnap;
 }
+
+export interface AiSnap {
+  state: 'approach' | 'windup' | 'attack' | 'recover' | 'cooldown' | 'stun';
+  /** Wind-up progress 0..1 (fuse: burn progress). */
+  p: number;
+  fx: number; fz: number;
+  /** Lane length in world units (0 = no lane) and danger radius around the body. */
+  lane: number; ring: number;
+  hpMax: number;
+  kind: 'dash' | 'spit' | 'burst' | 'fuse';
+  /** The shielded front arc in degrees (0 = none). */
+  shield: number;
+}
+
+export interface ProjectileSnap { id: number; x: number; z: number; r: number; def: string; deflected: boolean }
+export interface TeamSnap { hp: number; max: number; over: boolean }
 
 export interface ShotSnap { id: number; owner: number; members: number[]; chain: number; t: number; bounces: number; overtime: boolean }
 
@@ -78,5 +96,8 @@ export interface Snapshot {
   bumpers: Bumper[];
   zones: Omit<Zone, 'id'>[];
   shots: ShotSnap[];
+  team: TeamSnap;
+  projectiles: ProjectileSnap[];
+  wave: number;
   rng: number;
 }

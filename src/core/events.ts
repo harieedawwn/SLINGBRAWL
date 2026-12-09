@@ -16,10 +16,19 @@ export interface GameEvents {
   /** Chain counter went up (also fires for the first bump, chain = 2). */
   chain: { shotId: number; chain: number };
   /** A hero hit an enemy or boss. `shotId` is 0 when the hero is not in an active shot. */
-  enemyHit: { shotId: number; chain: number; heroId: string; heroBodyId: number; enemyId: number; enemyDef: string; impact: number; x: number; z: number; nx: number; nz: number };
+  enemyHit: { shotId: number; chain: number; heroId: string; heroBodyId: number; enemyId: number; enemyDef: string; impact: number; x: number; z: number; nx: number; nz: number;
+    /** Hero velocity right before the impact (head-on checks). */ hvx: number; hvz: number };
   /** Two enemies touched; relSpeed is the closing speed along the normal. */
   enemyContact: { aId: number; bId: number; relSpeed: number; x: number; z: number };
   kill: { shotId: number; enemyId: number; enemyDef: string; x: number; z: number };
+  /** Damage dealt to an enemy; `src` says where it came from. */
+  damage: { enemyId: number; enemyDef: string; dmg: number; x: number; z: number; crit: boolean; chain: number; src: DamageSrc };
+  /** A shielded enemy blocked a frontal hit. */
+  blocked: { enemyId: number; x: number; z: number };
+  /** An enemy fired its attack (view: dash streak, spit, puff, blast). `r` = danger radius. */
+  attack: { enemyId: number; enemyDef: string; kind: 'dash' | 'spit' | 'burst' | 'fuse'; x: number; z: number; r: number };
+  /** A hero knocked an enemy projectile away. */
+  deflect: { projectileId: number; heroId: string; x: number; z: number };
   teamHit: { dmg: number; heroId: string; x: number; z: number };
   windupStart: { enemyId: number; enemyDef: string };
   interrupt: { shotId: number; enemyId: number; enemyDef: string };
@@ -36,6 +45,8 @@ export interface GameEvents {
   hitStop: { seconds: number; kind: HitStopKind };
   overtime: { shotId: number };
 }
+
+export type DamageSrc = 'hit' | 'slam' | 'domino' | 'blast' | 'deflect';
 
 export type HitStopKind = 'enemy' | 'ally' | 'big' | 'interrupt' | 'teamHit';
 

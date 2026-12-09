@@ -1,4 +1,6 @@
 import type { BossDef, EnemyDef, GameData } from '../../data/schema';
+import { Combat } from '../combat/combat';
+import { SandboxWaves } from '../enemies/waves';
 import { EventBus, type HitStopKind } from '../events';
 import { hashSnapshot } from './hash';
 import { Rng } from './rng';
@@ -11,6 +13,10 @@ export interface GameOptions {
   biome?: string;
   /** Hero ids (up to 3); defaults to the first 3 starters. */
   squad?: string[];
+  /** Turn on enemy AI, damage and team HP. Off keeps enemies passive (physics tests). */
+  combat?: boolean;
+  /** Spawn endless sandbox waves (needs combat). */
+  waves?: boolean;
 }
 
 const MAX_SUBSTEPS_PER_STEP = 64;
@@ -31,7 +37,12 @@ export class Game {
   selected: string;
   paused = false;
 
-  private readonly bal: GameData['balance'];
+  readonly bal: GameData['balance'];
+  readonly combat: Combat | undefined;
+  readonly waves: SandboxWaves | undefined;
+  /** Shared squad HP bar. */
+  readonly team = { hp: 0, max: 0 };
+  private readonly squadIds: string[];
   private readonly h: number;
   private acc = 0;
   private idSeq = 0;
@@ -56,13 +67,18 @@ export class Game {
     });
     this.selected = squadIds[0] ?? '';
     this.charges = this.bal.charges.max;
+    this.squadIds = squadIds;
+    for (const b of this.world.bodies) if (b.kind === 'hero') this.team.max += b.hp;
+    this.team.hp = this.team.max;
+    if (opts.combat) this.combat = new Combat(this);
+    if (opts.combat && opts.waves) this.waves = new SandboxWaves(this, biomeId);
   }
 
   // ---------- commands ----------
 
   /** Slingshot a hero. `power` is 0..1 (pull length mapped by the view). Returns false if refused. */
   launch(heroId: string, dirX: number, dirZ: number, power: number): boolean {
-    if (this.paused || this.charges < 1) return false;
+    if (this.paused || this.charges < 1 || this.combat?.over) return false;
     const b = this.heroBody(heroId);
     if (!b || b.shotId !== 0) return false;
     const len = Math.sqrt(dirX * dirX + dirZ * dirZ);
@@ -87,6 +103,22 @@ export class Game {
     return true;
   }
 
+  /** Start over in place: heroes back home, enemies and projectiles gone, bar full. */
+  reset(): void {
+    this.world.bodies = this.world.bodies.filter((b) => b.kind === 'hero');
+    this.world.zones = this.world.zones.filter((z) => z.life === Infinity);
+    this.shots.clear(); this.pairLast.clear(); this.acc = 0;
+    let n = 0;
+    for (const b of this.world.bodies) {
+      const p = heroStart(n++, this.squadIds.length);
+      b.x = p.x; b.z = p.z; b.vx = 0; b.vz = 0; b.shotId = 0; b.knock = 0;
+    }
+    this.charges = this.bal.charges.max; this.chargeProgress = 0;
+    this.team.hp = this.team.max;
+    this.combat?.reset(); this.waves?.reset();
+    this.time.hitStop = 0;
+  }
+
   select(heroId: string): void {
     if (this.heroBody(heroId)) this.selected = heroId;
   }
@@ -104,11 +136,15 @@ export class Game {
 
   body(id: number): Body | undefined { return this.world.bodies.find((b) => b.id === id); }
 
-  addEnemy(defId: string, x: number, z: number): Body {
+  newId(): number { return ++this.idSeq; }
+
+  addEnemy(defId: string, x: number, z: number, hpMul = 1): Body {
     const e: EnemyDef | undefined = this.data.enemies.find((d) => d.id === defId);
     if (e) {
       const b = makeEnemyBody(++this.idSeq, e, 'enemy', x, z);
+      b.hp = Math.round(b.hp * hpMul);
       this.world.bodies.push(b);
+      this.combat?.register(b, e);
       return b;
     }
     const boss: BossDef | undefined = this.data.bosses.find((d) => d.id === defId);
@@ -121,6 +157,7 @@ export class Game {
   removeBody(id: number): void {
     const i = this.world.bodies.findIndex((b) => b.id === id);
     if (i >= 0) this.world.bodies.splice(i, 1);
+    this.combat?.forget(id);
   }
 
   addZone(z: Omit<Zone, 'id'>): Zone {
@@ -162,7 +199,7 @@ export class Game {
       arena: { w: this.world.w, d: this.world.d },
       bodies: this.world.bodies.map((b) => ({
         id: b.id, kind: b.kind, defId: b.defId, x: b.x, z: b.z, vx: b.vx, vz: b.vz, r: b.r,
-        shotId: b.shotId, knock: b.knock, hp: b.hp,
+        shotId: b.shotId, knock: b.knock, hp: b.hp, ...(b.kind === 'enemy' ? { ai: this.combat?.aiSnap(b) } : {}),
       })),
       bumpers: this.world.bumpers.map((b) => ({ ...b })),
       zones: this.world.zones.map(({ id: _id, ...z }) => ({ ...z })),
@@ -170,6 +207,9 @@ export class Game {
         id: s.id, owner: s.owner, members: [...s.members], chain: s.chain, t: s.t,
         bounces: s.bounces, overtime: s.overtime,
       })),
+      team: { hp: this.team.hp, max: this.team.max, over: this.combat?.over ?? false },
+      projectiles: this.combat?.projectileSnaps() ?? [],
+      wave: this.waves?.wave ?? 0,
       rng: this.rng.state,
     };
   }
@@ -182,6 +222,8 @@ export class Game {
     this.tick++;
     this.t += dt;
     this.regenCharges(dt);
+    this.waves?.update(dt);
+    this.combat?.update(dt);
     const bodies = this.world.bodies;
     for (const b of bodies) this.integrate(b, dt);
     for (let i = 0; i < bodies.length; i++) {
@@ -357,6 +399,7 @@ export class Game {
       const enemy = heroA ? b : a;
       const hn = heroA ? 1 : -1; // normal pointing from hero to enemy
       const pre = heroA ? { vx: preAvx, vz: preAvz } : { vx: preBvx, vz: preBvz };
+      if (this.combat?.enemyStrikes(hero, enemy, cx, cz)) return;
       this.heroHitsEnemy(hero, enemy, impact, pre.vx, pre.vz, nx * hn, nz * hn, cx, cz);
     } else {
       if (impact >= 1) this.events.emit('enemyContact', { aId: a.id, bId: b.id, relSpeed: impact, x: cx, z: cz });
@@ -367,6 +410,7 @@ export class Game {
     nx: number, nz: number, cx: number, cz: number): void {
     const combat = this.bal.combat;
     if (impact < combat.minImpact) return;
+    if (this.combat && hero.shotId === 0) return; // walking contact does no damage
     // Carry-through: keep at least carryMin of the pre-impact speed so one shot can hit 2-3 things.
     const pre = Math.sqrt(preVx * preVx + preVz * preVz);
     const target = this.bal.physics.carryMin * pre;
@@ -388,7 +432,7 @@ export class Game {
     const shot = this.shotOf(hero);
     this.events.emit('enemyHit', {
       shotId: shot?.id ?? 0, chain: shot?.chain ?? 0, heroId: hero.defId, heroBodyId: hero.id,
-      enemyId: enemy.id, enemyDef: enemy.defId, impact, x: cx, z: cz, nx, nz,
+      enemyId: enemy.id, enemyDef: enemy.defId, impact, x: cx, z: cz, nx, nz, hvx: preVx, hvz: preVz,
     });
     this.requestHitStop(enemy.kind === 'boss' ? 'big' : 'enemy');
   }
