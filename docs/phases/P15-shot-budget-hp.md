@@ -1,5 +1,5 @@
 # P15 — Shot budget, refunds, par, overdraft; enemy/boss HP; mini HP bars; QA-1
-Status: TODO
+Status: CLAIMED 13:37Z
 Needs: P14
 Touches: src/core/sim/**, src/core/run/**, src/core/combat/**, src/core/enemies/**, src/data/balance.json, src/data/enemies.json, src/data/bosses.json, src/data/biomes.json, src/data/schema.ts, src/ui/hud/**, src/view3d/aim.ts, src/view3d/hpbars.ts (new), src/view3d/view.ts, src/locales/vi.json, tests/**
 Model: Sonnet 5.5 · medium — rules are numeric and fully testable in the pure core
