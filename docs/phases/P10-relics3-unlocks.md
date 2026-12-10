@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T01:59Z
 Needs: P08 P09
 Touches: src/core/relics/effects/** (group 3), src/core/run/meta*, src/ui/screens/{collection,trophies}*
 Model: Sonnet 5.5 · medium
