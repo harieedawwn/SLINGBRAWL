@@ -6,21 +6,6 @@ import { t, tList } from './i18n';
 import { IconClose } from './icons';
 import { useStore, type Store } from './store';
 
-export function StartCard({ store, onPlay, onNew }: { store: Store; onPlay(): void; onNew(): void }) {
-  const s = useStore(store);
-  const lines = tList('tutorial').slice(0, 3);
-  return (
-    <div class="overlay" hidden={s.started || s.rotate}>
-      <div class="card" role="dialog" aria-modal="true" aria-label="SLINGBRAWL">
-        <h1 class="wordmark">SLINGBRAWL</h1>
-        <ul class="card__list">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
-        <button type="button" class="cta" id="btn-play" onClick={onPlay}>{s.hasSave ? t('title.continue') : t('title.play')}</button>
-        {s.hasSave ? <button type="button" class="btn btn--new" id="btn-new" onClick={onNew}>{t('title.newRun')}</button> : null}
-      </div>
-    </div>
-  );
-}
-
 export function RotateGate({ store }: { store: Store }) {
   const s = useStore(store);
   return (
@@ -45,13 +30,42 @@ function Seg({ label, opts, value, onPick }: { label: string; opts: string[]; va
 
 export interface PauseActions { resume(): void; fullscreen(): void; quit(): void }
 
-export function PauseSheet({ store, actions }: { store: Store; actions: PauseActions }) {
-  const s = useStore(store);
+/** The setting rows, shared by the pause sheet and the menu settings sheet. */
+export function SettingsBody({ fullscreen, onFullscreen }: { fullscreen: boolean; onFullscreen(): void }) {
   const [, force] = useState(0);
-  const [asking, setAsking] = useState(false);
   const set = (p: Parameters<typeof updateSettings>[0]): void => { updateSettings(p); force((n) => n + 1); };
   const onOff = [t('settings.on'), t('settings.off')];
   const iosHint = Boot.env.ios && !fullscreenSupported && !isStandalone();
+  return (
+    <>
+      <Seg label={t('settings.sfx')} opts={onOff} value={settings.sfx ? 0 : 1} onPick={(i) => set({ sfx: i === 0 })} />
+      <Seg label={t('settings.shake')} opts={tList('settings.shakeOpts')} value={settings.shake} onPick={(i) => set({ shake: i as ShakeLevel })} />
+      <Seg label={t('settings.graphics')} opts={tList('settings.graphicsOpts')} value={settings.gfx} onPick={(i) => set({ gfx: i as GfxLevel })} />
+      {fullscreenSupported && !fullscreen ? <button type="button" class="btn" onClick={onFullscreen}>{t('pause.fullscreen')}</button> : null}
+      {iosHint ? <p class="note">{t('pause.iosHint')}</p> : null}
+    </>
+  );
+}
+
+/** Settings from the title or the hub (not mid-run). */
+export function SettingsSheet({ store, onClose, onFullscreen }: { store: Store; onClose(): void; onFullscreen(): void }) {
+  const s = useStore(store);
+  return (
+    <div class="sheet-wrap" hidden={!s.settingsOpen || s.started || s.rotate} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label={t('title.settings')}>
+        <div class="sheet__head">
+          <h2 class="sheet__title">{t('title.settings')}</h2>
+          <button type="button" class="ibtn" aria-label={t('title.back')} onClick={onClose}><IconClose /></button>
+        </div>
+        <div class="sheet__body"><SettingsBody fullscreen={s.fullscreen} onFullscreen={onFullscreen} /></div>
+      </div>
+    </div>
+  );
+}
+
+export function PauseSheet({ store, actions }: { store: Store; actions: PauseActions }) {
+  const s = useStore(store);
+  const [asking, setAsking] = useState(false);
   return (
     <div class="sheet-wrap" hidden={!s.paused || !s.started || s.rotate} onClick={(e) => { if (e.target === e.currentTarget) actions.resume(); }}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={t('pause.title')}>
@@ -59,13 +73,7 @@ export function PauseSheet({ store, actions }: { store: Store; actions: PauseAct
           <h2 class="sheet__title">{t('pause.title')}</h2>
           <button type="button" class="ibtn" aria-label={t('pause.resume')} onClick={actions.resume}><IconClose /></button>
         </div>
-        <div class="sheet__body">
-          <Seg label={t('settings.sfx')} opts={onOff} value={settings.sfx ? 0 : 1} onPick={(i) => set({ sfx: i === 0 })} />
-          <Seg label={t('settings.shake')} opts={tList('settings.shakeOpts')} value={settings.shake} onPick={(i) => set({ shake: i as ShakeLevel })} />
-          <Seg label={t('settings.graphics')} opts={tList('settings.graphicsOpts')} value={settings.gfx} onPick={(i) => set({ gfx: i as GfxLevel })} />
-          {fullscreenSupported && !s.fullscreen ? <button type="button" class="btn" onClick={actions.fullscreen}>{t('pause.fullscreen')}</button> : null}
-          {iosHint ? <p class="note">{t('pause.iosHint')}</p> : null}
-        </div>
+        <div class="sheet__body"><SettingsBody fullscreen={s.fullscreen} onFullscreen={actions.fullscreen} /></div>
         <div class="sheet__foot">
           {asking ? (
             <div class="ask">

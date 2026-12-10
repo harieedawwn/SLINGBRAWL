@@ -141,6 +141,23 @@ export class Game {
     this.time.hitStop = 0;
   }
 
+  /** Swap the squad (menu only): new hero bodies at the start spots, team bar rebuilt and full. Call `reset()` after. */
+  setSquad(ids: string[]): void {
+    const defs = ids.map((id) => this.data.heroes.find((x) => x.id === id)).filter((d): d is NonNullable<typeof d> => !!d);
+    if (defs.length === 0) return;
+    this.world.bodies = this.world.bodies.filter((b) => b.kind !== 'hero');
+    this.squadIds.length = 0;
+    defs.forEach((def, i) => {
+      const p = heroStart(i, defs.length);
+      this.world.bodies.push(makeHeroBody(++this.idSeq, def, this.data, p.x, p.z));
+      this.squadIds.push(def.id);
+    });
+    this.selected = defs[0]!.id;
+    this.team.max = 0;
+    for (const b of this.world.bodies) if (b.kind === 'hero') this.team.max += b.hp;
+    this.team.hp = this.team.max; this.team.shield = 0;
+  }
+
   /** Apply relic mass changes to the hero bodies. */
   applyHeroMods(): void {
     for (const b of this.world.bodies) {
@@ -182,6 +199,7 @@ export class Game {
     if (!boss) throw new Error(`addEnemy: không có quái "${defId}"`);
     const b = makeEnemyBody(++this.idSeq, boss, 'boss', x, z);
     this.world.bodies.push(b);
+    this.combat?.registerBoss(b, boss);
     return b;
   }
 
@@ -230,7 +248,7 @@ export class Game {
       arena: { w: this.world.w, d: this.world.d },
       bodies: this.world.bodies.map((b) => ({
         id: b.id, kind: b.kind, defId: b.defId, x: b.x, z: b.z, vx: b.vx, vz: b.vz, r: b.r,
-        shotId: b.shotId, knock: b.knock, hp: b.hp, ...(b.kind === 'enemy' ? { ai: this.combat?.aiSnap(b) } : {}),
+        shotId: b.shotId, knock: b.knock, hp: b.hp, ...(b.kind !== 'hero' ? { ai: this.combat?.aiSnap(b) } : {}),
         ...(b.kind !== 'hero' && this.skills.isFrozen(b.id) ? { frozen: true } : {}),
         ...(b.kind !== 'hero' && this.skills.isSlowed(b.id) ? { slowed: true } : {}),
       })),

@@ -1,8 +1,10 @@
 /* SLINGBRAWL offline cache. Navigations: network first (fresh build), fallback to cache.
    Same-origin assets: cache first (Vite hashes file names). Bump VERSION to drop old caches. */
-const VERSION = 'sb-v1';
+/* The build fills PRECACHE (every file of dist/) and VERSION (hash of that list), so the first visit leaves the whole game offline-ready. */
+const PRECACHE = /*__PRECACHE__*/[];
+const VERSION = /*__VERSION__*/'sb-dev';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', './index.html', './boot.js', './manifest.webmanifest'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(['./', './index.html', './boot.js', './manifest.webmanifest', ...PRECACHE].map((u) => c.add(u).catch(() => undefined)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

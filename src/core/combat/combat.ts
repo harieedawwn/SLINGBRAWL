@@ -1,6 +1,7 @@
-import type { EnemyDef } from '../../data/schema';
+import type { BossDef, EnemyDef } from '../../data/schema';
 import type { DamageSrc } from '../events';
 import { newAI, numOf, setState, tickEnemy, trait, type EnemyAI } from '../enemies/ai';
+import { bossAsEnemy, bossStrike, bossWall, newBrain, tickBoss, type BossBrain } from '../enemies/boss/boss';
 import { chainBonus } from '../sim/chain';
 import type { Game } from '../sim/game';
 import type { AiSnap, Body, ProjectileSnap } from '../sim/types';
@@ -19,6 +20,7 @@ const PROJ_LIFE = 6;
 /** Team HP, enemy AI, damage rules, interrupts, wall-slam / domino, projectiles. Core only; the view reads snapshots and events. */
 export class Combat {
   readonly ai = new Map<number, EnemyAI>();
+  readonly brains = new Map<number, BossBrain>();
   readonly projectiles: Projectile[] = [];
   /** Multiplier on telegraph time (difficulty tiers later). */
   telegraphMul = 1;
@@ -37,10 +39,14 @@ export class Combat {
   get bal() { return this.g.bal; }
 
   register(b: Body, def: EnemyDef): void { this.ai.set(b.id, newAI(b, def)); }
-  forget(id: number): void { this.ai.delete(id); }
+  registerBoss(b: Body, def: BossDef): void {
+    const st = newAI(b, bossAsEnemy(def)); st.dur = 2.2;
+    this.ai.set(b.id, st); this.brains.set(b.id, newBrain(def));
+  }
+  forget(id: number): void { this.ai.delete(id); this.brains.delete(id); }
 
   reset(): void {
-    this.ai.clear(); this.projectiles.length = 0; this.iframes.clear(); this.dead.length = 0; this.dominoLast.clear();
+    this.ai.clear(); this.brains.clear(); this.projectiles.length = 0; this.iframes.clear(); this.dead.length = 0; this.dominoLast.clear();
     this.over = false;
   }
 
@@ -50,13 +56,15 @@ export class Combat {
     this.flushDead();
     for (const [id, v] of this.iframes) { if (v - dt <= 0) this.iframes.delete(id); else this.iframes.set(id, v - dt); }
     if (this.over) {
-      for (const b of this.g.world.bodies) if (b.kind === 'enemy') { b.driven = true; b.vx = 0; b.vz = 0; }
+      for (const b of this.g.world.bodies) if (b.kind !== 'hero') { b.driven = true; b.vx = 0; b.vz = 0; }
       return;
     }
     for (const b of this.g.world.bodies) {
-      if (b.kind !== 'enemy') continue;
+      if (b.kind === 'hero') continue;
       const st = this.ai.get(b.id);
-      if (st) tickEnemy(this, b, st, dt);
+      if (!st) continue;
+      const br = this.brains.get(b.id);
+      if (br) tickBoss(this, b, st, br, dt); else tickEnemy(this, b, st, dt);
     }
     this.updateProjectiles(dt);
   }
@@ -68,6 +76,14 @@ export class Combat {
       if (!b || !st) continue;
       this.g.events.emit('kill', { shotId: d.shotId, enemyId: d.id, enemyDef: st.def.id, x: b.x, z: b.z });
       this.g.removeBody(d.id);
+      if (b.kind === 'boss') {
+        // the boss falls: whatever it summoned goes with it
+        for (const o of [...this.g.world.bodies]) {
+          if (o.kind !== 'enemy') continue;
+          this.g.events.emit('kill', { shotId: 0, enemyId: o.id, enemyDef: o.defId, x: o.x, z: o.z });
+          this.g.removeBody(o.id);
+        }
+      }
     }
   }
 
@@ -104,6 +120,8 @@ export class Combat {
   enemyStrikes(hero: Body, enemy: Body, x: number, z: number): boolean {
     const st = this.ai.get(enemy.id);
     if (!st || st.done || hero.shotId !== 0) return false;
+    const br = this.brains.get(enemy.id);
+    if (br) return st.state === 'attack' ? bossStrike(this, br, hero, enemy, x, z) : false;
     if (st.state !== 'attack' || st.hitDone) return false;
     st.hitDone = true;
     this.damageTeam(numOf(st.def.attack.dmg, 5), hero, x, z);
@@ -192,7 +210,9 @@ export class Combat {
     }
     const interrupt = st.state === 'windup' && e.impact >= c.interrupt.minImpact;
     let mul = 1;
+    const brain = this.brains.get(e.enemyId);
     if (interrupt) mul *= c.critMul;
+    if (brain && st.state === 'stun') mul *= 1 + brain.vulnPct / 100;
     if (st.state === 'recover') mul *= 1 + c.recoverVulnPct / 100;
     let crit = interrupt;
     for (const m of this.g.hitMods) {
@@ -216,8 +236,10 @@ export class Combat {
   }
 
   private onWall(e: import('../events').GameEvents['wall']): void {
-    if (e.bodyKind !== 'enemy') return;
+    if (e.bodyKind === 'hero') return;
     const b = this.g.body(e.bodyId); const st = this.ai.get(e.bodyId);
+    const brain = this.brains.get(e.bodyId);
+    if (brain && st) { bossWall(st, brain, e.nx, e.nz); return; }
     const ws = this.bal.combat.wallSlam;
     if (!b || !st || st.done || b.knock <= 0 || e.speed < ws.minSpeed) return;
     const dmg = slamDamage(this.bal, e.speed, st.knockChain);
@@ -285,7 +307,7 @@ export class Combat {
           }
           break;
         }
-        if (p.deflected && o.kind === 'enemy') {
+        if (p.deflected && o.kind !== 'hero') {
           const st = this.ai.get(o.id);
           if (!st || st.done) continue;
           this.hurt(o, st, Math.round(p.dmg * 3 * (1 + chainBonus(this.bal.chain, p.chain))), p.shotId, p.chain, 'deflect', false, p.x, p.z);
@@ -301,13 +323,22 @@ export class Combat {
   aiSnap(b: Body): AiSnap | undefined {
     const st = this.ai.get(b.id);
     if (!st) return undefined;
+    const br = this.brains.get(b.id);
+    if (br) {
+      const k = br.cur?.kind;
+      return {
+        state: st.state, p: st.state === 'windup' ? Math.min(1, st.t / st.dur) : 0, fx: st.fx, fz: st.fz,
+        lane: k === 'roll' ? 9 : 0, ring: k === 'roll' ? b.r * 1.15 : b.r * 1.5, hpMax: st.hpMax,
+        kind: k === 'roll' ? 'roll' : k === 'spit_puddles' ? 'puddles' : k === 'summon' ? 'summon' : 'dash', shield: 0, phase: br.phase + 1,
+      };
+    }
     const a = st.def.attack;
     const lane = a.kind === 'dash' ? numOf(a.dashSpeed, 8) * numOf(a.dashTime, 0.3) + b.r
       : a.kind === 'spit' ? st.def.range : 0;
     const ring = a.kind === 'burst' || a.kind === 'fuse' ? numOf(a.radius, 2) : b.r * 1.6;
     return {
       state: st.state, p: st.state === 'windup' ? Math.min(1, st.t / st.dur) : 0, fx: st.fx, fz: st.fz,
-      lane, ring, hpMax: st.hpMax, kind: a.kind, shield: numOf(trait(st.def, 'frontShieldDeg'), 0),
+      lane, ring, hpMax: st.hpMax, kind: a.kind, shield: numOf(trait(st.def, 'frontShieldDeg'), 0), phase: 0,
     };
   }
 

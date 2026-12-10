@@ -3,6 +3,7 @@
   "bosses": [
     {
       "id": "vua_binh_xit", "name": "Vua Bình Xịt", "biome": "san_thuong",
+      "intro": "Ai cho phép tụi bây xịt lên sân của ta?",
       "hp": 600, "radius": 1.3, "mass": 5, "walk": 0.5,
       "model": { "recipe": "aerosol_king" },
       "phases": [
@@ -17,6 +18,7 @@
     },
     {
       "id": "chao_gang", "name": "Chảo Gang Khổng Lồ", "biome": "hem_chao_nong",
+      "intro": "Chảo nóng rồi. Ai vào trước thì chiên trước.",
       "hp": 850, "radius": 1.4, "mass": 6, "walk": 0.3,
       "model": { "recipe": "giant_pan" },
       "phases": [
@@ -31,6 +33,7 @@
     },
     {
       "id": "nguoi_tuyet_be_tong", "name": "Người Tuyết Bê Tông", "biome": "quang_truong_bang",
+      "intro": "Đứng yên đi. Ta sẽ làm các ngươi lạnh luôn.",
       "hp": 1100, "radius": 1.35, "mass": 7, "walk": 0.35,
       "model": { "recipe": "concrete_snowman" },
       "phases": [

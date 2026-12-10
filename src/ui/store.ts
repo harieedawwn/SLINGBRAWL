@@ -2,6 +2,13 @@ import { useEffect, useState } from 'preact/hooks';
 
 export interface HeroChip { id: string; name: string; img: string; busy: boolean }
 
+export type Screen = 'title' | 'hub' | 'squad' | 'play';
+
+/** A hero on the squad-select screen. */
+export interface RosterItem { id: string; name: string; blurb: string; img: string }
+
+export interface BossView { name: string; hp: number; hpMax: number; phase: number; stunned: boolean }
+
 export interface RelicView { id: string; name: string; desc: string; rarity: 'common' | 'rare' | 'epic'; rarityName: string }
 
 /** What the run screens need; rebuilt only when `Run.version` changes. */
@@ -21,7 +28,17 @@ export interface RunView {
 }
 
 export interface UiState {
+  screen: Screen;
+  /** True while a run is on screen (screen === 'play'). */
   started: boolean;
+  settingsOpen: boolean;
+  roster: RosterItem[];
+  /** Heroes ticked on the squad screen. */
+  pick: string[];
+  boss: BossView | null;
+  /** Boss name + intro line, shown for a few seconds at the start of the boss wave. */
+  intro: { name: string; line: string } | null;
+  installable: boolean;
   paused: boolean;
   rotate: boolean;
   fullscreen: boolean;

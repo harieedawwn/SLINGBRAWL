@@ -26,10 +26,14 @@ export interface GameEvents {
   /** A shielded enemy blocked a frontal hit. */
   blocked: { enemyId: number; x: number; z: number };
   /** An enemy fired its attack (view: dash streak, spit, puff, blast). `r` = danger radius. */
-  attack: { enemyId: number; enemyDef: string; kind: 'dash' | 'spit' | 'burst' | 'fuse'; x: number; z: number; r: number };
+  attack: { enemyId: number; enemyDef: string; kind: 'dash' | 'spit' | 'burst' | 'fuse' | 'puddles' | 'summon' | 'roll'; x: number; z: number; r: number };
   /** A hero knocked an enemy projectile away. */
   deflect: { projectileId: number; heroId: string; x: number; z: number };
   teamHit: { dmg: number; heroId: string; x: number; z: number };
+  /** A boss started a wind-up; `points` are the spots it is aiming at (puddles, summons). */
+  bossTelegraph: { enemyId: number; kind: string; points: Point[]; r: number; dur: number };
+  /** A boss entered its next phase (1-based). */
+  bossPhase: { enemyId: number; enemyDef: string; phase: number };
   windupStart: { enemyId: number; enemyDef: string };
   interrupt: { shotId: number; enemyId: number; enemyDef: string };
   wallSlam: { shotId: number; enemyId: number; dmg: number; speed: number };

@@ -13,7 +13,7 @@ function runGame(seed = 7) {
   return { g, r: g.run!, store };
 }
 const killAll = (g: ReturnType<typeof newGame>): void => {
-  for (const b of g.world.bodies.filter((x) => x.kind === 'enemy')) g.skills.hurt(b, 99999, 'skill', 0, 0);
+  for (const b of g.world.bodies.filter((x) => x.kind !== 'hero')) g.skills.hurt(b, 99999, 'skill', 0, 0);
 };
 /** Step until the run reaches `phase`, wiping enemies as they spawn. */
 function until(g: ReturnType<typeof newGame>, phase: string, max = 40): void {

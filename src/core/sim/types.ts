@@ -72,7 +72,9 @@ export interface AiSnap {
   /** Lane length in world units (0 = no lane) and danger radius around the body. */
   lane: number; ring: number;
   hpMax: number;
-  kind: 'dash' | 'spit' | 'burst' | 'fuse';
+  kind: 'dash' | 'spit' | 'burst' | 'fuse' | 'puddles' | 'summon' | 'roll';
+  /** Bosses: 1-based phase number (0 = not a boss). */
+  phase: number;
   /** The shielded front arc in degrees (0 = none). */
   shield: number;
 }

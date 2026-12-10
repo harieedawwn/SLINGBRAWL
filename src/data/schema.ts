@@ -105,7 +105,7 @@ const BossAttack = z.object({
   cooldown: num.optional(),
 }).passthrough();
 export const BossSchema = z.object({
-  id: z.string().min(1), name: z.string().min(1), biome: z.string(),
+  id: z.string().min(1), name: z.string().min(1), biome: z.string(), intro: z.string().optional(),
   hp: num.positive(), radius: num.positive(), mass: num.positive(), walk: num.min(0),
   model: z.object({ recipe: z.string() }).passthrough(),
   phases: z.array(z.object({ untilHpPct: num.min(0).max(100), attacks: z.array(BossAttack).min(1) })).min(1),

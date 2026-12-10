@@ -10,15 +10,13 @@ export class WaveDirector {
 
   constructor(private readonly g: Game) {}
 
-  /** `spec` is a biome wave entry: enemy id -> count, or `{ boss }`. A boss stands in as the biome's heaviest enemies until P07. */
+  /** `spec` is a biome wave entry: enemy id -> count, or `{ boss }` (one boss, its own HP). */
   start(spec: Record<string, string | number>, hpMul: number): void {
     const g = this.g;
     this.queue = [];
     if (typeof spec.boss === 'string') {
-      const pool = g.data.enemies.filter((e) => e.from === g.biomeId).map((e) => e.id);
-      const picks = pool.length ? pool : g.data.enemies.map((e) => e.id);
-      for (let i = 0; i < 8; i++) this.queue.push(picks[i % picks.length] as string);
-      hpMul *= 1.3;
+      this.queue.push(spec.boss);
+      hpMul = 1;
     } else {
       for (const [id, n] of Object.entries(spec)) for (let i = 0; i < Number(n); i++) this.queue.push(id);
       // Stable shuffle from the game rng so the same seed replays the same entry order.
@@ -33,7 +31,7 @@ export class WaveDirector {
   get done(): boolean { return this.active && this.queue.length === 0 && this.alive() === 0; }
   get total(): number { return this.spawned + this.queue.length; }
 
-  alive(): number { let n = 0; for (const b of this.g.world.bodies) if (b.kind === 'enemy') n++; return n; }
+  alive(): number { let n = 0; for (const b of this.g.world.bodies) if (b.kind !== 'hero') n++; return n; }
 
   update(dt: number): void {
     if (!this.active || this.queue.length === 0) return;
@@ -42,8 +40,10 @@ export class WaveDirector {
     if (this.gap > 0 || this.alive() >= g.bal.run.maxEnemiesOnCourt) return;
     this.gap = 0.35;
     const id = this.queue.shift() as string;
+    const boss = g.data.bosses.find((e) => e.id === id);
+    if (boss) { this.spawned++; g.addEnemy(id, g.world.w / 2 - boss.radius - 1.6, 0, 1); return; }
     const r = g.data.enemies.find((e) => e.id === id)?.radius ?? 0.6;
-    const placed = g.world.bodies.filter((b) => b.kind === 'enemy');
+    const placed = g.world.bodies.filter((b) => b.kind !== 'hero');
     let spot = { x: g.world.w / 2 - r - 0.5, z: 0 };
     for (let tries = 0; tries < 40; tries++) {
       const x = g.rng.range(0.2, g.world.w / 2 - r - 0.3);

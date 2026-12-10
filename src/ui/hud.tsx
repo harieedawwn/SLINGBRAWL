@@ -16,19 +16,29 @@ export function Hud({ store, actions, refs, charges }: { store: Store; actions: 
   useEffect(() => { refs.pips = pips.current; refs.top = top.current; refs.bottom = bottom.current; });
   const hpPct = s.hpMax > 0 ? Math.max(0, Math.min(1, s.hp / s.hpMax)) : 0;
   return (
-    <div class="hud">
+    <div class={`hud${s.started ? '' : ' off'}`}>
       <div class="band band--top" ref={top}>
         <div class="chip brand">
           <span class="brand__name">SLINGBRAWL</span>
           <span class="brand__wave num">{s.run.boss ? t('hud.bossWave') : t('hud.wave', { current: s.wave, total: s.waveTotal })}</span>
         </div>
+        <div class="center">
         <div class="chip teamhp" role="meter" aria-label={t('hud.teamHp')} aria-valuemin={0} aria-valuemax={s.hpMax} aria-valuenow={s.hp}>
           <span class="teamhp__label">{t('hud.teamHp')}</span>
           <span class="teamhp__bar"><span class="teamhp__fill" style={{ transform: `scaleX(${hpPct})` }} /></span>
           <span class="teamhp__val num">{Math.ceil(s.hp)}/{s.hpMax}</span>
         </div>
+        {s.boss ? (
+          <div class={`chip bosshp${s.boss.stunned ? ' stun' : ''}`} role="meter" aria-label={s.boss.name} aria-valuemin={0} aria-valuemax={s.boss.hpMax} aria-valuenow={s.boss.hp}>
+            <span class="bosshp__name">{s.boss.name}</span>
+            <span class="teamhp__bar"><span class="bosshp__fill" style={{ transform: `scaleX(${Math.max(0, Math.min(1, s.boss.hp / Math.max(1, s.boss.hpMax)))})` }} /></span>
+            <span class="bosshp__phase num">{s.boss.stunned ? t('boss.stun') : t('hud.phase', { n: s.boss.phase })}</span>
+          </div>
+        ) : null}
+        </div>
         <button type="button" class="ibtn" aria-label={t('hud.pause')} title={t('hud.pause')} onClick={actions.pause}><IconPause /></button>
       </div>
+      {s.intro ? <div class="bossintro" role="status"><span class="bossintro__name">{s.intro.name}</span><span class="bossintro__line">{s.intro.line}</span></div> : null}
       <div class="band band--bottom" ref={bottom}>
         <div class="squad">
           {s.heroes.map((h) => (

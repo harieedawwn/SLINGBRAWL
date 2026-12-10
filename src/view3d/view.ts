@@ -36,6 +36,8 @@ export class View {
   readonly decals: Decals;
   readonly aim: AimView;
   readonly floor: CombatFloor;
+  /** Menu screens: the squad hops on the rooftop instead of waiting for a shot. */
+  menu = false;
   readonly aimState: AimState = { heroBodyId: 0, dirX: 0, dirZ: 1, power: 0, active: false };
   readonly actors = new Map<number, ActorState>();
   private readonly camBase = new THREE.Vector3();
@@ -124,7 +126,7 @@ export class View {
       const def = this.data.heroes.find((d) => d.id === b.defId) ?? this.data.heroes[0]!;
       actor = buildHero(def); slot = this.heroSlot++;
     } else {
-      const def = this.data.enemies.find((d) => d.id === b.defId) ?? this.data.enemies[0]!;
+      const def = this.data.enemies.find((d) => d.id === b.defId) ?? this.data.bosses.find((d) => d.id === b.defId) ?? this.data.enemies[0]!;
       slot = this.enemySlot++; actor = buildEnemy(def, slot);
     }
     this.stage.scene.add(actor.root);
@@ -228,6 +230,21 @@ export class View {
     if (!st.alive) { v.root.visible = false; return; }
     const sp = Math.hypot(st.vx, st.vz);
     v.root.position.set(st.x, 0, st.z);
+    if (this.menu) {
+      const ph = (t * 1.7 + st.slot * 0.37) % 1;
+      const hop = Math.sin(ph * Math.PI);
+      v.root.position.y = hop * 0.5;
+      v.rig.stTarget = 1 + (ph < 0.12 || ph > 0.9 ? -0.12 : hop * 0.12); v.rig.vqTarget = 1;
+      v.rig.update(simDt || dt, undefined);
+      st.face = angLerp(st.face, 0.5 + 0.2 * Math.sin(t * 0.8 + st.slot), Math.min(1, dt * 6));
+      v.rig.yaw.rotation.y = st.face; v.rig.tilt.rotation.x = 0;
+      v.blob.scale.setScalar(1 - hop * 0.25);
+      v.setExpr(st.blinkT < 0 ? EXPR.blink : EXPR.idle);
+      st.blinkT -= dt; if (st.blinkT < -0.12) st.blinkT = rand(2, 5);
+      st.trail?.update(st.x, st.z, 0, simDt);
+      return;
+    }
+    v.root.position.y = 0;
     const a = this.aimState;
     const aiming = a.active && a.power > 0 && a.heroBodyId === st.id;
     let target: number;

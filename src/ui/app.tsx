@@ -1,22 +1,26 @@
 import { DraftScreen, RestScreen, type RunActions } from './draft/draft';
 import { Hud, type HudActions, type HudRefs } from './hud';
-import { PauseSheet, RotateGate, StartCard, type PauseActions } from './overlays';
+import { PauseSheet, RotateGate, SettingsSheet, type PauseActions } from './overlays';
+import { HubScreen, SquadScreen, TitleScreen, type MenuActions } from './screens/menu';
 import { ResultCard } from './screens/result';
 import type { Store } from './store';
 
 export interface AppProps {
   store: Store; refs: HudRefs; charges: number; hud: HudActions; pause: PauseActions; run: RunActions;
-  onPlay(): void; onNew(): void; onRestart(): void;
+  menu: MenuActions; onRestart(): void; onHub(): void; closeSettings(): void; fullscreen(): void;
 }
 
 export function App(p: AppProps) {
   return (
     <>
       <Hud store={p.store} actions={p.hud} refs={p.refs} charges={p.charges} />
-      <StartCard store={p.store} onPlay={p.onPlay} onNew={p.onNew} />
+      <TitleScreen store={p.store} a={p.menu} />
+      <HubScreen store={p.store} a={p.menu} />
+      <SquadScreen store={p.store} a={p.menu} />
+      <SettingsSheet store={p.store} onClose={p.closeSettings} onFullscreen={p.fullscreen} />
       <DraftScreen store={p.store} actions={p.run} />
       <RestScreen store={p.store} actions={p.run} />
-      <ResultCard store={p.store} onRestart={p.onRestart} />
+      <ResultCard store={p.store} onRestart={p.onRestart} onHub={p.onHub} />
       <PauseSheet store={p.store} actions={p.pause} />
       <RotateGate store={p.store} />
     </>

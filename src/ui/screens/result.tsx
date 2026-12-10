@@ -4,7 +4,7 @@ import { useStore, type Store } from '../store';
 const mmss = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** End of a run: win or defeat, with the numbers. */
-export function ResultCard({ store, onRestart }: { store: Store; onRestart(): void }) {
+export function ResultCard({ store, onRestart, onHub }: { store: Store; onRestart(): void; onHub(): void }) {
   const s = useStore(store);
   const won = s.result === 'won';
   const st = s.run.stats;
@@ -23,7 +23,10 @@ export function ResultCard({ store, onRestart }: { store: Store; onRestart(): vo
         <dl class="stats-list num">
           {rows.map(([k, v]) => <div key={k} class="stats-list__row"><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
-        <button type="button" class="cta" id="btn-retry" onClick={onRestart}>{t('result.retry')}</button>
+        <div class="card__btns">
+          <button type="button" class="cta" id="btn-retry" onClick={onRestart}>{t('result.retry')}</button>
+          <button type="button" class="btn" id="btn-hub" onClick={onHub}>{t('result.toHub')}</button>
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,12 @@
   "play": "Chơi ngay",
   "continue": "Tiếp tục lượt chơi",
   "settings": "Cài đặt",
-  "newRun": "Lượt chơi mới"
+  "newRun": "Lượt chơi mới",
+  "tagline": "Kéo ngược để bắn đội thú tròn.",
+  "back": "Quay lại",
+  "install": "Cài về máy",
+  "installIos": "Thêm vào màn hình chính để chơi toàn màn hình.",
+  "offline": "Đã sẵn sàng chơi không cần mạng."
  },
  "hub": {
   "start": "Vào trận",
@@ -19,7 +24,8 @@
   "changeSquad": "Đổi đội hình",
   "locked": "Chưa mở khóa",
   "endless": "Chế độ Vô tận",
-  "tier": "Cấp khó {n}"
+  "tier": "Cấp khó {n}",
+  "squadLabel": "Đội hình"
  },
  "modes": {
   "main": "Chơi chính",
@@ -42,7 +48,9 @@
   "pause": "Tạm dừng",
   "overSub": "Đợt {wave} · {kills} quái đã hạ · chuỗi x{best}",
   "coins": "{n} Xu",
-  "relics": "{n} thẻ"
+  "relics": "{n} thẻ",
+  "boss": "Trùm",
+  "phase": "Giai đoạn {n}"
  },
  "float": {
   "wall": "Nảy tường!",
@@ -91,7 +99,8 @@
   "hub": "Về Sân chung",
   "endless": "Đi tiếp Vô tận",
   "wavesLine": "{n}/{total}",
-  "coins": "{n} Xu"
+  "coins": "{n} Xu",
+  "toHub": "Về Sân chung"
  },
  "pause": {
   "title": "Tạm dừng",
@@ -168,5 +177,17 @@
  "currency": {
   "coins": "Xu",
   "amount": "{n} Xu"
+ },
+ "squad": {
+  "title": "Chọn 3 nhân vật",
+  "count": "{n}/3",
+  "go": "Vào trận",
+  "need": "Chọn đủ 3 nhân vật",
+  "picked": "Đã chọn",
+  "back": "Quay lại"
+ },
+ "boss": {
+  "phase2": "Trùm nổi giận!",
+  "stun": "Đang choáng — đánh mạnh!"
  }
 }

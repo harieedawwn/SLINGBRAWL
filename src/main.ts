@@ -7,14 +7,16 @@ import { Sfx, bindAudio } from './audio';
 import { Boot } from './platform/boot';
 import { enterFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange } from './platform/fullscreen';
 import { needsRotate, onRotateChange } from './platform/orientation';
-import { registerSW } from './platform/pwa';
+import { onInstallable, promptInstall, registerSW } from './platform/pwa';
 import { onSettings, settings, updateSettings } from './platform/settings';
 import { App } from './ui/app';
+import type { MenuActions } from './ui/screens/menu';
 import { FxLayer } from './ui/fx';
 import { t, tList } from './ui/i18n';
 import { mountDevSquad, readSquad } from './ui/devsquad';
 import { relicView } from './ui/draft/relics';
-import { EMPTY_RUN, Store, type RunView } from './ui/store';
+import { EMPTY_RUN, Store, type BossView, type RunView, type Screen } from './ui/store';
+import { Tutorial } from './ui/tutorial';
 import type { HudRefs } from './ui/hud';
 import { Input } from './view3d/input';
 import { bindJuice } from './view3d/juice';
@@ -56,17 +58,21 @@ Boot.guard(() => {
   const sfx = new Sfx(settings.sfx);
   bindAudio(sfx, game.events, data);
 
-  const tut = tList('tutorial');
-  const squad = game.snapshot().bodies.filter((b) => b.kind === 'hero');
   const hpMax = game.team.max;
+  const portraits = new Map<string, string>();
+  const portrait = (id: string): string => { let img = portraits.get(id); if (img === undefined) { img = view.portrait(id); portraits.set(id, img); } return img; };
+  const chips = (): { id: string; name: string; img: string; busy: boolean }[] =>
+    game.squadIds.map((id) => ({ id, name: data.heroes.find((d) => d.id === id)?.name ?? id, img: portrait(id), busy: false }));
   const store = new Store({
-    started: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
-    selected: game.selected,
-    heroes: squad.map((b) => ({ id: b.defId, name: data.heroes.find((d) => d.id === b.defId)?.name ?? b.defId, img: '', busy: false })),
-    wave: 1, waveTotal: run.waveTotal, hp: hpMax, hpMax, best: 1, kills: 0, hint: tut[0] ?? '', result: '', hasSave: save !== null, run: EMPTY_RUN,
+    screen: 'title', started: false, settingsOpen: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
+    roster: data.heroes.filter((x) => x.starter).map((x) => ({ id: x.id, name: x.name, blurb: x.blurb, img: portrait(x.id) })),
+    pick: [...game.squadIds], boss: null, intro: null, installable: false,
+    selected: game.selected, heroes: chips(),
+    wave: 1, waveTotal: run.waveTotal, hp: hpMax, hpMax, best: 1, kills: 0, hint: '', result: '', hasSave: save !== null, run: EMPTY_RUN,
   });
+  const tutorial = new Tutorial(game.events, tList('tutorial'), (hint) => store.set({ hint }));
+  view.menu = true;
   const refs: HudRefs = { pips: null, top: null, bottom: null };
-  let launches = 0;
 
   let endFor = 0;
   game.events.on('waveEnd', (e) => { fx.float(app.clientWidth / 2, app.clientHeight * 0.4, t('draft.waveDone', { n: ((e.wave - 1) % bal.run.wavesPerBiome) + 1 }), 'big'); });
@@ -85,10 +91,11 @@ Boot.guard(() => {
     crit: t('float.crit'), interrupt: t('float.interrupt'), wallSlam: t('float.wallSlam'), domino: t('float.domino'), blocked: t('float.blocked'),
   });
   const skillFx = new SkillFx(view, game.events);
-  mountDevSquad(data, squad.map((b) => b.defId));
+  mountDevSquad(data, [...game.squadIds]);
   const restart = (): void => {
-    game.reset(); endFor = 0;
-    store.set({ result: '', hasSave: false, hp: game.team.max });
+    game.reset(); endFor = 0; lastWave = -1;
+    store.set({ result: '', hasSave: false, hp: game.team.max, boss: null, intro: null });
+    tutorial.reset();
     syncRun();
   };
   const viewOf = (): RunView => {
@@ -118,29 +125,52 @@ Boot.guard(() => {
   const input = new Input(canvas, game, view, {
     canAim: () => store.state.started && !store.state.paused && !store.state.rotate && run.phase === 'fight',
     uiScale: () => uiScale,
-    onAimStart: () => sfx.aimStart(),
+    onAimStart: () => { sfx.aimStart(); tutorial.aiming(true); },
     onAim: (p) => sfx.aim(p),
-    onAimEnd: () => sfx.aimEnd(),
+    onAimEnd: () => { sfx.aimEnd(); tutorial.aiming(false); },
+    onLaunch: () => { /* tutorial follows the launch event */ },
     onNoCharge: () => { const el = refs.pips; if (el) { el.classList.remove('empty'); void el.offsetWidth; el.classList.add('empty'); } sfx.tick(); },
-    onLaunch: () => {
-      launches++;
-      store.set({ hint: launches < 1 ? tut[0] ?? '' : launches < 4 ? tut[2] ?? '' : '' });
-    },
   });
 
   const pause = (on: boolean): void => { store.set({ paused: on }); syncRun(); };
-  const start = (): void => {
-    sfx.init();
-    if (Boot.env.touch && fullscreenSupported) void enterFullscreen();
-    store.set({ started: true, paused: false }); syncRun();
+  const setScreen = (screen: Screen): void => {
+    store.set({ screen, started: screen === 'play', paused: false, settingsOpen: false });
+    view.menu = screen !== 'play';
+    syncRun();
+    requestAnimationFrame(() => layout());
   };
+  const unlock = (): void => { sfx.init(); if (Boot.env.touch && fullscreenSupported) void enterFullscreen(); };
+  const toHub = (): void => { restart(); store.set({ pick: [...game.squadIds] }); setScreen('hub'); };
+  const go = (): void => {
+    const st = store.state;
+    if (st.screen === 'squad') {
+      if (st.pick.length !== 3) return;
+      if (st.pick.join() !== game.squadIds.join()) { game.setSquad(st.pick); store.set({ heroes: chips(), selected: game.selected, hpMax: game.team.max }); }
+    }
+    restart(); setScreen('play');
+  };
+  const menu: MenuActions = {
+    play: () => { unlock(); if (store.state.hasSave) restart(); setScreen('hub'); },
+    resume: () => { unlock(); setScreen('play'); },
+    toHub: () => setScreen('hub'),
+    toSquad: () => { store.set({ pick: [...game.squadIds] }); setScreen('squad'); },
+    toTitle: () => setScreen('title'),
+    togglePick: (id) => {
+      const p = store.state.pick;
+      store.set({ pick: p.includes(id) ? p.filter((x) => x !== id) : p.length < 3 ? [...p, id] : p });
+    },
+    go,
+    openSettings: () => store.set({ settingsOpen: true }),
+    install: () => { void promptInstall(); },
+  };
+  onInstallable((on) => store.set({ installable: on }));
   render(h(App, {
     store, refs, charges: bal.charges.max,
     hud: { select: (id: string) => game.select(id), pause: () => pause(true) },
     pause: {
       resume: () => pause(false),
       fullscreen: () => { void enterFullscreen(); },
-      quit: () => { store.set({ paused: false, started: false }); restart(); },
+      quit: () => { toHub(); },
     },
     run: {
       pick: (id) => { run.pick(id); },
@@ -150,9 +180,11 @@ Boot.guard(() => {
       restBuy: () => { run.restBuy(); },
       restBoost: (id) => { run.restBoost(id); },
     },
-    onRestart: restart,
-    onNew: () => { restart(); start(); },
-    onPlay: start,
+    menu,
+    onRestart: () => { restart(); },
+    onHub: toHub,
+    closeSettings: () => store.set({ settingsOpen: false }),
+    fullscreen: () => { void enterFullscreen(); },
   }), document.getElementById('ui')!);
 
   // ---------- layout ----------
@@ -181,12 +213,14 @@ Boot.guard(() => {
   Boot.onPause(() => { sfx.suspend(); if (store.state.started) pause(true); else input.cancel(); });
   Boot.onResume(() => sfx.resume());
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && store.state.started) pause(!store.state.paused);
+    if (e.key === 'Escape') {
+      const st = store.state;
+      if (st.settingsOpen) store.set({ settingsOpen: false });
+      else if (st.screen === 'squad') setScreen('hub');
+      else if (st.started) pause(!st.paused);
+    }
     if (e.key === 'm' || e.key === 'M') updateSettings({ sfx: !settings.sfx });
   });
-
-  // portraits: render each hero once with the real material set
-  store.set({ heroes: store.state.heroes.map((hc) => ({ ...hc, img: view.portrait(hc.id) })) });
 
   // ---------- frame ----------
   const pipEls: HTMLElement[] = [];
@@ -213,10 +247,28 @@ Boot.guard(() => {
     if (heroes.some((hc) => hc.busy !== busy(hc.id))) store.set({ heroes: heroes.map((hc) => ({ ...hc, busy: busy(hc.id) })) });
     if (run.over) endFor += dt; else endFor = 0;
     if (run.version !== seenVersion) { seenVersion = run.version; store.set({ run: viewOf() }); }
-    if (run.waveIdx !== lastWave && run.phase === 'fight') {
+    if (run.waveIdx !== lastWave && run.phase === 'fight' && store.state.started) {
       lastWave = run.waveIdx;
-      if (run.isBossWave) fx.float(app.clientWidth / 2, app.clientHeight * 0.38, t('hud.bossWave'), 'big');
+      const bossId = data.biomes.find((b) => b.id === biomeId)?.waves[run.waveIdx]?.boss;
+      const bd = typeof bossId === 'string' ? data.bosses.find((b) => b.id === bossId) : undefined;
+      if (bd) {
+        store.set({ intro: { name: bd.name, line: bd.intro ?? '' } });
+        setTimeout(() => store.set({ intro: null }), 2700);
+      }
     }
+    const bs = snap.bodies.find((b) => b.kind === 'boss');
+    const bd2 = bs ? data.bosses.find((b) => b.id === bs.defId) : undefined;
+    const cur = store.state.boss;
+    if (!bs || !bd2) { if (cur) { store.set({ boss: null }); layout(); } }
+    else {
+      const stunned = bs.ai?.state === 'stun';
+      const hp = Math.ceil(bs.hp);
+      if (!cur || cur.hp !== hp || cur.phase !== (bs.ai?.phase ?? 1) || cur.stunned !== stunned) {
+        const nb: BossView = { name: bd2.name, hp, hpMax: bs.ai?.hpMax ?? bd2.hp, phase: bs.ai?.phase ?? 1, stunned };
+        store.set({ boss: nb }); if (!cur) layout();
+      }
+    }
+    tutorial.update(dt);
     store.set({
       selected: snap.selected, best: run.stats.bestChain, kills: run.stats.kills, hp: snap.team.hp, hpMax: snap.team.max,
       wave: Math.min(run.waveTotal, run.waveIdx + 1), waveTotal: run.waveTotal,
@@ -229,7 +281,8 @@ Boot.guard(() => {
   // test hooks for tools/check_devices and manual checks
   (window as unknown as { __sb: unknown }).__sb = {
     game, view, store,
-    start: () => { store.set({ started: true }); syncRun(); },
+    start: () => { restart(); setScreen('play'); },
+    menu,
     /** Screen rects of every bumper prop (projected circle top + base), for HUD overlap checks. */
     bumperRects: () => view.arena.bumpers.map((b) => {
       const pts = [[b.x - b.r, 0, b.z], [b.x + b.r, 0, b.z], [b.x, 0, b.z - b.r], [b.x, 0, b.z + b.r], [b.x, b.kind === 'hydrant' ? 1.3 * b.r / 0.45 : b.kind === 'half_tyre' ? b.r : 0.95 * b.r / 0.72, b.z - b.r]] as const;

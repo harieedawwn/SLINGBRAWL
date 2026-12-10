@@ -1,10 +1,11 @@
-import type { EnemyDef, HeroDef } from '../../../data';
+import type { BossDef, EnemyDef, HeroDef } from '../../../data';
 import type { Actor } from '../actor';
 import { makeCapy } from './capy';
 import { makeFirecracker } from '../enemy/firecracker';
 import { makeGooBlob } from '../enemy/goo_blob';
 import { makeTrashGolem } from '../enemy/trash_golem';
 import { makeSprayJelly } from './spray_jelly';
+import { makeAerosolKing } from './aerosol_king';
 import '../accessories';
 import { axolotl } from './axolotl';
 import { beetle } from './beetle';
@@ -41,6 +42,7 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
   goo_blob: (d) => makeGooBlob(d.model.colors?.[0] ?? '#4b2f6b', d.radius),
   trash_golem: (d) => makeTrashGolem(d.model.colors?.[0] ?? '#9aa1a8', d.radius),
   firecracker: (d) => makeFirecracker(d.model.colors?.[0] ?? '#d8312e', d.radius),
+  aerosol_king: (d) => makeAerosolKing(d.model.colors?.[0] ?? '#b4693f', d.radius),
 };
 
 /** Build a hero. Unknown recipes fall back to a Capy body that keeps the hero's hat colour. */
@@ -50,7 +52,7 @@ export function buildHero(def: HeroDef): Actor {
   return makeCapy({ body: CAPY_BODY, accent: CAPY_ACCENT, hat: def.model.hat?.color ?? HAT });
 }
 
-export function buildEnemy(def: EnemyDef, variant: number): Actor {
+export function buildEnemy(def: EnemyDef | BossDef, variant: number): Actor {
   const make = ENEMY_RECIPES[def.model.recipe] ?? ENEMY_RECIPES.spray_jelly!;
-  return make(def, variant);
+  return make(def as EnemyDef, variant);
 }
