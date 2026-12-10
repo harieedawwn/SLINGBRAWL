@@ -38,11 +38,11 @@
       "model": { "recipe": "concrete_snowman" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
-          { "kind": "throw_ice_blocks", "telegraph": 1.1, "count": 2, "speed": 8, "dmg": 12, "reflectDmgToBoss": 60, "cooldown": 4 }
+          { "kind": "throw_ice_blocks", "telegraph": 1.1, "count": 2, "speed": 8, "dmg": 12, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
         ] },
         { "untilHpPct": 0, "attacks": [
-          { "kind": "ice_armor", "telegraph": 1.0, "armorBreaksOn": ["chain>=2", "ice_block"], "cooldown": 6 },
-          { "kind": "throw_ice_blocks", "telegraph": 0.9, "count": 3, "speed": 9, "dmg": 12, "reflectDmgToBoss": 60, "cooldown": 4 }
+          { "kind": "ice_armor", "telegraph": 1.0, "armorBreaksOn": ["chain>=2", "ice_block"], "absorbPct": 85, "duration": 10, "vulnerablePct": 50, "vulnerable": 1.5, "cooldown": 6 },
+          { "kind": "throw_ice_blocks", "telegraph": 0.9, "count": 3, "speed": 9, "dmg": 12, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
         ] }
       ]
     }

@@ -65,12 +65,20 @@ export function bindCombatFx(view: View, bus: EventBus, bal: Balance, ui: JuiceU
   offs.push(bus.on('bossTelegraph', (e) => {
     if (e.kind === 'spit_puddles') for (const p of e.points) view.decals.ring(p.x, p.z, 0xff3b30, e.r * 2.1, e.dur);
     else if (e.kind === 'fire_lanes' && e.lanes) view.floor.showLanes(e.lanes, e.dur, false);
+    else if (e.kind === 'throw_ice_blocks') for (const p of e.points) view.decals.ring(p.x, p.z, 0x7ad0ff, 1.2, e.dur);
+    else if (e.kind === 'ice_armor') { const st = view.actor(e.enemyId); if (st) view.decals.ring(st.x, st.z, 0x9fe4ff, e.r * 2, e.dur); }
     else if (e.kind === 'spin_pull_blast') { const st = view.actor(e.enemyId); if (st) view.decals.ring(st.x, st.z, 0xff7a2a, e.r * 2, e.dur); }
   }));
   offs.push(bus.on('bossFire', (e) => {
     view.floor.showLanes(e.lanes, e.dur, true);
     const st = view.actor(e.enemyId); if (st) burst(st.x, st.z, 20, 0xffb43a, 8, true);
     view.shake(sh.ally);
+  }));
+  offs.push(bus.on('bossArmor', (e) => {
+    const st = view.actor(e.enemyId); if (!st) return;
+    const shell = (st.actor.root.userData as { armor?: { visible: boolean } }).armor; if (shell) shell.visible = e.on;
+    burst(e.x, e.z, e.on ? 18 : 34, 0xbff0ff, e.on ? 6 : 12, true);
+    if (!e.on) { view.decals.ring(e.x, e.z, 0xbff0ff, 4, 0.5); view.shake(sh.big); }
   }));
   offs.push(bus.on('bossPhase', (e) => {
     const st = view.actor(e.enemyId); if (!st) return;

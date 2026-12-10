@@ -19,6 +19,8 @@ export interface BossAttackImpl {
   fire?(c: Combat, b: Body, st: EnemyAI, br: BossBrain): void;
   /** Every substep while the state is `attack` and this is the current attack. */
   run?(c: Combat, b: Body, st: EnemyAI, br: BossBrain, dt: number): void;
+  /** Scales incoming damage to the boss (armor); runs for every hit while this boss is alive. */
+  absorb?(c: Combat, b: Body, st: EnemyAI, br: BossBrain, dmg: number, chain: number, src: string): number;
   /** Every substep, whatever the boss is doing now (lingering effects). */
   tick?(c: Combat, br: BossBrain, dt: number): void;
 }

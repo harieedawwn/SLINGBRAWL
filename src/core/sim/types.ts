@@ -81,7 +81,7 @@ export interface AiSnap {
   shield: number;
 }
 
-export interface ProjectileSnap { id: number; x: number; z: number; r: number; def: string; deflected: boolean }
+export interface ProjectileSnap { id: number; x: number; z: number; r: number; def: string; deflected: boolean; ice?: boolean }
 export interface TeamSnap { hp: number; max: number; shield: number; over: boolean }
 
 export interface ShotSnap { id: number; owner: number; members: number[]; chain: number; t: number; bounces: number; overtime: boolean }

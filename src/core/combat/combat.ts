@@ -2,16 +2,20 @@ import type { BossDef, EnemyDef } from '../../data/schema';
 import type { DamageSrc } from '../events';
 import { newAI, numOf, setState, tickEnemy, trait, type EnemyAI } from '../enemies/ai';
 import { bossAsEnemy, bossStrike, bossWall, newBrain, tickBoss, type BossBrain } from '../enemies/boss/boss';
+import { BOSS_ATTACKS } from '../enemies/boss/registry';
 import { chainBonus } from '../sim/chain';
 import type { Game } from '../sim/game';
 import type { AiSnap, Body, ProjectileSnap } from '../sim/types';
 import { spawnDeathPuddle, tickHotZones } from '../sim/zones/hot_sauce';
+import { frozenSlideBonus } from '../sim/zones/ice';
 import { dominoDamage, hitDamage, shieldBlocks, slamDamage } from './damage';
 
 export interface Projectile {
   id: number; x: number; z: number; vx: number; vz: number; r: number;
   dmg: number; def: string;
   puddle?: { radius: number; duration: number; slowPct: number };
+  /** Boss ice block: damage dealt to its thrower when a hero bats it back. */
+  ice?: { bossId: number; reflectDmg: number };
   deflected: boolean; shotId: number; chain: number; life: number;
 }
 
@@ -189,6 +193,9 @@ export class Combat {
 
   hurt(b: Body, st: EnemyAI, dmg: number, shotId: number, chain: number, src: DamageSrc, crit: boolean, x: number, z: number): void {
     if (st.done || dmg <= 0 || b.hp <= 0) return;
+    const br = this.brains.get(b.id);
+    if (br) for (const k of Object.values(BOSS_ATTACKS)) if (k.absorb) dmg = k.absorb(this, b, st, br, dmg, chain, src);
+    if (dmg <= 0) return;
     b.hp -= dmg;
     this.g.events.emit('damage', { enemyId: b.id, enemyDef: st.def.id, dmg, x, z, crit, chain, src });
     if (b.hp <= 0) {
@@ -268,6 +275,7 @@ export class Combat {
       if (body.knock <= 0) { body.knock = this.bal.combat.knockTime; st.knockShot = src.knockShot; st.knockChain = src.knockChain; }
       this.hurt(body, st, dmg, src.knockShot, src.knockChain, 'domino', false, e.x, e.z);
     }
+    frozenSlideBonus(this, a, sa, b, sb);
     this.g.events.emit('domino', { shotId: src.knockShot, aId: e.aId, bId: e.bId, dmg, speed: e.relSpeed });
   }
 
@@ -313,7 +321,8 @@ export class Combat {
         if (p.deflected && o.kind !== 'hero') {
           const st = this.ai.get(o.id);
           if (!st || st.done) continue;
-          this.hurt(o, st, Math.round(p.dmg * 3 * (1 + chainBonus(this.bal.chain, p.chain))), p.shotId, p.chain, 'deflect', false, p.x, p.z);
+          if (p.ice && p.ice.bossId !== o.id) continue;
+          this.hurt(o, st, p.ice ? p.ice.reflectDmg : Math.round(p.dmg * 3 * (1 + chainBonus(this.bal.chain, p.chain))), p.shotId, p.chain, p.ice ? 'ice_block' : 'deflect', false, p.x, p.z);
           gone = true; break;
         }
       }
@@ -346,6 +355,6 @@ export class Combat {
   }
 
   projectileSnaps(): ProjectileSnap[] {
-    return this.projectiles.map((p) => ({ id: p.id, x: p.x, z: p.z, r: p.r, def: p.def, deflected: p.deflected }));
+    return this.projectiles.map((p) => ({ id: p.id, x: p.x, z: p.z, r: p.r, def: p.def, deflected: p.deflected, ...(p.ice ? { ice: true } : {}) }));
   }
 }

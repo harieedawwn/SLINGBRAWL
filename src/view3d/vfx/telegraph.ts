@@ -113,7 +113,7 @@ export class CombatFloor {
       const m = this.shots[i]!; const p = list[i];
       if (!p) { m.visible = false; continue; }
       const mat = m.material as THREE.MeshStandardMaterial;
-      const col = p.deflected ? 0xffe066 : this.colorOf(p.def);
+      const col = p.deflected ? 0xffe066 : p.ice ? 0xbfe8ff : this.colorOf(p.def);
       mat.color.setHex(col); mat.emissive.setHex(p.deflected ? 0x6a5000 : 0x000000);
       m.position.set(p.x, 0.5 + 0.05 * Math.sin(t * 20 + i), p.z); m.scale.setScalar(p.r * (1.1 + 0.1 * Math.sin(t * 25)));
       m.visible = true;

@@ -3,6 +3,7 @@ import type { Combat } from '../../combat/combat';
 import type { Body } from '../../sim/types';
 import { numOf, setState, type EnemyAI } from '../ai';
 import './chao_gang';
+import './nguoi_tuyet';
 import { BOSS_ATTACKS } from './registry';
 
 type BossAttack = BossDef['phases'][number]['attacks'][number];

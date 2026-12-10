@@ -34,6 +34,8 @@ export interface GameEvents {
   bossTelegraph: { enemyId: number; kind: string; points: Point[]; r: number; dur: number; lanes?: FireLane[] };
   /** Fire lanes went live: bands across the court (`axis` z = runs along x at z = c; x = runs along z at x = c). */
   bossFire: { enemyId: number; lanes: FireLane[]; dur: number };
+  /** Ice armor went up (`on`) or broke / ran out. */
+  bossArmor: { enemyId: number; on: boolean; x: number; z: number };
   /** A boss entered its next phase (1-based). */
   bossPhase: { enemyId: number; enemyDef: string; phase: number };
   windupStart: { enemyId: number; enemyDef: string };
@@ -58,7 +60,7 @@ export interface GameEvents {
 
 export interface FireLane { axis: 'x' | 'z'; c: number; w: number }
 
-export type DamageSrc = 'hit' | 'slam' | 'domino' | 'blast' | 'deflect' | 'skill';
+export type DamageSrc = 'hit' | 'slam' | 'domino' | 'blast' | 'deflect' | 'skill' | 'ice_block';
 
 export type HitStopKind = 'enemy' | 'ally' | 'big' | 'interrupt' | 'teamHit';
 

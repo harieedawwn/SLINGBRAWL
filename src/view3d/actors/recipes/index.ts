@@ -6,6 +6,7 @@ import { makeGooBlob } from '../enemy/goo_blob';
 import { makeTrashGolem } from '../enemy/trash_golem';
 import { makeSprayJelly } from './spray_jelly';
 import { makeAerosolKing } from './aerosol_king';
+import { makeConcreteSnowman } from './concrete_snowman';
 import { makeBun } from './bun';
 import { makeGiantPan } from './giant_pan';
 import { makeSauceBottle } from './sauce_bottle';
@@ -48,6 +49,7 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
   aerosol_king: (d) => makeAerosolKing(d.model.colors?.[0] ?? '#b4693f', d.radius),
   sauce_bottle: (d) => makeSauceBottle(d.model.colors?.[0] ?? '#e2412b', d.radius),
   bun: (d) => makeBun(d.model.colors?.[0] ?? '#f3ece0', d.radius),
+  concrete_snowman: (d) => makeConcreteSnowman(d.model.colors?.[0] ?? '#dfe8ee', d.radius),
   giant_pan: (d) => makeGiantPan(d.model.colors?.[0] ?? '#3a3532', d.radius),
 };
 
