@@ -45,7 +45,7 @@ function frostBrick(w: number, h: number, base: string, win: boolean): HTMLCanva
   return c;
 }
 
-/** Quảng Trường Băng: pale frozen plaza, snow-banked curbs, icicle-hung shopfronts, snowy pines and lamp posts under a cold sky. */
+/** Sân Băng: pale frozen plaza, snow-banked curbs, icicle-hung shopfronts, snowy pines and lamp posts under a cold sky. */
 export function buildQuangTruongBang(biome: BiomeDef): ArenaView {
   const group = new THREE.Group();
   const AW = biome.arena.w; const AD = biome.arena.d;

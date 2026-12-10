@@ -17,7 +17,7 @@
       ]
     },
     {
-      "id": "chao_gang", "name": "Chảo Gang Khổng Lồ", "biome": "hem_chao_nong",
+      "id": "chao_gang", "name": "Vua Chảo", "biome": "hem_chao_nong",
       "intro": "Chảo nóng rồi. Ai vào trước thì chiên trước.",
       "hp": 850, "radius": 1.4, "mass": 6, "walk": 0.3,
       "model": { "recipe": "giant_pan" },
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "id": "nguoi_tuyet_be_tong", "name": "Người Tuyết Bê Tông", "biome": "quang_truong_bang",
+      "id": "nguoi_tuyet_be_tong", "name": "Quái Vật Lông Tuyết", "biome": "quang_truong_bang",
       "intro": "Đứng yên đi. Ta sẽ làm các ngươi lạnh luôn.",
       "hp": 1100, "radius": 1.35, "mass": 7, "walk": 0.35,
       "model": { "recipe": "concrete_snowman" },

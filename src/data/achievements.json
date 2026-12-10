@@ -54,7 +54,7 @@
   {
    "id": "boss_chao",
    "name": "Chảo Nguội Rồi",
-   "desc": "Hạ Chảo Gang Khổng Lồ.",
+   "desc": "Hạ Vua Chảo.",
    "kind": "boss",
    "n": 1,
    "boss": "chao_gang"
@@ -62,7 +62,7 @@
   {
    "id": "boss_tuyet",
    "name": "Tan Chảy",
-   "desc": "Hạ Người Tuyết Bê Tông.",
+   "desc": "Hạ Quái Vật Lông Tuyết.",
    "kind": "boss",
    "n": 1,
    "boss": "nguoi_tuyet_be_tong"

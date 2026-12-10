@@ -5,7 +5,7 @@ import { data, newGame } from '../helpers';
 const mk = () => { const store = memoryStore(); const m = new Meta(data, store); const g = newGame(1, { combat: true }); m.attach(g.events); return { store, m, g }; };
 
 describe('meta', () => {
-  it('starts with starters only; Gấu Đỏ unlocks at chain 5 and persists', () => {
+  it('starts with starters only; Gấu Trúc Đỏ unlocks at chain 5 and persists', () => {
     const { store, m, g } = mk();
     expect(m.isUnlocked('capy')).toBe(true);
     expect(m.isUnlocked('gau_do')).toBe(false);
@@ -19,7 +19,7 @@ describe('meta', () => {
     expect(again.isUnlocked('gau_do')).toBe(true);
     expect(again.data.achievements).toContain('chain_3');
   });
-  it('Bọ Đồng unlocks when boss 3 falls; boss 1 does not', () => {
+  it('Bọ Cánh Cứng unlocks when boss 3 falls; boss 1 does not', () => {
     const { m, g } = mk();
     g.events.emit('kill', { shotId: 1, enemyId: 1, enemyDef: 'vua_binh_xit', x: 0, z: 0 });
     expect(m.isUnlocked('bo_dong')).toBe(false);

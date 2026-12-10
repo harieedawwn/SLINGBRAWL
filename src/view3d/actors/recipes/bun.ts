@@ -9,7 +9,7 @@ const G = () => (geo ??= {
 });
 let steamMat: THREE.MeshStandardMaterial | undefined; let paperMat: THREE.MeshStandardMaterial | undefined;
 
-/** Bánh Bao Hơi: soft round bun with a pleated knot on top, a paper liner and two steam puffs. Built for radius 0.6. */
+/** Bánh Bao: soft round bun with a pleated knot on top, a paper liner and two steam puffs. Built for radius 0.6. */
 export function makeBun(color: string, radius = 0.6): Actor {
   const g = G();
   steamMat ??= new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.55 });

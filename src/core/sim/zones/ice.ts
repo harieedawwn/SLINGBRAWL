@@ -2,7 +2,7 @@ import type { Combat } from '../../combat/combat';
 import { numOf, type EnemyAI } from '../../enemies/ai';
 import type { Body } from '../types';
 
-/** Quảng Trường Băng rule `frozenEnemiesSlide`: a frozen enemy that gets knocked slides like a billiard ball and hurts whatever it hits. */
+/** Sân Băng rule `frozenEnemiesSlide`: a frozen enemy that gets knocked slides like a billiard ball and hurts whatever it hits. */
 export function frozenSlideBonus(c: Combat, a: Body, sa: EnemyAI, b: Body, sb: EnemyAI): void {
   const rules = c.g.data.biomes.find((q) => q.id === c.g.biomeId)?.rules;
   if (!rules?.frozenEnemiesSlide) return;

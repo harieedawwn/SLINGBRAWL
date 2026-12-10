@@ -9,7 +9,7 @@ function alley(seed = 5) {
   return { g, boss, br: g.combat!.brains.get(boss.id)! };
 }
 
-describe('Hẻm Chảo Nóng', () => {
+describe('Chợ Đêm', () => {
   it('has three oil zones that cut friction', () => {
     const g = newGame(2, { combat: true, biome: 'hem_chao_nong' });
     const oil = g.world.zones.filter((z) => z.kind === 'oil');

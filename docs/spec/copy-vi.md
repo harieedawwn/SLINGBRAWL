@@ -137,20 +137,20 @@ Tên gần gũi, dễ gọi, mô tả kỹ năng trực tiếp vào con số và
 
 | Nhân vật | Loài | Vai trò | Mô tả ngắn | Kỹ năng bắn (Tự bắn) | Kỹ năng va chạm (Đồng đội tông trúng) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Bánh Quy** | Chó Shiba | Đột kích | Nặng, húc mạnh và giữ hướng tốt. | Lao xuyên qua mục tiêu đầu tiên và đẩy lùi mạnh. | Đẩy đồng đội bay nhanh thêm 40% tốc độ. |
+| **Shiba** | Chó Shiba | Đột kích | Nặng, húc mạnh và giữ hướng tốt. | Lao xuyên qua mục tiêu đầu tiên và đẩy lùi mạnh. | Đẩy đồng đội bay nhanh thêm 40% tốc độ. |
 | **Capy** | Chuột lang | Gom quái | Chắc chắn, dễ giữ vị trí giữa sân. | Hút nhẹ các quái gần đường bay lại gần nhau. | Tạo sóng đẩy ngược đạn của quái bay trở lại. |
-| **Hồng Đào** | Kỳ nhông | Hỗ trợ | Nhẹ, nảy tốt và dễ đổi góc. | Lướt cong nhẹ theo hướng kéo cuối cùng. | Tung sơn quanh điểm va chạm, làm sân trơn hơn trong 4 giây. |
-| **Mực** | Mèo đen trắng | Tốc độ | Bay nhanh, mạnh khi đánh từ phía sau. | Gây gấp đôi sát thương khi đánh trúng lưng quái. | Tăng gấp đôi sát thương cho cú va chạm kế tiếp trong 1,5 giây. |
-| **Cốm** | Ếch xanh | Khống chế | Cân bằng, chuyên làm chậm và đóng băng. | Để lại vệt lạnh làm chậm quái đi ngang qua. | Nổ vòng băng xung quanh, đóng băng quái trong 3 giây. |
-| **Tia** | Rái cá xanh | Nảy tường | Rất nhẹ, bật tường nhiều lần liên tiếp. | Không giảm tốc độ trong 3 lần nảy tường đầu tiên. | Bắn tia điện nối giữa 2 đồng đội, gây sát thương quái ở giữa. |
+| **Axolotl** | Kỳ nhông | Hỗ trợ | Nhẹ, nảy tốt và dễ đổi góc. | Lướt cong nhẹ theo hướng kéo cuối cùng. | Tung sơn quanh điểm va chạm, làm sân trơn hơn trong 4 giây. |
+| **Mèo Đen** | Mèo đen trắng | Tốc độ | Bay nhanh, mạnh khi đánh từ phía sau. | Gây gấp đôi sát thương khi đánh trúng lưng quái. | Tăng gấp đôi sát thương cho cú va chạm kế tiếp trong 1,5 giây. |
+| **Ếch Xanh** | Ếch xanh | Khống chế | Cân bằng, chuyên làm chậm và đóng băng. | Để lại vệt lạnh làm chậm quái đi ngang qua. | Nổ vòng băng xung quanh, đóng băng quái trong 3 giây. |
+| **Rái Cá** | Rái cá xanh | Nảy tường | Rất nhẹ, bật tường nhiều lần liên tiếp. | Không giảm tốc độ trong 3 lần nảy tường đầu tiên. | Bắn tia điện nối giữa 2 đồng đội, gây sát thương quái ở giữa. |
 
 ## 9. Sân đấu (5 Biomes)
 
 | Tên sân đấu | Đặc điểm mặt sân (hiển thị khi chọn màn) |
 | :--- | :--- |
 | **Sân Thượng** | Sân bê tông cân bằng, có lốp xe nảy ở bốn góc. |
-| **Hẻm Chảo Nóng** | Có vũng dầu làm tăng tốc độ trượt và tường nắp chảo nảy mạnh. |
-| **Quảng Trường Băng** | Mặt sân băng trơn, quái bị đóng băng có thể đẩy trượt như bi-a. |
+| **Chợ Đêm** | Có vũng dầu làm tăng tốc độ trượt và tường nắp chảo nảy mạnh. |
+| **Sân Băng** | Mặt sân băng trơn, quái bị đóng băng có thể đẩy trượt như bi-a. |
 | **Xưởng Đồng Hồ** | Bánh răng trên sàn xoay liên tục làm đổi hướng đường bay. |
 | **Lõi Thiên Thạch** | Tường đàn hồi tăng tốc sau mỗi lần nảy, có cổng nối hai mép sân. |
 
@@ -162,13 +162,13 @@ Tên gần gũi, dễ gọi, mô tả kỹ năng trực tiếp vào con số và
 - **Golem Nắp Thùng:** Chặn hoàn toàn sát thương phía trước. Cần bắn nảy tường để đánh sau lưng.
 - **Pháo Chạy:** Tự phát nổ sau 3 giây khi áp sát. Có thể tông ngược lại về phía đám quái.
 - **Chai Tương Ớt:** Vỡ ra tạo vũng cay gây sát thương theo thời gian khi bị hạ.
-- **Bánh Bao Hơi:** Phun hơi nóng đẩy lùi nhân vật nếu đứng quá gần.
+- **Bánh Bao:** Phun hơi nóng đẩy lùi nhân vật nếu đứng quá gần.
 - **Khối Băng:** Trượt tự do trên mặt băng khi bị tông trúng, gây sát thương cho quái khác trên đường trượt.
 
 ### Trùm (Boss)
 - **Vua Bình Xịt** *(Trùm Sân Thượng)*: Phun bùn chắn đường ở giai đoạn 1. Dưới 50% máu sẽ cuộn tròn lăn nảy khắp sân, lộ điểm yếu sau mỗi lần đập tường.
-- **Chảo Gang Khổng Lồ** *(Trùm Hẻm Chảo Nóng)*: Tạo sóng dầu nóng và triệu hồi Chai Tương Ớt xung quanh.
-- **Người Tuyết Bê Tông** *(Trùm Quảng Trường Băng)*: Đóng băng một phần sân đấu và ném khối băng trượt tốc độ cao.
+- **Vua Chảo** *(Trùm Chợ Đêm)*: Tạo sóng dầu nóng và triệu hồi Chai Tương Ớt xung quanh.
+- **Quái Vật Lông Tuyết** *(Trùm Sân Băng)*: Đóng băng một phần sân đấu và ném khối băng trượt tốc độ cao.
 
 ## 11. Bộ 18 thẻ nâng cấp (Relics)
 

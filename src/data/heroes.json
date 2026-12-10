@@ -43,7 +43,7 @@
   },
   {
    "id": "banh_quy",
-   "name": "Bánh Quy",
+   "name": "Shiba",
    "species": "shiba",
    "role": "Đột kích",
    "starter": true,
@@ -86,7 +86,7 @@
   },
   {
    "id": "hong_dao",
-   "name": "Hồng Đào",
+   "name": "Axolotl",
    "species": "axolotl",
    "role": "Hỗ trợ",
    "starter": true,
@@ -125,7 +125,7 @@
   },
   {
    "id": "muc",
-   "name": "Mực",
+   "name": "Mèo Đen",
    "species": "tuxedo_cat",
    "role": "Tốc độ",
    "starter": true,
@@ -162,7 +162,7 @@
   },
   {
    "id": "com",
-   "name": "Cốm",
+   "name": "Ếch Xanh",
    "species": "frog",
    "role": "Khống chế",
    "starter": true,
@@ -201,7 +201,7 @@
   },
   {
    "id": "tia",
-   "name": "Tia",
+   "name": "Rái Cá",
    "species": "otter",
    "role": "Nảy tường",
    "starter": true,
@@ -239,7 +239,7 @@
   },
   {
    "id": "bo_dong",
-   "name": "Bọ Đồng",
+   "name": "Bọ Cánh Cứng",
    "species": "beetle",
    "role": "Chống chịu",
    "starter": false,
@@ -278,7 +278,7 @@
   },
   {
    "id": "gau_do",
-   "name": "Gấu Đỏ",
+   "name": "Gấu Trúc Đỏ",
    "species": "red_panda",
    "role": "Gây nổ",
    "starter": false,

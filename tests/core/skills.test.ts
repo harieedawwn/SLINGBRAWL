@@ -177,7 +177,7 @@ describe('hero skills', () => {
     expect(sum(log, off.id)).toBe(0);
   });
 
-  it('immune_slow: goo does not slow Bọ Đồng, but slows others', () => {
+  it('immune_slow: goo does not slow Bọ Cánh Cứng, but slows others', () => {
     const dist = (id: string, goo: boolean) => {
       const { g, hero } = solo(id);
       place(hero, -4, 0);

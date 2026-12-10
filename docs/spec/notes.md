@@ -6,7 +6,7 @@
 3. Less "safe" combat: telegraphed enemy attacks + interrupt crits, wall-slam and domino damage, livelier physics (less drag, heroes keep momentum through enemies), dashed aim preview with one bounce, mid-court bumpers, **one shared team HP bar**.
 4. Phones: fullscreen + landscape-only, rotate gate that does not depend on `.is-touch`, same full HUD on PC and phone (no hiding under 420px), HUD never covers the court or corner tyres.
 5. Realtime pacing with slow-mo aim (turn-based kept only as a data switch).
-6. 6 starters (Capy, Bánh Quy, Hồng Đào, Mực, Cốm, Tia) + 2 unlocks (Bọ Đồng, Gấu Đỏ). 24 relics. Coins (Xu) only — no gems, tickets or player level. Web + PWA, no store. 100% offline. 2-player hot-seat and biomes 4–5 after 1.0.
+6. 6 starters (Capy, Shiba, Axolotl, Mèo Đen, Ếch Xanh, Rái Cá) + 2 unlocks (Bọ Cánh Cứng, Gấu Trúc Đỏ). 24 relics. Coins (Xu) only — no gems, tickets or player level. Web + PWA, no store. 100% offline. 2-player hot-seat and biomes 4–5 after 1.0.
 
 ## Playtest of the preview (user + reviewer)
 - Loved: vinyl look, Capy model, beanie, faces, squash on hit, rooftop light.

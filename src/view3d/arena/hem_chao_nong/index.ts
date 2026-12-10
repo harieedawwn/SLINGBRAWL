@@ -50,7 +50,7 @@ function awningTexture(a: string, b: string): THREE.CanvasTexture {
   return tex(c, true, [1, 1]);
 }
 
-/** Hẻm Chảo Nóng: steel-plate court under paper lanterns, brick curbs, food carts and steamer stacks behind, a lit-window night skyline. */
+/** Chợ Đêm: steel-plate court under paper lanterns, brick curbs, food carts and steamer stacks behind, a lit-window night skyline. */
 export function buildHemChaoNong(biome: BiomeDef): ArenaView {
   const group = new THREE.Group();
   const AW = biome.arena.w; const AD = biome.arena.d;

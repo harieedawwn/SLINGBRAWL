@@ -81,7 +81,7 @@ describe('run loop', () => {
     // the run walks on: biome 2, wave 1, same team HP
     expect(r.phase).toBe('fight'); expect(r.biomeIdx).toBe(1); expect(r.waveIdx).toBe(0); expect(g.biomeId).toBe(bal.run.biomes[1]);
   });
-  it('walks Sân Thượng → Hẻm Chảo Nóng → Quảng Trường Băng and is won after boss 3', () => {
+  it('walks Sân Thượng → Chợ Đêm → Sân Băng and is won after boss 3', () => {
     const { g, r, store } = runGame();
     expect(r.waveTotal).toBe(15);
     const seen: string[] = [g.biomeId];

@@ -20,11 +20,14 @@
 5. Realtime + slow-mo aim. 6 starters + 2 unlocks, 24 relics, coins only, offline, web/PWA only. Biomes 4–5 and 2-player after 1.0.
 
 ## Current state
-- All phases P01–P13 (plus P12b: runs walk all 3 biomes, save v2) are done by executors; last commit `3ae0aec` "P13: verify pass … v1.0.0 [deploy]". Check `docs/phases/*.md` Logs and `docs/INBOX.md` for details and anything left open; verify the Pages link and the real-device notes before planning more.
-- Post-1.0 backlog the user mentioned earlier: biomes 4–5, 2-player hot-seat.
+- v1.0.0 shipped (P01–P13, archived; see docs/HISTORY.md).
+- v2.0 in progress: owner's kit in `docs/spec/v2/` (+ manager `DECISIONS.md`), refs in `docs/reference/v2/` (reference only), combo SFX in `public/audio/sfx/`. Plan P14–P20 in `docs/phases/`. Display renames + P13 "8 nhân vật" note already done by the manager.
+- `.claude/` kit installed (Concise style, Read deny list, quiet build hook, Explore on Haiku, verify skill).
+- Owner's usage is tight: only P19 runs on Opus; everything else Sonnet 5.5 medium, P20 high.
 
 ## User's likes / dislikes
 - Likes: the vinyl Capy (beanie, faces, squash), rooftop light, balanced quality vs cost, honest notes on what was not tested on real devices.
+- Never playtest manually; owner + Gemini test on real devices.
 - Dislikes: "safe" gameplay, over-engineering, lots of Opus/high effort, layouts that differ between PC and phone, hidden HUD on short screens.
 
 ## Gotchas learned

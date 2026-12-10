@@ -7,7 +7,7 @@ function plaza(seed = 5) {
   return { g, boss, br: g.combat!.brains.get(boss.id)! };
 }
 
-describe('Quảng Trường Băng', () => {
+describe('Sân Băng', () => {
   it('has a slippery floor', () => {
     const g = newGame(1, { combat: true, biome: 'quang_truong_bang' });
     expect(g.world.friction).toBeLessThan(0.7);

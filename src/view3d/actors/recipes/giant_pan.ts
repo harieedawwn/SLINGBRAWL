@@ -10,7 +10,7 @@ const G = () => (geo ??= {
 });
 let oilMat: THREE.MeshStandardMaterial | undefined; let ember: THREE.MeshBasicMaterial | undefined;
 
-/** Chảo Gang Khổng Lồ: cast-iron pan tilted back towards the camera, hot oil and a grumpy face on the cooking surface, handle behind. Built for radius 1.4 (native 1.0). */
+/** Vua Chảo: cast-iron pan tilted back towards the camera, hot oil and a grumpy face on the cooking surface, handle behind. Built for radius 1.4 (native 1.0). */
 export function makeGiantPan(color: string, radius = 1.4): Actor {
   const g = G();
   oilMat ??= new THREE.MeshStandardMaterial({ color: 0x8a4a14, roughness: 0.15, metalness: 0.2, emissive: 0x7a2a08, emissiveIntensity: 0.55 });

@@ -1,0 +1,24 @@
+{
+  "outputStyle": "Concise",
+  "permissions": {
+    "deny": [
+      "Read(/docs/source/**)",
+      "Read(/docs/phases/archive/**)",
+      "Read(/reference/preview/**)",
+      "Read(/package-lock.json)",
+      "Read(/dist/**)",
+      "Read(/node_modules/**)",
+      "Read(/shots/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/quiet_build.py\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

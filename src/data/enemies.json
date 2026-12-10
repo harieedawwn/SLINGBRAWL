@@ -35,7 +35,7 @@
       "attack": { "kind": "spit", "telegraph": 1.0, "projectileSpeed": 7, "dmg": 9, "recover": 0.6, "cooldown": [2.5, 3.5] }
     },
     {
-      "id": "banh_bao_hoi", "name": "Bánh Bao Hơi", "from": "hem_chao_nong",
+      "id": "banh_bao_hoi", "name": "Bánh Bao", "from": "hem_chao_nong",
       "hp": 100, "radius": 0.6, "mass": 1.1, "walk": 0.6, "range": 2.0,
       "model": { "recipe": "bun", "colors": ["#f3ece0"] },
       "attack": { "kind": "burst", "telegraph": 1.3, "radius": 2.2, "push": 8, "dmg": 5, "recover": 0.8, "cooldown": [3.0, 4.0] }

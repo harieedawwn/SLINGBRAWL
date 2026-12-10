@@ -19,7 +19,9 @@ Vite + TypeScript (strict) · Three.js (WebGL, Soft-Matte Vinyl look) · Preact 
 - `src/audio/` — procedural Web Audio, listens to core events.
 - `src/ui/` — HUD, screens, overlays (Preact). `src/platform/` — boot, fullscreen, orientation gate, PWA, storage.
 - `reference/preview/` — approved prototype; port pieces from it (see its README). Never import from it.
-- `docs/spec/*.md` — source of truth for rules. `docs/DESIGN.md` — locked art direction. `docs/phases/` — work plan.
+- `docs/spec/*.md` — source of truth for rules; `docs/spec/v2/` = v2.0 owner spec (Vietnamese) + `DECISIONS.md` (wins on conflicts). `docs/DESIGN.md` — locked art direction. `docs/phases/` — work plan (done phases in `archive/`, one-liners in `docs/HISTORY.md`).
+- `docs/reference/v2/*.jpg` — visual references only: never loaded at runtime, never a texture/sprite.
+- Display names were renamed in v2 but ids were kept (`hem_chao_nong` = Chợ Đêm, `quang_truong_bang` = Sân Băng, `chao_gang` = Vua Chảo, `nguoi_tuyet_be_tong` = Quái Vật Lông Tuyết).
 
 ## Hard rules
 - Core never imports view/ui/audio. View never mutates core state except through commands (`launch`, `select`, `pause`).
@@ -34,6 +36,9 @@ Vite + TypeScript (strict) · Three.js (WebGL, Soft-Matte Vinyl look) · Preact 
 
 ## Workflow
 Phase files in `docs/phases/` carry Status/Needs/Touches/Model. Work only inside your phase's Touches. Bugs and wishes from the user land in `docs/INBOX.md`. Push straight to `main`; add `[deploy]` to the commit message only when the phase says `Deploy: yes`.
+
+- No manual playtesting: proof is typecheck + tests + build + scripted Playwright. The owner tests on real devices.
+- `.claude/` hook quiets `npm test/build/typecheck` output (full log path printed); grep that log, don't cat it. `QUIET_OFF=1` disables it.
 
 ## Compact instructions
 Keep: current phase id + its Done-when checklist state, files changed, failing tests. Drop: file dumps, screenshots, old logs.

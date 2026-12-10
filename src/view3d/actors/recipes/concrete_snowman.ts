@@ -12,7 +12,7 @@ const G = () => (geo ??= {
 let carrot: THREE.MeshStandardMaterial | undefined; let scarfMat: THREE.MeshStandardMaterial | undefined; let stick: THREE.MeshStandardMaterial | undefined;
 let concrete: THREE.MeshStandardMaterial | undefined; let iceMat: THREE.MeshPhysicalMaterial | undefined;
 
-/** Người Tuyết Bê Tông: three stacked concrete-grey snow balls, scarf, hard hat, carrot nose. `userData.armor` is the ice shell the view shows while ice armor is up. Built for radius 1.35 (native 1.0 = base ball ~0.95). */
+/** Quái Vật Lông Tuyết: three stacked concrete-grey snow balls, scarf, hard hat, carrot nose. `userData.armor` is the ice shell the view shows while ice armor is up. Built for radius 1.35 (native 1.0 = base ball ~0.95). */
 export function makeConcreteSnowman(color: string, radius = 1.35): Actor {
   const g = G();
   carrot ??= new THREE.MeshStandardMaterial({ color: 0xf08a2a, roughness: 0.5 });

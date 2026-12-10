@@ -24,7 +24,7 @@
       "dressing": "rooftop", "palette": { "floor": "#a49d90", "lines": ["#e2b938", "#4f86c6"], "sky": ["#6fa9de", "#f3dcc0"] }
     },
     {
-      "id": "hem_chao_nong", "name": "Hẻm Chảo Nóng", "boss": "chao_gang",
+      "id": "hem_chao_nong", "name": "Chợ Đêm", "boss": "chao_gang",
       "arena": { "w": 13.4, "d": 8.4 }, "friction": 1.0,
       "bumpers": [
         { "kind": "pan_lid_spring", "x": -6.4, "z": 0, "r": 0.8, "boost": 1.4 },
@@ -43,7 +43,7 @@
       "dressing": "food_alley", "palette": { "floor": "#4a4440", "lines": ["#e2a238", "#c95a3a"], "sky": ["#3b3f6b", "#f0a46a"] }
     },
     {
-      "id": "quang_truong_bang", "name": "Quảng Trường Băng", "boss": "nguoi_tuyet_be_tong",
+      "id": "quang_truong_bang", "name": "Sân Băng", "boss": "nguoi_tuyet_be_tong",
       "arena": { "w": 13.4, "d": 8.4 }, "friction": 0.55,
       "bumpers": [
         { "kind": "frozen_fountain", "x": 0, "z": 0, "r": 0.9, "boost": 1.1 },

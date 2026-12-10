@@ -27,7 +27,7 @@ Run = 3 biomes × 5 waves (4 enemy waves + 1 boss wave), ~12–15 min. After eac
 
 ## 5. Damage
 - Hero → enemy: `round(impactSpeed × 2.5 × (1 + chainBonus) × mods)`, only if the hero belongs to an active shot and impact ≥ 1.6.
-- **Crit** ×1.5 (gold number + "Chí mạng!"): interrupt hits, Mực backstab, relic crits.
+- **Crit** ×1.5 (gold number + "Chí mạng!"): interrupt hits, Mèo Đen backstab, relic crits.
 - **Wall-slam:** an enemy in knockback hitting a wall at ≥ 6 u/s takes `(v − 4) × 3`, text "Đập tường!", dust + shake 2px.
 - **Domino:** a knocked-back enemy hitting another enemy at relative speed ≥ 5: both take `(v − 3) × 2.5`, the struck one enters knockback too (so it can wall-slam / domino further), text "Va dây chuyền!".
 - Wall-slam and domino damage belong to the shot that caused the knockback (chain bonus applies, kills count for relics).
@@ -66,4 +66,4 @@ Defined per hero in `src/data/heroes.json` (`launch` and `bump` blocks: `effect`
 Big bodies (r 1.2–1.4, heavy), 2 phases switched at 50% HP, every attack telegraphed ≥ 1 s, a vulnerable window after each big attack (+50% damage). Details per boss in `src/data/bosses.json`.
 
 ## 12. Meta (offline)
-Xu earned per run → cosmetics gacha (looks only). Unlocks: Bọ Đồng (beat boss 3), Gấu Đỏ (reach Chain ×5). Difficulty tiers 1–10 after first win. Daily Challenge seeded by `YYYYMMDD` (same squad, biome and waves everywhere; personal best only). Endless after boss 3. Save in localStorage with a `version` field and migrations.
+Xu earned per run → cosmetics gacha (looks only). Unlocks: Bọ Cánh Cứng (beat boss 3), Gấu Trúc Đỏ (reach Chain ×5). Difficulty tiers 1–10 after first win. Daily Challenge seeded by `YYYYMMDD` (same squad, biome and waves everywhere; personal best only). Endless after boss 3. Save in localStorage with a `version` field and migrations.

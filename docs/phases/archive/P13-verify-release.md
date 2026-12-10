@@ -26,4 +26,4 @@ Read: docs/spec/*.md · docs/INBOX.md
 - Copy: `vi.json` + data không có cụm "AI slop" trong copy-vi.md; code không hard-code chữ Việt (chỉ thông báo lỗi validate cho dev trong schema.ts).
 - Version 1.0.0.
 - **Chưa kiểm được (cần máy thật):** fps thực trên Android tầm trung (headless chỉ có GL phần mềm, ~9 fps không đại diện), cảm giác kéo-bắn bằng cảm ứng, fullscreen + khoá xoay, cài PWA, âm thanh/nhạc, Zalo/Facebook thật.
-- Release notes 1.0: 3 bioms (Hẻm Cháo Nóng, Quảng Trường Băng, + biome đầu) mỗi lượt chạy đi qua 3 biome, 3 trùm, 10+ hero, relic, gacha, daily, tiers, endless, PWA offline.
+- Release notes 1.0: 3 biome (Sân Thượng, Chợ Đêm, Sân Băng), mỗi lượt chạy đi qua cả 3 biome, 3 trùm, 8 nhân vật (6 có sẵn, 2 mở khoá), relic, gacha, daily, tiers, endless, PWA offline.

@@ -346,7 +346,7 @@ export class Game {
       const dx = b.x - z.x;
       const dz = b.z - z.z;
       if (dx * dx + dz * dz >= z.r * z.r) continue;
-      if (this.skills.immune.has(b.id) && z.frictionMul > 1) continue; // Bọ Đồng ignores goo and mud
+      if (this.skills.immune.has(b.id) && z.frictionMul > 1) continue; // Bọ Cánh Cứng ignores goo and mud
       m *= z.frictionMul;
     }
     return m;
