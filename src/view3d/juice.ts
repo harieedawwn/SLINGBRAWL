@@ -89,6 +89,7 @@ export function bindJuice(view: View, bus: EventBus, bal: Balance, ui: JuiceUi, 
   }));
 
   offs.push(bus.on('teamHit', () => view.shake(sh.teamHit)));
+  offs.push(bus.on('waveEnd', () => view.cheer()));
   offs.push(bus.on('wallSlam', () => view.shake(sh.wallSlam)));
   return () => offs.forEach((f) => f());
 }

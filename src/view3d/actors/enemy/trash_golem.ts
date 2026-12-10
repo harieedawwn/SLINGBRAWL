@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Actor } from '../actor';
+import { dress } from '../../materials/proceduralTextures';
 import { finish, startEnemy } from './shared';
 
 let geo: { can: THREE.CylinderGeometry; rim: THREE.TorusGeometry; lid: THREE.CylinderGeometry; handle: THREE.TorusGeometry; face: THREE.PlaneGeometry; arm: THREE.CapsuleGeometry } | undefined;
@@ -13,8 +14,9 @@ let lidMat: THREE.MeshStandardMaterial | undefined;
 /** Golem Nắp Thùng: grey bin body, and a round lid held in front as the shield (+z faces the target). Built for radius 0.66. */
 export function makeTrashGolem(color: string, radius = 0.66): Actor {
   const g = G();
-  lidMat ??= new THREE.MeshStandardMaterial({ color: 0xc9cdd3, metalness: 0.7, roughness: 0.35 });
+  lidMat ??= dress(new THREE.MeshStandardMaterial({ color: 0xc9cdd3 }), 'metal', { metalness: 0.7 });
   const r = startEnemy(color, radius, 0.66, g.face, [0, 0.9, 0.6], { brows: true, mouth: 'bar' });
+  dress(r.mat, 'metal'); r.mat.clearcoat = 0.3; // brushed bin (kit: Golem Nắp Thùng)
   r.add(g.can, r.mat, 0, 0.55, 0);
   const rim = r.add(g.rim, r.mat, 0, 1.08, 0, false); rim.rotation.x = Math.PI / 2;
   // shield lid: a standing disc just in front of the face, tilted slightly back like a held shield

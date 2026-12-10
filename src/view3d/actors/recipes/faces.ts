@@ -1,8 +1,9 @@
 import { TAU, cnv } from '../../util';
 
 /**
- * Species face atlas: 3×2 cells (idle, blink, aim, fly, hit, happy), same layout as the Capy atlas,
- * drawn once per species on a canvas and projected as a decal. Coordinates are model units
+ * Species face atlas: 4×2 cells (idle, blink, aim, fly, hit, happy, victory, overdraft), drawn once
+ * per species on a canvas and projected as a decal. A state change only moves the texture offset:
+ * no redraw, no upload, no extra draw call. Coordinates are model units
  * (x across, y up) so a spec reads like the model.
  */
 export interface FaceSpec {
@@ -14,7 +15,7 @@ export interface FaceSpec {
   iris?: string; slit?: boolean;
   /** Stroke colour for closed eyes / brows (light on dark fur). */
   lid: string;
-  nose: 'dog' | 'cat' | 'none';
+  nose: 'dog' | 'cat' | 'capy' | 'none';
   noseY: number;
   mouth: 'w' | 'smile' | 'wide';
   mouthY: number; mouthW?: number;
@@ -31,18 +32,20 @@ export interface Draw {
   s: number;
 }
 
-const CELLS = ['idle', 'blink', 'aim', 'fly', 'hit', 'happy'] as const;
+const CELLS = ['idle', 'blink', 'aim', 'fly', 'hit', 'happy', 'victory', 'overdraft'] as const;
 export const CELL_W = 512;
+export const FACE_COLS = 4;
+export const FACE_ROWS = 2;
 const INK = '#1d130e';
 const MOUTH = '#5a2620';
 const TONGUE = '#ff8a95';
 
 export function drawFaces(f: FaceSpec): HTMLCanvasElement {
   const cellH = Math.round((CELL_W * f.h) / f.w);
-  const [c, g] = cnv(CELL_W * 3, cellH * 2);
+  const [c, g] = cnv(CELL_W * FACE_COLS, cellH * FACE_ROWS);
   const s = CELL_W / f.w;
   CELLS.forEach((name, i) => {
-    const ox = (i % 3) * CELL_W; const oy = Math.floor(i / 3) * cellH;
+    const ox = (i % FACE_COLS) * CELL_W; const oy = Math.floor(i / FACE_COLS) * cellH;
     g.save(); g.beginPath(); g.rect(ox + 2, oy + 2, CELL_W - 4, cellH - 4); g.clip();
     const P = (x: number, y: number): [number, number] => [ox + (x / f.w + 0.5) * CELL_W, oy + (0.5 - (y - f.cy) / f.h) * cellH];
     const d: Draw = { g, P, s };
@@ -68,6 +71,11 @@ export function drawFaces(f: FaceSpec): HTMLCanvasElement {
       if (f.nose === 'dog') {
         g.fillStyle = '#2a1a14'; g.beginPath(); g.ellipse(x, y, 0.05 * s, 0.032 * s, 0, 0, TAU); g.fill();
         g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(x - 0.015 * s, y - 0.014 * s, 0.018 * s, 0.007 * s, 0, 0, TAU); g.fill();
+      } else if (f.nose === 'capy') {
+        g.fillStyle = '#4b2f22'; g.beginPath(); g.roundRect(x - 0.075 * s, y - 0.028 * s, 0.15 * s, 0.056 * s, 0.026 * s); g.fill();
+        g.fillStyle = '#1e120c';
+        for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(x + sx * 0.04 * s, y + 0.004 * s, 0.018 * s, 0.01 * s, sx * 0.4, 0, TAU); g.fill(); }
+        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - 0.03 * s, y - 0.017 * s, 0.025 * s, 0.006 * s, 0, 0, TAU); g.fill();
       } else if (f.nose === 'cat') {
         g.fillStyle = '#f08aa0'; g.beginPath(); g.moveTo(x - 0.03 * s, y - 0.014 * s); g.lineTo(x + 0.03 * s, y - 0.014 * s); g.lineTo(x, y + 0.018 * s); g.closePath(); g.fill();
       }
@@ -131,21 +139,22 @@ export function drawFaces(f: FaceSpec): HTMLCanvasElement {
     if (name === 'idle') { blush(); eyes(); nose(); mouthIdle(); whiskers(); }
     if (name === 'blink') { blush(); closedArcs(false, 0.016); nose(); mouthIdle(); whiskers(); }
     if (name === 'aim') {
-      blush(0.55);
+      // ^▽^ : thick happy-arc eyes, rosy cheeks, big open triangle laugh with top teeth and tongue
+      blush(0.72);
       for (const sx of [-1, 1]) {
-        const [x, y] = P(sx * f.eyeX, f.eyeY);
-        g.save(); g.beginPath();
-        g.moveTo(x - 2 * r * s, y - (sx < 0 ? 1 : 0.1) * r * s); g.lineTo(x + 2 * r * s, y - (sx < 0 ? 0.1 : 1) * r * s);
-        g.lineTo(x + 2 * r * s, y + 2 * r * s); g.lineTo(x - 2 * r * s, y + 2 * r * s); g.closePath(); g.clip();
-        eyesOne(sx);
-        g.restore();
+        const [bx, by] = P(sx * (f.blushX + 0.02), f.blushY + 0.005); stroke(0.008, 'rgba(255,255,255,.75)');
+        for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(bx + (k * 0.022 - 0.008) * s, by + 0.012 * s); g.lineTo(bx + (k * 0.022 + 0.004) * s, by - 0.012 * s); g.stroke(); }
       }
-      brows(0.022, 0.026); nose(); whiskers();
-      const [x, y] = P(0, f.mouthY); const w = (f.mouthW ?? 0.05) * 1.25;
-      g.fillStyle = '#fff'; stroke(0.012); g.beginPath(); g.roundRect(x - w * s, y - 0.02 * s, 2 * w * s, 0.042 * s, 0.014 * s); g.fill(); g.stroke();
-      g.beginPath();
-      for (let k = -1; k <= 1; k++) { g.moveTo(x + k * w * 0.45 * s, y - 0.02 * s); g.lineTo(x + k * w * 0.45 * s, y + 0.022 * s); }
-      g.moveTo(x - w * s, y + 0.001 * s); g.lineTo(x + w * s, y + 0.001 * s); g.lineWidth = 0.007 * s; g.stroke();
+      closedArcs(true, 0.026); nose(); whiskers();
+      const [x, y] = P(0, f.mouthY + 0.004); const w = Math.max(0.065, (f.mouthW ?? 0.05) * 1.35); const deep = 0.1;
+      g.fillStyle = MOUTH; stroke(0.012);
+      g.beginPath(); g.moveTo(x - w * s, y - 0.012 * s); g.lineTo(x + w * s, y - 0.012 * s);
+      g.quadraticCurveTo(x + w * 0.55 * s, y + deep * s, x, y + deep * s); g.quadraticCurveTo(x - w * 0.55 * s, y + deep * s, x - w * s, y - 0.012 * s);
+      g.closePath(); g.fill(); g.stroke();
+      g.save(); g.clip();
+      g.fillStyle = '#fff'; g.fillRect(x - w * s, y - 0.014 * s, 2 * w * s, 0.022 * s);
+      g.fillStyle = TONGUE; g.beginPath(); g.ellipse(x, y + deep * 0.92 * s, w * 0.55 * s, deep * 0.42 * s, 0, 0, TAU); g.fill();
+      g.restore();
     }
     if (name === 'fly') {
       blush(0.35); eyes(0.72, [0, 0.004]); brows(0.01, 0.02); nose(); whiskers();
@@ -163,6 +172,40 @@ export function drawFaces(f: FaceSpec): HTMLCanvasElement {
       g.quadraticCurveTo(sx2 + 0.03 * s, sy2, sx2, sy2 + 0.015 * s); g.quadraticCurveTo(sx2 - 0.03 * s, sy2, sx2, sy2 - 0.04 * s); g.fill();
     }
     if (name === 'happy') { blush(0.6); closedArcs(true); nose(); whiskers(); openMouth(1.1, 0.07); }
+    if (name === 'victory') {
+      // sparkle-star eyes, big open laugh
+      blush(0.62);
+      for (const sx of [-1, 1]) {
+        const [x, y] = P(sx * f.eyeX, f.eyeY); const R = r * 2.1 * s; const q = R * 0.36;
+        g.fillStyle = f.eye === 'iris' ? (f.iris ?? '#d8c43a') : INK; g.strokeStyle = f.lid; g.lineWidth = 0.008 * s; g.lineJoin = 'round';
+        g.beginPath();
+        for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 - Math.PI / 2; const rr = k % 2 ? q : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+        g.closePath(); g.fill(); if (f.eye === 'iris') g.stroke();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x + R * 0.18, y - R * 0.18, R * 0.14, 0, TAU); g.fill();
+      }
+      nose(); whiskers(); openMouth(1.35, 0.095, true);
+    }
+    if (name === 'overdraft') {
+      // grim grin: narrowed eyes under angry brows, clenched teeth, a sweat drop
+      blush(0.3);
+      for (const sx of [-1, 1]) {
+        const [x, y] = P(sx * f.eyeX, f.eyeY);
+        g.save(); g.beginPath(); g.rect(x - 2 * r * s, y - 0.15 * r * s, 4 * r * s, 2 * r * s); g.clip();
+        eyesOne(sx); g.restore();
+        stroke(0.02, f.lid); g.beginPath(); g.moveTo(x - 1.3 * r * s, y - 0.15 * r * s); g.lineTo(x + 1.3 * r * s, y - 0.15 * r * s); g.stroke();
+      }
+      brows(-0.028, 0.03); nose(); whiskers();
+      const [x, y] = P(0, f.mouthY - 0.005); const w = Math.max(0.07, (f.mouthW ?? 0.05) * 1.5);
+      g.fillStyle = '#fff'; stroke(0.013); g.beginPath();
+      g.moveTo(x - w * s, y - 0.022 * s); g.quadraticCurveTo(x, y - 0.006 * s, x + w * s, y - 0.022 * s);
+      g.quadraticCurveTo(x + w * 0.9 * s, y + 0.03 * s, x, y + 0.032 * s); g.quadraticCurveTo(x - w * 0.9 * s, y + 0.03 * s, x - w * s, y - 0.022 * s);
+      g.closePath(); g.fill(); g.stroke();
+      g.lineWidth = 0.007 * s; g.beginPath(); g.moveTo(x - w * 0.95 * s, y + 0.004 * s); g.lineTo(x + w * 0.95 * s, y + 0.004 * s);
+      for (let k = -2; k <= 2; k++) { g.moveTo(x + k * w * 0.36 * s, y - 0.015 * s); g.lineTo(x + k * w * 0.36 * s, y + 0.028 * s); }
+      g.stroke();
+      g.fillStyle = 'rgba(140,200,255,.9)'; const [sx2, sy2] = P(-(f.eyeX + r * 2.4), f.eyeY + r * 1.6); g.beginPath(); g.moveTo(sx2, sy2 - 0.04 * s);
+      g.quadraticCurveTo(sx2 + 0.03 * s, sy2, sx2, sy2 + 0.015 * s); g.quadraticCurveTo(sx2 - 0.03 * s, sy2, sx2, sy2 - 0.04 * s); g.fill();
+    }
     g.restore();
 
     function eyesOne(sx: number): void {

@@ -6,21 +6,29 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * Geometry kit for Mochi-Orb heroes. Every part is painted with vertex colours and merged into one
  * mesh per material ("bucket"), so a hero costs ~5 draw calls no matter how many ears, toes or straps it has.
  */
-export type Bucket = 'skin' | 'cloth' | 'hard';
+/** skin (fur/ceramic body), cloth (knit), twill (smooth cotton/leather), hard (glossy plastic), metal (brushed). */
+export type Bucket = 'skin' | 'cloth' | 'twill' | 'hard' | 'metal';
 export type Paint = THREE.ColorRepresentation | ((p: THREE.Vector3, c: THREE.Color) => void);
 
 const tmpP = new THREE.Vector3();
 const tmpC = new THREE.Color();
 
 export class Kit {
-  private parts: Record<Bucket, THREE.BufferGeometry[]> = { skin: [], cloth: [], hard: [] };
+  private parts: Record<Bucket, THREE.BufferGeometry[]> = { skin: [], cloth: [], twill: [], hard: [], metal: [] };
+  /** World boxes of tagged parts (ears, hat shells...), for fit tests. */
+  readonly tags = new Map<string, THREE.Box3[]>();
 
-  /** Transform `g` by `m`, paint it, and queue it in a bucket. */
-  add(bucket: Bucket, g: THREE.BufferGeometry, paint: Paint, m?: THREE.Matrix4): this {
+  /** Transform `g` by `m`, paint it, and queue it in a bucket. `tag` records the part's box. */
+  add(bucket: Bucket, g: THREE.BufferGeometry, paint: Paint, m?: THREE.Matrix4, tag?: string): this {
     const geo = g.index ? g.toNonIndexed() : g.clone();
-    if (m) geo.applyMatrix4(m);
     for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    sphericalUv(geo);
+    if (m) geo.applyMatrix4(m);
     if (!geo.attributes.normal) geo.computeVertexNormals();
+    if (tag) {
+      geo.computeBoundingBox();
+      const list = this.tags.get(tag) ?? []; list.push(geo.boundingBox!.clone()); this.tags.set(tag, list);
+    }
     const p = geo.attributes.position as THREE.BufferAttribute;
     const col = new Float32Array(p.count * 3);
     if (typeof paint !== 'function') tmpC.set(paint);
@@ -34,7 +42,7 @@ export class Kit {
   }
 
   build(): Record<Bucket, THREE.BufferGeometry | null> {
-    const out = { skin: null, cloth: null, hard: null } as Record<Bucket, THREE.BufferGeometry | null>;
+    const out = { skin: null, cloth: null, twill: null, hard: null, metal: null } as Record<Bucket, THREE.BufferGeometry | null>;
     for (const b of Object.keys(this.parts) as Bucket[]) {
       const list = this.parts[b];
       if (list.length) out[b] = mergeGeometries(list, false);
@@ -42,6 +50,29 @@ export class Kit {
     }
     return out;
   }
+}
+
+/**
+ * UVs for the procedural surface maps: a spherical projection around the part's own centre,
+ * taken before the part is placed, so knit ribs and fur grain follow each part. Seam triangles
+ * are unwrapped (textures repeat), so no streak runs down the back.
+ */
+function sphericalUv(geo: THREE.BufferGeometry): void {
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  geo.computeBoundingBox();
+  const c = geo.boundingBox!.getCenter(new THREE.Vector3());
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) - c.x; const y = p.getY(i) - c.y; const z = p.getZ(i) - c.z;
+    const r = Math.hypot(x, y, z) || 1;
+    uv[i * 2] = 0.5 + Math.atan2(x, z) / (Math.PI * 2);
+    uv[i * 2 + 1] = 1 - Math.acos(Math.max(-1, Math.min(1, y / r))) / Math.PI;
+  }
+  for (let t = 0; t + 2 < p.count; t += 3) {
+    const a = uv[t * 2]!; const b = uv[t * 2 + 2]!; const d = uv[t * 2 + 4]!;
+    if (Math.max(a, b, d) - Math.min(a, b, d) > 0.5) for (let k = 0; k < 3; k++) { const j = (t + k) * 2; if (uv[j]! < 0.5) uv[j] = uv[j]! + 1; }
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
 // ---------- primitives (unit sizes, shaped by the matrix) ----------

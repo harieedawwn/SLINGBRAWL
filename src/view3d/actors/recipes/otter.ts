@@ -15,7 +15,7 @@ export const otter: Species = {
     for (const s of [-1, 1]) {
       kit.add('skin', sph(16), col(look.body, 0.9), T(s * 0.26, top - 0.16, -0.03, 0, 0, -s * 0.3, 0.075, 0.07, 0.05));
     }
-    kit.add('skin', sph(24), col(look.body, 0.82), T(0, 0.07, -0.56, 0.2, 0, 0, 0.13, 0.045, 0.32));
+    kit.add('skin', sph(24), col(look.body, 0.82), T(0, 0.07, -0.56, 0.2, 0, 0, 0.13, 0.045, 0.32), 'tail');
     limbs(c, col(look.body, 0.85), col(look.body, 0.78));
   },
 };

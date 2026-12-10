@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Actor } from '../actor';
+import { dress } from '../../materials/proceduralTextures';
 import { finish, startEnemy } from '../enemy/shared';
 
 let geo: { pan: THREE.CylinderGeometry; rim: THREE.TorusGeometry; oil: THREE.CircleGeometry; handle: THREE.CapsuleGeometry; hole: THREE.TorusGeometry; face: THREE.PlaneGeometry; foot: THREE.SphereGeometry; bubble: THREE.SphereGeometry } | undefined;
@@ -16,6 +17,7 @@ export function makeGiantPan(color: string, radius = 1.4): Actor {
   oilMat ??= new THREE.MeshStandardMaterial({ color: 0x8a4a14, roughness: 0.15, metalness: 0.2, emissive: 0x7a2a08, emissiveIntensity: 0.55 });
   ember ??= new THREE.MeshBasicMaterial({ color: 0xffb040, toneMapped: false });
   const r = startEnemy(color, radius, 1.0, g.face, [0, 0.9, 0.2], { brows: true, mouth: 'teeth' });
+  dress(r.mat, 'metal', { metalness: 0.55 }); r.mat.clearcoat = 0.25; // cast iron (kit: Vua Chảo)
   const P = new THREE.Group(); P.position.y = 0.95; P.rotation.x = 0.55; r.rig.tilt.add(P);
   const put = (m: THREE.Mesh, x: number, y: number, z: number, shadow = true): THREE.Mesh => { m.position.set(x, y, z); m.castShadow = shadow; P.add(m); return m; };
   put(new THREE.Mesh(g.pan, r.mat), 0, 0, 0);

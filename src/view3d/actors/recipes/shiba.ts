@@ -1,8 +1,8 @@
 import { spot } from './faces';
 import { T, col, cone, smooth, tube } from './kit';
-import { belly, limbs, mix, type Species } from './mochi';
+import { belly, ear, limbs, mix, type Species } from './mochi';
 
-/** Shiba: cream cheeks and belly, pointed ears, curled tail. Wears the knight helmet + scarf from data. */
+/** Shiba: cream cheeks and belly, pointed ears (out through the helmet's ear holes), curled tail. Wears the knight helmet + scarf from data. */
 export const shiba: Species = {
   body: { sx: 0.6, sy: 0.62, sz: 0.57, pear: 0.09 },
   paintBody: (p, c, look) => {
@@ -18,11 +18,11 @@ export const shiba: Species = {
   parts: (c) => {
     const { kit, look, top } = c;
     for (const s of [-1, 1]) {
-      kit.add('skin', cone(14), look.body, T(s * 0.35, top - 0.17, -0.02, -0.08, 0, -s * 0.85, 0.12, 0.27, 0.07));
-      kit.add('skin', cone(10), col(look.accent, 0.95), T(s * 0.355, top - 0.155, 0.04, -0.08, 0, -s * 0.85, 0.07, 0.18, 0.025));
+      ear(c, look.body, s * 0.3, top - 0.16, -0.02, -0.08, 0, -s * 0.6, 0.12, 0.3, 0.075);
+      kit.add('skin', cone(10), col(look.accent, 0.95), T(s * 0.305, top - 0.145, 0.045, -0.08, 0, -s * 0.6, 0.07, 0.21, 0.025));
     }
     kit.add('skin', tube([[0, 0.28, -0.52], [0.08, 0.46, -0.66], [0.02, 0.6, -0.56], [-0.08, 0.54, -0.46]], 0.075, 0.2),
-      (p, k) => { k.set(look.body); mix(k, look.accent, smooth(0.5, 0.56, p.y) * smooth(-0.5, -0.47, p.z)); });
+      (p, k) => { k.set(look.body); mix(k, look.accent, smooth(0.5, 0.56, p.y) * smooth(-0.5, -0.47, p.z)); }, undefined, 'tail');
     limbs(c, look.accent, look.accent);
   },
 };

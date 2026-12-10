@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fabric, vinyl, type FlashUniform } from '../../materials';
+import { dress } from '../../materials/proceduralTextures';
 import { bodySegments } from '../../quality';
 import { blobShadow, clamp, tex } from '../../util';
 import type { Actor } from '../actor';
 import { Jelly } from '../jelly';
-import { drawFaces, type FaceSpec } from './faces';
-import { Kit, T, col, sph, type Paint } from './kit';
+import { FACE_COLS, FACE_ROWS, drawFaces, type FaceSpec } from './faces';
+import { Kit, T, col, cone, sph, type Paint } from './kit';
 
 /** Egg body shape (same family as the Capy body): radii, pear widening at the bottom. */
 export interface BodySpec { sx: number; sy: number; sz: number; pear: number }
@@ -25,10 +26,16 @@ export interface Ctx {
   ring: (y: number) => [number, number];
   /** Front surface z at (x, y). */
   front: (x: number, y: number) => number;
+  /** Cone ears placed so far (base, rotation, base radii, length): helmets cut holes for them. */
+  ears: Ear[];
 }
+
+export interface Ear { pos: THREE.Vector3; rot: THREE.Euler; rx: number; rz: number; len: number }
 
 export interface Species {
   body: BodySpec;
+  /** Body surface: satin fur grain (default) or glazed ceramic / damp skin. */
+  skin?: 'fur' | 'ceramic';
   face: FaceSpec;
   /** Vertex paint of the egg body (belly patch, mask). Default: plain body colour. */
   paintBody?: (p: THREE.Vector3, c: THREE.Color, look: Look) => void;
@@ -58,7 +65,7 @@ function bodyGeometry(b: BodySpec): THREE.BufferGeometry {
   return g;
 }
 
-function ctxFor(kit: Kit, look: Look, b: BodySpec): Ctx {
+export function ctxFor(kit: Kit, look: Look, b: BodySpec): Ctx {
   const base = 0.7075 * b.sy;
   const ring = (yo: number): [number, number] => {
     const y = clamp((yo - base) / b.sy, -0.55, 1);
@@ -69,15 +76,26 @@ function ctxFor(kit: Kit, look: Look, b: BodySpec): Ctx {
     const [rx, rz] = ring(yo); const u = clamp(x / Math.max(1e-3, rx), -1, 1);
     return rz * Math.sqrt(1 - u * u);
   };
-  return { kit, look, shape: b, top: base + b.sy, ring, front };
+  return { kit, look, shape: b, top: base + b.sy, ring, front, ears: [] };
 }
 
 const ACCESSORIES = new Map<string, Accessory>();
 export function registerAccessory(kind: string, a: Accessory): void { ACCESSORIES.set(kind, a); }
+/** Place a species' parts and its accessories on a kit (no materials, no DOM): used by the build and the fit tests. */
+export function placeParts(sp: Species, ctx: Ctx, look: Look): void {
+  sp.parts(ctx);
+  const tw = { dy: 0, dz: 0, tilt: 0, scale: 1, ...sp.hatTweak };
+  const wear = (kind: string | undefined, color: string | undefined): void => {
+    if (!kind || kind === 'none') return;
+    ACCESSORIES.get(kind)?.(ctx, color ?? '#888888', tw);
+  };
+  wear(look.hat?.kind, look.hat?.color);
+  for (const e of look.extra ?? []) wear(e.kind, e.color);
+}
 
 const atlases = new WeakMap<Species, HTMLCanvasElement>();
 
-/** Build a Mochi-Orb hero from a species recipe and the hero's data look. ~5 draw calls. */
+/** Build a Mochi-Orb hero from a species recipe and the hero's data look. ~4–5 draw calls (one per used bucket + face + blob). */
 export function buildMochi(sp: Species, look: Look): Actor {
   const root = new THREE.Group();
   const rig = new Jelly(root);
@@ -106,31 +124,27 @@ export function buildMochi(sp: Species, look: Look): Actor {
   const f = sp.face;
   const dg = new DecalGeometry(decalTarget, new THREE.Vector3(0, f.cy, 1.0), new THREE.Euler(0, 0, 0), new THREE.Vector3(f.w, f.h, 1.3));
 
-  sp.parts(ctx);
-  const tw = { dy: 0, dz: 0, tilt: 0, scale: 1, ...sp.hatTweak };
-  const wear = (kind: string | undefined, color: string | undefined): void => {
-    if (!kind || kind === 'none') return;
-    ACCESSORIES.get(kind)?.(ctx, color ?? '#888888', tw);
-  };
-  wear(look.hat?.kind, look.hat?.color);
-  for (const e of look.extra ?? []) wear(e.kind, e.color);
+  placeParts(sp, ctx, look);
 
   const b = kit.build();
   const skinGeo = mergeGeometries(b.skin ? [bodyGeo, b.skin] : [bodyGeo], false);
-  const skinMat = vinyl(0xffffff, { vertexColors: true }, flash);
+  const skinMat = dress(vinyl(0xffffff, { vertexColors: true }, flash), sp.skin ?? 'fur');
+  if (sp.skin === 'ceramic') { skinMat.clearcoat = 0.5; skinMat.clearcoatRoughness = 0.3; skinMat.sheen = 0.15; }
   const add = (geo: THREE.BufferGeometry | null, mat: THREE.Material): void => {
     if (!geo) return;
     const m = new THREE.Mesh(geo, mat); m.castShadow = true; rig.tilt.add(m);
   };
   add(skinGeo, skinMat);
-  const cloth = fabric(0xffffff); cloth.vertexColors = true; cloth.sheenColor.setScalar(0.3);
+  const cloth = dress(fabric(0xffffff), 'knit'); cloth.vertexColors = true; cloth.sheenColor.setScalar(0.3);
   add(b.cloth, cloth);
+  if (b.twill) { const tw2 = fabric(0xffffff); tw2.vertexColors = true; tw2.sheenColor.setScalar(0.3); tw2.roughness = 0.8; add(b.twill, tw2); }
   add(b.hard, vinyl(0xffffff, { vertexColors: true, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.2, sheen: 0 }, flash));
+  add(b.metal, dress(vinyl(0xffffff, { vertexColors: true, clearcoat: 0.3, clearcoatRoughness: 0.4, sheen: 0 }, flash), 'metal'));
   bodyGeo.dispose();
 
   let atlas = atlases.get(sp);
   if (!atlas) { atlas = drawFaces(f); atlases.set(sp, atlas); }
-  const faceTex = tex(atlas); faceTex.repeat.set(1 / 3, 1 / 2);
+  const faceTex = tex(atlas); faceTex.repeat.set(1 / FACE_COLS, 1 / FACE_ROWS);
   const faceMat = new THREE.MeshPhysicalMaterial({ map: faceTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: 0.35, clearcoat: 0.6 });
   rig.tilt.add(new THREE.Mesh(dg, faceMat));
 
@@ -138,11 +152,17 @@ export function buildMochi(sp: Species, look: Look): Actor {
   const main = look.hat && look.hat.kind !== 'none' && look.hat.color ? look.hat.color : look.body;
   return {
     root, rig, flash, blob, color: new THREE.Color(main).getHex(),
-    setExpr(i: number) { faceTex.offset.set((i % 3) / 3, 1 - (Math.floor(i / 3) + 1) / 2); },
+    setExpr(i: number) { faceTex.offset.set((i % FACE_COLS) / FACE_COLS, 1 - (Math.floor(i / FACE_COLS) + 1) / FACE_ROWS); },
   };
 }
 
 // ---------- shared part helpers for species ----------
+/** A pointed ear (unit cone, base at the given point) that hat accessories know about. */
+export function ear(c: Ctx, paint: Paint, x: number, y: number, z: number, rx: number, ry: number, rz: number, sx: number, sy: number, sz: number): void {
+  c.kit.add('skin', cone(14), paint, T(x, y, z, rx, ry, rz, sx, sy, sz), 'ear');
+  c.ears.push({ pos: new THREE.Vector3(x, y, z), rot: new THREE.Euler(rx, ry, rz), rx: sx, rz: sz, len: sy });
+}
+
 export function limbs(c: Ctx, arm: THREE.ColorRepresentation, foot: THREE.ColorRepresentation, o: { armY?: number; footW?: number } = {}): void {
   const ay = o.armY ?? 0.3; const fw = o.footW ?? 1;
   for (const s of [-1, 1]) {

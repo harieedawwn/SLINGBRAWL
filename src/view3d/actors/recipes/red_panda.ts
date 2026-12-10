@@ -29,7 +29,7 @@ export const redPanda: Species = {
       kit.add('skin', cone(10), RUST, T(s * 0.295, top - 0.155, 0.04, -0.05, 0, -s * 0.45, 0.085, 0.13, 0.025));
     }
     kit.add('skin', tube([[0.18, 0.16, -0.44], [0.44, 0.26, -0.6], [0.56, 0.52, -0.56], [0.5, 0.76, -0.42]], 0.105, 0.3),
-      (p, k) => { k.set(look.body); const st = Math.sin((p.y * 1.0 + Math.abs(p.x) * 0.6) * 26); if (st > 0.2) mix(k, RUST, 0.85); });
+      (p, k) => { k.set(look.body); const st = Math.sin((p.y * 1.0 + Math.abs(p.x) * 0.6) * 26); if (st > 0.2) mix(k, RUST, 0.85); }, undefined, 'tail');
     limbs(c, DARK, DARK);
   },
 };

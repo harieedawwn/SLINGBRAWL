@@ -1,6 +1,6 @@
 import type { BossDef, EnemyDef, HeroDef } from '../../../data';
 import type { Actor } from '../actor';
-import { makeCapy } from './capy';
+import { capy } from './capy';
 import { makeFirecracker } from '../enemy/firecracker';
 import { makeGooBlob } from '../enemy/goo_blob';
 import { makeTrashGolem } from '../enemy/trash_golem';
@@ -25,10 +25,8 @@ const CAPY_ACCENT = '#a9764a';
 const HAT = '#f2b630';
 
 /** Hero recipe registry: recipe id -> builder. */
-const HERO_RECIPES: Record<string, (def: HeroDef) => Actor> = {
-  capy: (d) => makeCapy({ body: d.model.body ?? CAPY_BODY, accent: d.model.accent ?? CAPY_ACCENT, hat: d.model.hat?.color ?? HAT }),
-};
-const SPECIES: Record<string, Species> = { shiba, axolotl, cat, frog, otter, beetle, red_panda: redPanda };
+const HERO_RECIPES: Record<string, (def: HeroDef) => Actor> = {};
+const SPECIES: Record<string, Species> = { capy, shiba, axolotl, cat, frog, otter, beetle, red_panda: redPanda };
 for (const [id, sp] of Object.entries(SPECIES)) {
   HERO_RECIPES[id] = (d) => buildMochi(sp, {
     body: d.model.body ?? CAPY_BODY, accent: d.model.accent ?? CAPY_ACCENT,
@@ -57,7 +55,7 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
 export function buildHero(def: HeroDef): Actor {
   const make = HERO_RECIPES[def.model.recipe];
   if (make) return make(def);
-  return makeCapy({ body: CAPY_BODY, accent: CAPY_ACCENT, hat: def.model.hat?.color ?? HAT });
+  return buildMochi(capy, { body: CAPY_BODY, accent: CAPY_ACCENT, hat: { kind: 'beanie', color: def.model.hat?.color ?? HAT } });
 }
 
 export function buildEnemy(def: EnemyDef | BossDef, variant: number): Actor {

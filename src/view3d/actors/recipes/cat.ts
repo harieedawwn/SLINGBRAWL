@@ -20,7 +20,7 @@ export const cat: Species = {
       kit.add('skin', cone(10), '#f2a0b0', T(s * 0.265, top - 0.14, 0.035, -0.05, 0, -s * 0.32, 0.075, 0.17, 0.03));
     }
     kit.add('skin', tube([[0.16, 0.16, -0.46], [0.38, 0.28, -0.6], [0.44, 0.6, -0.56], [0.34, 0.86, -0.5]], 0.05, 0.15),
-      (p, k) => { k.set(look.body); mix(k, look.accent, smooth(0.8, 0.84, p.y)); });
+      (p, k) => { k.set(look.body); mix(k, look.accent, smooth(0.8, 0.84, p.y)); }, undefined, 'tail');
     limbs(c, look.accent, col(look.accent, 0.97));
   },
 };

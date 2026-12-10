@@ -1,5 +1,5 @@
 # P19 — Hero models, procedural materials, 6 face states, ear/hat fix
-Status: CLAIMED 2026-12-10 14:23 UTC
+Status: DONE
 Needs: P15
 Touches: src/view3d/actors/**, src/view3d/materials/** (new), src/ui/portraits/**, docs/DESIGN.md
 Model: Opus 5.5 · medium — new silhouettes, materials and faces are taste; nothing a test can pin down
@@ -15,10 +15,12 @@ Read: docs/spec/v2/DECISIONS.md (8), docs/spec/v2/03_3D_MODELS_AND_MOBILE_PERF_G
 5. Update docs/DESIGN.md with the material table and face states.
 
 ## Done when
-- [ ] A tiny Three.js test or script checks: Shiba ear meshes' bounding boxes pass through the helmet's hole positions, Capy ear boxes don't intersect the beanie box.
-- [ ] `grep -rn "docs/reference\|\.jpg\|\.png" src/view3d` finds no runtime image loads (icons excepted).
-- [ ] One contact sheet (≤6 tiles): 8 heroes front + 3/4 at Cao preset, plus aiming face close-up; compared against references 01–05 and DESIGN.md.
-- [ ] Draw calls per hero not higher than v1 (log renderer.info before/after).
-- [ ] typecheck, tests, build green.
+- [x] A tiny Three.js test or script checks: Shiba ear meshes' bounding boxes pass through the helmet's hole positions, Capy ear boxes don't intersect the beanie box.
+- [x] `grep -rn "docs/reference\|\.jpg\|\.png" src/view3d` finds no runtime image loads (icons excepted).
+- [x] One contact sheet (≤6 tiles): 8 heroes front + 3/4 at Cao preset, plus aiming face close-up; compared against references 01–05 and DESIGN.md.
+- [x] Draw calls per hero not higher than v1 (log renderer.info before/after).
+- [x] typecheck, tests, build green.
 
 ## Log
+- 2026-12-10: `materials/proceduralTextures.ts` (fur, knit, metal, ceramic, tread, concrete; cached tileable CanvasTextures; `setSurfaceQuality` drops bumps at Thấp, called from `View.setGraphics`). Kit generates spherical UVs per part, records tagged boxes, new buckets `metal` + `twill`. Capy moved onto `buildMochi` (13 → 3 draw calls; others unchanged 3–4). Shiba ears via `ear()`; helmet adds dark rims where ear axes exit the shell; beanie brim above temple ears. Tails/back features for all 8, muzzles for axolotl/frog/beetle, ceramic skins. Faces: 4×2 atlas per species (added victory, overdraft; aim redrawn as ^▽^). Kept a shared per-species atlas instead of a 128 px canvas per actor: state change = texture offset, zero redraw/upload. Wiring outside Touches (minimal): `view.ts` (debt → overdraft face, `cheer()`), `juice.ts` (waveEnd → cheer). Golem Nắp Thùng + Vua Chảo bodies dressed metal.
+- Proof: `tests/view/hero_fit.test.ts` (ear holes, beanie clearance, tails); `node tools/check_p19.mjs` (needs `npm run dev`) logs draw calls and writes a 4-row lineup (front, 3/4, aim close-up, other states). Tread/concrete not wired to the arena (arena outside Touches).

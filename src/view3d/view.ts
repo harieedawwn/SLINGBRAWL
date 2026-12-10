@@ -1,3 +1,4 @@
+import { setSurfaceQuality } from './materials/proceduralTextures';
 import * as THREE from 'three';
 import type { GameData } from '../data';
 import type { Snapshot } from '../core/sim';
@@ -58,6 +59,8 @@ export class View {
   private enemySlot = 0;
   private pixelRatio = 1;
   private gfx = 2;
+  /** The next shot costs HP (P15 overdraft): aiming heroes wear the grim grin. */
+  private debt = false;
   private frameAvg = 16;
   private slowFor = 0;
   /** Latest snapshot (for input picking and HUD). */
@@ -92,6 +95,7 @@ export class View {
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, dprCap(this.gfx));
     const { renderer } = this.stage;
     this.stage.applyQuality(this.gfx);
+    setSurfaceQuality(this.gfx);
     renderer.setPixelRatio(this.pixelRatio);
     renderer.setSize(this.size.w, this.size.h, false);
   }
@@ -207,6 +211,9 @@ export class View {
     if (st) { st.expr = EXPR[name]; st.exprT = t; }
   }
 
+  /** Wave cleared: every hero shows star eyes for a moment. */
+  cheer(): void { for (const st of this.actors.values()) if (st.kind === 'hero') { st.expr = EXPR.victory; st.exprT = 1.6; } }
+
   shake(px: number): void { this.shakePx = Math.max(this.shakePx, px * shakeMul()); }
 
   dust(x: number, z: number, n: number): void {
@@ -233,6 +240,7 @@ export class View {
     for (const st of this.actors.values()) {
       if (st.alive && !snap.bodies.some((b) => b.id === st.id)) this.retire(st);
     }
+    this.debt = snap.overdraft > 0;
     for (const st of this.actors.values()) {
       if (st.kind === 'hero') this.heroFrame(st, dt, simDt, t);
       else this.enemyFrame(st, dt, simDt, t);
@@ -328,7 +336,7 @@ export class View {
     st.exprT -= dt; st.blinkT -= dt;
     let e: number;
     if (st.exprT > 0) e = st.expr;
-    else if (aiming) e = EXPR.aim;
+    else if (aiming) e = this.debt ? EXPR.overdraft : EXPR.aim;
     else if (sp > 4) e = EXPR.fly;
     else if (st.blinkT < 0) { e = EXPR.blink; if (st.blinkT < -0.12) st.blinkT = rand(2, 5); }
     else e = EXPR.idle;
