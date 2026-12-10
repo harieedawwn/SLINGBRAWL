@@ -1,5 +1,5 @@
 # P16 — Distinct kits for the 6 starters (+ check 2 unlocks), hero select 4×2 (QA-6)
-Status: TODO
+Status: CLAIMED 2026-12-10T13:47:03Z
 Needs: P15
 Touches: src/core/heroes/**, src/core/sim/game.ts (skill hooks only), src/data/heroes.json, src/data/schema.ts, src/ui/screens/** (hero select only), src/locales/vi.json, docs/spec/copy-vi.md (hero table), tests/**
 Model: Sonnet 5.5 · medium — the kit table gives every number; one effect file per skill
