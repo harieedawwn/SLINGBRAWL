@@ -39,6 +39,7 @@ export function SettingsBody({ fullscreen, onFullscreen }: { fullscreen: boolean
   return (
     <>
       <Seg label={t('settings.sfx')} opts={onOff} value={settings.sfx ? 0 : 1} onPick={(i) => set({ sfx: i === 0 })} />
+      <Seg label={t('settings.music')} opts={onOff} value={settings.music ? 0 : 1} onPick={(i) => set({ music: i === 0 })} />
       <Seg label={t('settings.shake')} opts={tList('settings.shakeOpts')} value={settings.shake} onPick={(i) => set({ shake: i as ShakeLevel })} />
       <Seg label={t('settings.graphics')} opts={tList('settings.graphicsOpts')} value={settings.gfx} onPick={(i) => set({ gfx: i as GfxLevel })} />
       {fullscreenSupported && !fullscreen ? <button type="button" class="btn" onClick={onFullscreen}>{t('pause.fullscreen')}</button> : null}

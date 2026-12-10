@@ -27,8 +27,8 @@ export class CombatFloor {
     const flat = (m: THREE.Mesh): THREE.Mesh => { m.rotation.x = -Math.PI / 2; m.visible = false; m.layers.set(1); m.renderOrder = 2; scene.add(m); return m; };
     for (let i = 0; i < 16; i++) {
       this.slots.push({
-        ring: flat(new THREE.Mesh(ringG, this.ringMat)), fill: flat(new THREE.Mesh(disc, this.fillMat)),
-        lane: flat(new THREE.Mesh(lane, this.laneMat)), tip: flat(new THREE.Mesh(tip, this.ringMat)),
+        ring: flat(new THREE.Mesh(ringG, this.ringMat)), fill: flat(new THREE.Mesh(disc, this.fillMat.clone())),
+        lane: flat(new THREE.Mesh(lane, this.laneMat.clone())), tip: flat(new THREE.Mesh(tip, this.ringMat)),
       });
     }
     const sph = new THREE.SphereGeometry(1, 16, 12);
@@ -92,6 +92,10 @@ export class CombatFloor {
     const pulse = 1 + 0.04 * Math.sin(t * 22);
     s.ring.position.set(b.x, 0.06, b.z); s.ring.scale.setScalar(R * pulse); s.ring.visible = true;
     s.fill.position.set(b.x, 0.055, b.z); s.fill.scale.setScalar(Math.max(0.01, R * p * 0.9)); s.fill.visible = true;
+    // Readability: fill and lane darken as the wind-up fills; the last quarter blinks ("now!").
+    const blink = p > 0.75 && Math.sin(t * 38) > 0 ? 0.22 : 0;
+    (s.fill.material as THREE.MeshBasicMaterial).opacity = 0.2 + 0.25 * p + blink;
+    (s.lane.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.2 * p + blink * 0.8;
     const showLane = a.lane > 0;
     const ang = Math.atan2(a.fx, a.fz); // heading around +z
     for (const m of [s.lane, s.tip]) {

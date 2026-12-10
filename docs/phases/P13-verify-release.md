@@ -1,5 +1,5 @@
 Status: TODO
-Needs: P12
+Needs: P12 P12b
 Touches: any (bug fixes only)
 Model: Sonnet 5.5 · high — verify pass against the spec, cheaper than building at high
 Parallel: no

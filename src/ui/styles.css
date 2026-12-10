@@ -247,3 +247,10 @@ button{font-family:inherit}
 .daily__list{max-width:min(560px,100%);margin:0 auto;width:100%}
 @media (max-width:620px){.tiers__cols{grid-template-columns:1fr}}
 .is-short .gcell__desc{display:none}.is-short .gcell{padding:4px 6px;gap:2px}.is-short .dex--gacha{grid-template-columns:repeat(auto-fill,minmax(calc(90px*var(--ui) + 40px),1fr))}
+/* P12 transitions: screens fade in, sheets slide from the right edge (transform/opacity only; replay each time `hidden` drops). */
+@keyframes scrin{from{opacity:0}to{opacity:1}}
+@keyframes sheetin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.menu:not([hidden]),.overlay:not([hidden]),.sheet-wrap:not([hidden]){animation:scrin .18s ease-out}
+.sheet-wrap:not([hidden]) .sheet{animation:sheetin .22s cubic-bezier(.2,.8,.3,1)}
+/* Reduced motion: every UI animation and transition collapses to its end state. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

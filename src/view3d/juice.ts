@@ -1,6 +1,7 @@
 import type { Balance } from '../data';
 import type { EventBus } from '../core/events';
 import { clamp, rand, TAU } from './util';
+import { shakeMul } from '../platform/settings';
 import type { View } from './view';
 
 /** HUD-side reactions the view asks for (floating text, chain burst). Coordinates are world positions. */
@@ -9,7 +10,8 @@ export interface JuiceUi {
   chain(n: number): void;
 }
 
-function vibrate(ms: number): void { try { navigator.vibrate?.(ms); } catch { /* ignore */ } }
+/** Buzz follows the shake setting (Tắt or reduced motion = no buzz). */
+function vibrate(ms: number): void { if (shakeMul() === 0) return; try { navigator.vibrate?.(ms); } catch { /* ignore */ } }
 
 /** Events -> squash, faces, particles, rings, splats, shake. Hit-stop itself lives in core. */
 export function bindJuice(view: View, bus: EventBus, bal: Balance, ui: JuiceUi, refundText: string): () => void {

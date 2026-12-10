@@ -68,7 +68,7 @@ Boot.guard(() => {
   const view = new View(canvas, data, game.biomeId);
   view.setGraphics(settings.gfx);
   const fx = new FxLayer(app);
-  const sfx = new Sfx(settings.sfx);
+  const sfx = new Sfx(settings.sfx, settings.music);
   bindAudio(sfx, game.events, data);
 
   const hpMax = game.team.max;
@@ -320,7 +320,7 @@ Boot.guard(() => {
   // ---------- platform hooks ----------
   onRotateChange((r) => { store.set({ rotate: r }); syncRun(); });
   onFullscreenChange(() => store.set({ fullscreen: isFullscreen() }));
-  onSettings((s) => { sfx.setOn(s.sfx); view.setGraphics(s.gfx); layout(); });
+  onSettings((s) => { sfx.setOn(s.sfx); sfx.setMusic(s.music); view.setGraphics(s.gfx); layout(); });
   view.onAutoDrop = (lvl) => updateSettings({ gfx: lvl as 0 | 1 | 2 });
   Boot.onPause(() => { meta.flush(); sfx.suspend(); if (store.state.started) pause(true); else input.cancel(); });
   Boot.onResume(() => sfx.resume());

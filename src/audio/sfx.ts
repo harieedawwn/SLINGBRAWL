@@ -1,4 +1,6 @@
 /** Procedural Web Audio (0 MB). Starts only after a user gesture (init). */
+import { Music } from './music';
+
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const VOL = 0.75;
 
@@ -14,7 +16,9 @@ export class Sfx {
   private aimF: BiquadFilterNode | null = null;
   private slowOn = false;
   private duck = false;
-  constructor(public on: boolean) {}
+  private music: Music | null = null;
+  private last = new Map<string, number>();
+  constructor(public on: boolean, private musicOn = true) {}
 
   init(): void {
     if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
@@ -28,15 +32,28 @@ export class Sfx {
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.music = new Music(ctx, this.lp, this.noise);
+    this.music.setOn(this.musicOn);
+  }
+
+  setMusic(on: boolean): void { this.musicOn = on; this.music?.setOn(on); }
+
+  /** Mix guard: with 14 enemies on court the same cue must not stack. False when `key` played less than `gap` s ago. */
+  private gate(key: string, gap: number): boolean {
+    if (!this.ctx) return false;
+    const now = this.ctx.currentTime;
+    if (now - (this.last.get(key) ?? -1) < gap) return false;
+    this.last.set(key, now);
+    return true;
   }
 
   private level(): number { return this.on ? (this.duck ? 0.15 : VOL) : 0; }
-  private applyLevel(): void { if (this.ctx) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.03); }
+  private applyLevel(): void { if (this.ctx) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.03); this.music?.setMix(this.duck ? 0.35 : 1); }
   setOn(on: boolean): void { this.on = on; this.applyLevel(); }
   /** Rotate gate / pause: keep the context but play quietly. */
   setDuck(d: boolean): void { this.duck = d; this.applyLevel(); }
   suspend(): void { void this.ctx?.suspend(); }
-  resume(): void { if (this.ctx && this.on) void this.ctx.resume(); }
+  resume(): void { if (this.ctx && (this.on || this.musicOn)) void this.ctx.resume(); }
 
   private ok(): boolean { return !!this.ctx && this.ctx.state === 'running'; }
   private env(g: GainNode, t: number, a: number, peak: number, dur: number): void {
@@ -88,20 +105,20 @@ export class Sfx {
     const f = 523.25 * Math.pow(2, semitone / 12);
     this.osc('sine', f, f, 0.55, 0.32, 0.003); this.osc('sine', f * 2.005, f * 2.005, 0.3, 0.11, 0.003); this.osc('triangle', f / 2, f / 2, 0.22, 0.14, 0.003);
   }
-  hit(v: number): void { const k = clamp(v / 16, 0.25, 1); this.nz('bandpass', 1400, 500, 1.5, 0.09, 0.42 * k); this.osc('square', 230, 110, 0.09, 0.08 * k); this.osc('sine', 160, 70, 0.12, 0.35 * k); }
-  pop(): void { this.osc('sine', 520, 1500, 0.08, 0.28); this.nz('lowpass', 2400, 400, 0.8, 0.25, 0.3); }
+  hit(v: number): void { if (!this.gate('hit', 0.03)) return; const k = clamp(v / 16, 0.25, 1); this.nz('bandpass', 1400, 500, 1.5, 0.09, 0.42 * k); this.osc('square', 230, 110, 0.09, 0.08 * k); this.osc('sine', 160, 70, 0.12, 0.35 * k); }
+  pop(): void { if (!this.gate('pop', 0.05)) return; this.osc('sine', 520, 1500, 0.08, 0.28); this.nz('lowpass', 2400, 400, 0.8, 0.25, 0.3); }
   bonk(): void { this.osc('sine', 980, 760, 0.08, 0.16); this.osc('sine', 1460, 1200, 0.07, 0.09, 0.003, 0.03); }
   tick(): void { this.osc('sine', 1320, 1320, 0.06, 0.08); }
   /** Enemy wind-up: rising whine over the telegraph. */
-  windup(seconds: number): void { this.osc('sawtooth', 220, 880, seconds, 0.05, 0.08); this.osc('sine', 440, 1320, seconds, 0.05, 0.08); }
+  windup(seconds: number): void { if (!this.gate('windup', 0.35)) return; this.osc('sawtooth', 220, 880, seconds, 0.04, 0.08); this.osc('sine', 440, 1320, seconds, 0.05, 0.08); }
   /** Interrupt: metal clank + bell. */
   interrupt(): void { this.nz('bandpass', 3200, 1800, 6, 0.12, 0.35); this.osc('square', 620, 590, 0.08, 0.1); this.bell(12); }
   teamHit(): void { this.osc('sine', 95, 45, 0.25, 0.6); this.nz('lowpass', 400, 120, 0.7, 0.2, 0.3); }
   wallSlam(): void { this.nz('lowpass', 1600, 200, 0.9, 0.22, 0.55); this.osc('sine', 120, 40, 0.22, 0.6); this.osc('square', 80, 50, 0.1, 0.08, 0.002, 0.02); }
   /** Enemy lunge. */
-  dash(): void { this.nz('bandpass', 500, 1800, 1.4, 0.18, 0.4); this.osc('sine', 180, 90, 0.16, 0.2); }
+  dash(): void { if (!this.gate('dash', 0.12)) return; this.nz('bandpass', 500, 1800, 1.4, 0.18, 0.4); this.osc('sine', 180, 90, 0.16, 0.2); }
   /** Enemy spits a blob. */
-  spit(): void { this.osc('sine', 300, 90, 0.14, 0.3); this.nz('lowpass', 1800, 300, 0.8, 0.12, 0.3); }
+  spit(): void { if (!this.gate('spit', 0.12)) return; this.osc('sine', 300, 90, 0.14, 0.3); this.nz('lowpass', 1800, 300, 0.8, 0.12, 0.3); }
   /** Burst / firecracker blast. */
   boom(big: boolean): void { this.nz('lowpass', big ? 2400 : 1600, 120, 0.8, big ? 0.5 : 0.3, big ? 0.8 : 0.5); this.osc('sine', big ? 110 : 150, 35, big ? 0.45 : 0.25, big ? 0.8 : 0.5); }
   blocked(): void { this.bonk(); this.nz('bandpass', 2800, 1600, 5, 0.1, 0.25); }
