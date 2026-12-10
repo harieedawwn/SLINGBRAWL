@@ -5,13 +5,13 @@
    "id": "capy",
    "name": "Capy",
    "species": "capybara",
-   "role": "Gom quái",
+   "role": "Trụ cột",
    "starter": true,
    "stats": {
-    "hp": 110,
-    "mass": 1.15,
+    "hp": 135,
+    "mass": 1.3,
     "bounce": 0.9,
-    "speed": 1.0
+    "speed": 0.85
    },
    "model": {
     "recipe": "capy",
@@ -23,23 +23,24 @@
     }
    },
    "launch": {
-    "effect": "pull_enemies",
+    "effect": "armor_stun",
     "params": {
-     "radius": 2.4,
-     "force": 9
+     "shield": 25,
+     "stun": 0.8
     },
-    "desc": "Hút nhẹ quái trong bán kính {radius} quanh đường bay."
+    "desc": "Tạo {shield} khiên khi bắn; quái đầu tiên đụng trúng bị choáng {stun} giây."
    },
    "bump": {
-    "effect": "shockwave",
+    "effect": "cushion",
     "params": {
-     "radius": 2.6,
-     "force": 9,
-     "reflectProjectiles": true
+     "pct": 30,
+     "shield": 15
     },
-    "desc": "Tạo sóng đẩy lùi quái và đạn trong bán kính {radius}."
+    "desc": "Đồng đội đụng vào bật nảy thêm {pct}% và nhận {shield} khiên."
    },
-   "blurb": "Chắc chắn, dễ giữ vị trí giữa sân."
+   "blurb": "Chắc, đỡ đòn cho cả đội.",
+   "weight": "Nặng · Chậm",
+   "weak": "Chậm, lăn ngắn nhất."
   },
   {
    "id": "banh_quy",
@@ -48,10 +49,10 @@
    "role": "Đột kích",
    "starter": true,
    "stats": {
-    "hp": 120,
-    "mass": 1.3,
-    "bounce": 0.8,
-    "speed": 1.0
+    "hp": 115,
+    "mass": 1.15,
+    "bounce": 0.7,
+    "speed": 1.15
    },
    "model": {
     "recipe": "shiba",
@@ -71,18 +72,21 @@
    "launch": {
     "effect": "pierce_first",
     "params": {
-     "knockbackPct": 60
+     "knockbackPct": 45,
+     "ignoreShield": true
     },
-    "desc": "Lao xuyên qua mục tiêu đầu tiên, đẩy lùi mạnh hơn {knockbackPct}%."
+    "desc": "Xuyên giáp mặt trước, quái bị đẩy mạnh thêm {knockbackPct}% khi va tường."
    },
    "bump": {
-    "effect": "ally_speed_boost",
+    "effect": "aim_ally",
     "params": {
-     "pct": 40
+     "deg": 45
     },
-    "desc": "Đẩy đồng đội bay nhanh thêm {pct}%."
+    "desc": "Đẩy đồng đội lao về phía quái gần nhất trong góc {deg}°."
    },
-   "blurb": "Nặng, húc mạnh và giữ hướng tốt."
+   "blurb": "Húc thẳng, phá giáp, chỉ hướng cho đồng đội.",
+   "weight": "Nặng vừa · Nhanh",
+   "weak": "Ít nảy phụ, khó đánh nhiều mục tiêu lẻ."
   },
   {
    "id": "hong_dao",
@@ -91,10 +95,11 @@
    "role": "Hỗ trợ",
    "starter": true,
    "stats": {
-    "hp": 95,
+    "hp": 105,
     "mass": 0.9,
     "bounce": 1.0,
-    "speed": 1.1
+    "speed": 1.0,
+    "dmgMul": 0.85
    },
    "model": {
     "recipe": "axolotl",
@@ -106,22 +111,23 @@
     }
    },
    "launch": {
-    "effect": "curve",
+    "effect": "heal_chain",
     "params": {
-     "deg": 25
+     "chain": 3,
+     "pct": 5
     },
-    "desc": "Đường bay cong nhẹ {deg}° theo hướng kéo cuối."
+    "desc": "Chuỗi đạt ×{chain}: hồi {pct}% máu tối đa của đội (1 lần mỗi phát)."
    },
    "bump": {
-    "effect": "slick_zone",
+    "effect": "heal_cleanse",
     "params": {
-     "radius": 2.0,
-     "duration": 4,
-     "frictionMul": 0.4
+     "heal": 18
     },
-    "desc": "Tung sơn làm sân trơn trong {duration} giây."
+    "desc": "Hồi {heal} máu cho cả đội và xoá hiệu ứng xấu."
    },
-   "blurb": "Nhẹ, nảy tốt và dễ đổi góc."
+   "blurb": "Hồi máu khi đánh chuỗi dài.",
+   "weight": "Nhẹ · Vừa",
+   "weak": "Va chạm trực tiếp yếu hơn 15%."
   },
   {
    "id": "muc",
@@ -130,10 +136,10 @@
    "role": "Tốc độ",
    "starter": true,
    "stats": {
-    "hp": 95,
-    "mass": 0.85,
+    "hp": 90,
+    "mass": 0.7,
     "bounce": 0.95,
-    "speed": 1.2
+    "speed": 1.3
    },
    "model": {
     "recipe": "cat",
@@ -145,31 +151,36 @@
     }
    },
    "launch": {
-    "effect": "backstab",
+    "effect": "phase_through",
     "params": {
-     "mul": 2
+     "span": 0.35,
+     "critPct": 25,
+     "knockPct": 60
     },
-    "desc": "Gây gấp {mul} sát thương khi đánh trúng lưng quái."
+    "desc": "{span} giây đầu bay xuyên quái thường, vẫn gây sát thương (+{critPct}%)."
    },
    "bump": {
-    "effect": "next_hit_double",
+    "effect": "tempo",
     "params": {
-     "window": 1.5
+     "pct": 40,
+     "chain": 1
     },
-    "desc": "Cú va chạm kế tiếp gây gấp đôi sát thương (trong {window} giây)."
+    "desc": "Đồng đội nhanh thêm {pct}% và chuỗi va chạm +{chain} ngay."
    },
-   "blurb": "Bay nhanh, mạnh khi đánh từ phía sau."
+   "blurb": "Lách qua hàng đầu, chọc thẳng hàng sau.",
+   "weight": "Rất nhẹ · Rất nhanh",
+   "weak": "Máu giấy, đẩy lùi quái rất yếu."
   },
   {
    "id": "com",
    "name": "Ếch Xanh",
    "species": "frog",
-   "role": "Khống chế",
+   "role": "Nảy tường",
    "starter": true,
    "stats": {
-    "hp": 110,
-    "mass": 1.0,
-    "bounce": 0.85,
+    "hp": 105,
+    "mass": 0.9,
+    "bounce": 1.15,
     "speed": 1.0
    },
    "model": {
@@ -182,34 +193,37 @@
     }
    },
    "launch": {
-    "effect": "frost_trail",
+    "effect": "spring_stack",
     "params": {
-     "slowPct": 40,
-     "duration": 3
+     "pct": 12,
+     "max": 5,
+     "firstMul": 80
     },
-    "desc": "Để lại vệt lạnh làm chậm quái {slowPct}% trong {duration} giây."
+    "desc": "Mỗi lần nảy tường hoặc lốp: lấy lại tốc độ, +{pct}% sát thương (tối đa {max} lần)."
    },
    "bump": {
-    "effect": "freeze_nova",
+    "effect": "tongue_pull",
     "params": {
-     "radius": 2.0,
-     "duration": 3
+     "range": 6,
+     "force": 9
     },
-    "desc": "Nổ vòng băng, đóng băng quái trong {duration} giây."
+    "desc": "Lưỡi giật quái gần nhất về phía mình."
    },
-   "blurb": "Cân bằng, chuyên làm chậm và đóng băng."
+   "blurb": "Nảy càng nhiều đánh càng đau.",
+   "weight": "Nhẹ · Nảy mạnh",
+   "weak": "Cú chạm đầu yếu hơn 20%, phải bắn nảy mới mạnh."
   },
   {
    "id": "tia",
    "name": "Rái Cá",
    "species": "otter",
-   "role": "Nảy tường",
+   "role": "Sét",
    "starter": true,
    "stats": {
-    "hp": 90,
-    "mass": 0.75,
+    "hp": 100,
+    "mass": 1.0,
     "bounce": 1.05,
-    "speed": 1.2
+    "speed": 1.15
    },
    "model": {
     "recipe": "otter",
@@ -221,27 +235,31 @@
     }
    },
    "launch": {
-    "effect": "no_wall_loss",
+    "effect": "every_n_zap",
     "params": {
-     "bounces": 3
+     "n": 2,
+     "dmg": 32
     },
-    "desc": "Không giảm tốc trong {bounces} lần nảy tường đầu."
+    "desc": "Cứ {n} va chạm (quái, lốp, tường) phóng tia sét {dmg} sát thương vào quái gần nhất."
    },
    "bump": {
-    "effect": "lightning_link",
+    "effect": "tether_zap",
     "params": {
+     "duration": 0.6,
      "dmg": 14,
      "width": 0.5
     },
-    "desc": "Bắn tia điện nối 2 đồng đội, gây {dmg} sát thương cho quái ở giữa."
+    "desc": "Nối dây sét với đồng đội {duration} giây, đốt quái cắt ngang."
    },
-   "blurb": "Rất nhẹ, bật tường nhiều lần liên tiếp."
+   "blurb": "Càng nảy nhiều càng giật nhiều.",
+   "weight": "Vừa · Nhanh",
+   "weak": "Một mình đánh Boss yếu, cần lốp hoặc đồng đội kích sét."
   },
   {
    "id": "bo_dong",
    "name": "Bọ Cánh Cứng",
    "species": "beetle",
-   "role": "Chống chịu",
+   "role": "Phản đòn",
    "starter": false,
    "unlock": {
     "kind": "beat_boss",
@@ -262,9 +280,12 @@
     }
    },
    "launch": {
-    "effect": "immune_slow",
-    "params": {},
-    "desc": "Không bị làm chậm bởi bùn và vũng sơn."
+    "effect": "reflect_pierce",
+    "params": {
+     "knockbackPct": 40,
+     "reach": 0.4
+    },
+    "desc": "Đạn quái chạm vào bị bật ngược; xuyên giáp mặt trước."
    },
    "bump": {
     "effect": "spring_pad",
@@ -274,7 +295,9 @@
     },
     "desc": "Biến thành lò xo bật đồng đội mạnh gấp {mul} và tạo {shield} giáp cho đội."
    },
-   "blurb": "Nặng, chịu đòn tốt."
+   "blurb": "Giáp phản đòn, đâm xuyên đường thẳng.",
+   "weight": "Rất nặng · Chậm",
+   "weak": "Chậm, ít nảy."
   },
   {
    "id": "gau_do",
@@ -302,12 +325,15 @@
     }
    },
    "launch": {
-    "effect": "blast_first",
+    "effect": "mini_bombs",
     "params": {
-     "radius": 1.8,
-     "dmg": 15
+     "count": 2,
+     "fuse": 0.6,
+     "radius": 1.4,
+     "dmg": 12,
+     "gap": 1.6
     },
-    "desc": "Nổ lan {dmg} sát thương tại điểm va chạm đầu tiên."
+    "desc": "Thả {count} bom mini dọc đường bay, nổ sau {fuse} giây."
    },
    "bump": {
     "effect": "delayed_bomb",
@@ -318,7 +344,9 @@
     },
     "desc": "Đặt pháo nhỏ, nổ sau {delay} giây gây {dmg} sát thương."
    },
-   "blurb": "Nhanh nhẹn, thích gây nổ."
+   "blurb": "Rải bom dọc đường bay.",
+   "weight": "Vừa · Hơi nhanh",
+   "weak": "Bom nổ chậm, dễ trượt quái di chuyển."
   }
  ]
 }

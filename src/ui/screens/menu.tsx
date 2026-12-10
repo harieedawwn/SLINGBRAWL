@@ -86,6 +86,7 @@ export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
 export function SquadScreen({ store, a }: { store: Store; a: MenuActions }) {
   const s = useStore(store);
   const n = s.pick.length;
+  const f = s.roster.find((r) => r.id === s.focus) ?? s.roster[0];
   if (s.screen !== 'squad' || s.rotate) return null;
   return (
     <div class="overlay overlay--squad">
@@ -95,17 +96,32 @@ export function SquadScreen({ store, a }: { store: Store; a: MenuActions }) {
           <h2 class="sheet__title">{t('squad.title')}</h2>
           <span class="chip num squad-screen__count">{t('squad.count', { n })}</span>
         </div>
-        <div class="roster">
-          {s.roster.map((r) => {
-            const on = s.pick.includes(r.id);
-            return (
-              <button key={r.id} type="button" class={r.lock ? 'rcell rcell--locked' : 'rcell'} aria-pressed={on} aria-disabled={r.lock ? 'true' : undefined} onClick={() => { if (!r.lock) a.togglePick(r.id); }}>
-                <span class="rcell__img">{r.img ? <img src={r.img} alt="" draggable={false} /> : null}</span>
-                <span class="rcell__name">{r.name}</span>
-                <span class="rcell__blurb">{r.lock ? `${t('hub.locked')} · ${r.lock}` : r.blurb}</span>
-              </button>
-            );
-          })}
+        <div class="squad-screen__body">
+          <div class="roster">
+            {s.roster.map((r) => {
+              const on = s.pick.includes(r.id);
+              return (
+                <button key={r.id} type="button" class={r.lock ? 'rcell rcell--locked' : 'rcell'} aria-pressed={on} aria-disabled={r.lock ? 'true' : undefined}
+                  data-focus={f?.id === r.id ? 'true' : undefined}
+                  onClick={() => { store.set({ focus: r.id }); if (!r.lock) a.togglePick(r.id); }}>
+                  <span class="rcell__img">{r.img ? <img src={r.img} alt="" draggable={false} /> : null}</span>
+                  <span class="rcell__name">{r.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {f ? (
+            <div class="hcard" aria-live="polite">
+              <h3 class="hcard__name">{f.name}</h3>
+              <p class="hcard__stats num"><span>{t('squad.hp')} {f.hp}</span><span>{f.weight}</span></p>
+              <dl class="hcard__list">
+                <dt>{t('squad.launch')}</dt><dd>{f.launch}</dd>
+                <dt>{t('squad.bump')}</dt><dd>{f.bump}</dd>
+                <dt>{t('squad.weak')}</dt><dd>{f.weak}</dd>
+              </dl>
+              {f.lock ? <p class="hcard__lock">{t('hub.locked')} · {f.lock}</p> : null}
+            </div>
+          ) : null}
         </div>
         <div class="squad-screen__foot">
           <button type="button" class="cta" id="btn-squad-go" disabled={n !== 3} onClick={a.go}>{n === 3 ? t('squad.go') : t('squad.need')}</button>

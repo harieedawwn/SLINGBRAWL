@@ -135,14 +135,16 @@ Chỉ hiển thị 1 dòng ngắn đúng lúc người chơi cần, không hiệ
 
 Tên gần gũi, dễ gọi, mô tả kỹ năng trực tiếp vào con số và cơ chế:
 
-| Nhân vật | Loài | Vai trò | Mô tả ngắn | Kỹ năng bắn (Tự bắn) | Kỹ năng va chạm (Đồng đội tông trúng) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Shiba** | Chó Shiba | Đột kích | Nặng, húc mạnh và giữ hướng tốt. | Lao xuyên qua mục tiêu đầu tiên và đẩy lùi mạnh. | Đẩy đồng đội bay nhanh thêm 40% tốc độ. |
-| **Capy** | Chuột lang | Gom quái | Chắc chắn, dễ giữ vị trí giữa sân. | Hút nhẹ các quái gần đường bay lại gần nhau. | Tạo sóng đẩy ngược đạn của quái bay trở lại. |
-| **Axolotl** | Kỳ nhông | Hỗ trợ | Nhẹ, nảy tốt và dễ đổi góc. | Lướt cong nhẹ theo hướng kéo cuối cùng. | Tung sơn quanh điểm va chạm, làm sân trơn hơn trong 4 giây. |
-| **Mèo Đen** | Mèo đen trắng | Tốc độ | Bay nhanh, mạnh khi đánh từ phía sau. | Gây gấp đôi sát thương khi đánh trúng lưng quái. | Tăng gấp đôi sát thương cho cú va chạm kế tiếp trong 1,5 giây. |
-| **Ếch Xanh** | Ếch xanh | Khống chế | Cân bằng, chuyên làm chậm và đóng băng. | Để lại vệt lạnh làm chậm quái đi ngang qua. | Nổ vòng băng xung quanh, đóng băng quái trong 3 giây. |
-| **Rái Cá** | Rái cá xanh | Nảy tường | Rất nhẹ, bật tường nhiều lần liên tiếp. | Không giảm tốc độ trong 3 lần nảy tường đầu tiên. | Bắn tia điện nối giữa 2 đồng đội, gây sát thương quái ở giữa. |
+| Nhân vật | Loài | Vai trò | Máu · Nặng/Tốc | Bắn | Đụng | Điểm yếu |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capy** | Chuột lang | Trụ cột | 135 · Nặng, chậm | Tạo 25 khiên khi bắn; quái đầu tiên đụng trúng bị choáng 0,8 giây. | Đồng đội đụng vào bật nảy thêm 30% và nhận 15 khiên. | Chậm, lăn ngắn nhất. |
+| **Shiba** | Chó Shiba | Đột kích | 115 · Nặng vừa, nhanh | Xuyên giáp mặt trước, quái bị đẩy mạnh thêm 45% khi va tường. | Đẩy đồng đội lao về phía quái gần nhất trong góc 45°. | Ít nảy phụ, khó đánh nhiều mục tiêu lẻ. |
+| **Axolotl** | Kỳ nhông | Hỗ trợ | 105 · Nhẹ, vừa | Chuỗi đạt ×3: hồi 5% máu tối đa của đội (1 lần mỗi phát). | Hồi 18 máu cho cả đội và xoá hiệu ứng xấu. | Va chạm trực tiếp yếu hơn 15%. |
+| **Mèo Đen** | Mèo đen trắng | Tốc độ | 90 · Rất nhẹ, rất nhanh | 0,35 giây đầu bay xuyên quái thường, vẫn gây sát thương (+25%). | Đồng đội nhanh thêm 40% và chuỗi va chạm +1 ngay. | Máu giấy, đẩy lùi quái rất yếu. |
+| **Ếch Xanh** | Ếch xanh | Nảy tường | 105 · Nhẹ, nảy mạnh | Mỗi lần nảy tường hoặc lốp: lấy lại tốc độ, +12% sát thương (tối đa 5 lần). | Lưỡi giật quái gần nhất về phía mình. | Cú chạm đầu yếu hơn 20%, phải bắn nảy mới mạnh. |
+| **Rái Cá** | Rái cá xanh | Sét | 100 · Vừa, nhanh | Cứ 2 va chạm (quái, lốp, tường) phóng tia sét 32 sát thương vào quái gần nhất. | Nối dây sét với đồng đội 0,6 giây, đốt quái cắt ngang. | Một mình đánh Boss yếu, cần lốp hoặc đồng đội kích sét. |
+| **Bọ Cánh Cứng** *(mở khoá)* | Bọ cánh cứng | Phản đòn | 140 · Rất nặng, chậm | Đạn quái chạm vào bị bật ngược; xuyên giáp mặt trước. | Bật đồng đội mạnh gấp 1,8 và tạo 20 khiên cho đội. | Chậm, ít nảy. |
+| **Gấu Trúc Đỏ** *(mở khoá)* | Gấu trúc đỏ | Gây nổ | 100 · Vừa, hơi nhanh | Thả 2 bom mini dọc đường bay, nổ sau 0,6 giây. | Đặt pháo nhỏ, nổ sau 1 giây. | Bom nổ chậm, dễ trượt quái di chuyển. |
 
 ## 9. Sân đấu (5 Biomes)
 

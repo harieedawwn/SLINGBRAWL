@@ -71,7 +71,7 @@ describe('chain', () => {
     place(a, -2.0 - a.r - b.r - 0.05, 1.4, 9, 0);
     run(g, 0.5);
     expect(log).toHaveLength(0);
-    expect(b.vx).not.toBe(0);
+    expect(b.x).toBeGreaterThan(-1.5); // it was shoved
   });
 
   it('6) refund happens once per shot; chain 4+ keeps counting', () => {

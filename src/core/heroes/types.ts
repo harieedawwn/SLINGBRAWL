@@ -15,5 +15,7 @@ export interface Arm {
   dead: boolean;
   onEnemyHit?: (e: GameEvents['enemyHit']) => void;
   onWall?: (e: GameEvents['wall']) => void;
+  onBumper?: (e: GameEvents['bumper']) => void;
+  onChain?: (e: GameEvents['chain']) => void;
   tick?: (dt: number) => void;
 }

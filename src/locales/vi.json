@@ -233,7 +233,13 @@
   "go": "Vào trận",
   "need": "Chọn đủ 3 nhân vật",
   "picked": "Đã chọn",
-  "back": "Quay lại"
+  "back": "Quay lại",
+  "hp": "Máu",
+  "weight": "Nặng · Tốc",
+  "launch": "Bắn",
+  "bump": "Đụng",
+  "weak": "Điểm yếu",
+  "lockedHint": "Chưa chơi được"
  },
  "boss": {
   "phase2": "Trùm nổi giận!",

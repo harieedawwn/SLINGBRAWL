@@ -7,8 +7,8 @@ const hpOf = (g: ReturnType<typeof newGame>): number => g.team.hp;
 
 /** One hero 3 u left of an enemy on z = 1.4, enemy forced into `state` and held there. */
 function duel(enemyId: string, state: 'windup' | 'cooldown' | 'recover', seed = 1) {
-  const g = newGame(seed, { squad: ['capy'], combat: true });
-  const hero = g.heroBody('capy')!;
+  const g = newGame(seed, { squad: ['tia'], combat: true });
+  const hero = g.heroBody('tia')!;
   place(hero, -3, 1.4);
   const e = g.addEnemy(enemyId, 0, 1.4);
   const st = g.combat!.ai.get(e.id)!;
@@ -20,7 +20,7 @@ describe('interrupt', () => {
   it('fires only during windup and crits x1.5', () => {
     const w = duel('binh_son', 'windup');
     const logW = record(w.g, ['interrupt', 'damage']);
-    w.g.launch('capy', 1, 0, 0.7);
+    w.g.launch('tia', 1, 0, 0.7);
     run(w.g, 1.2);
     expect(logW.some((l) => l.name === 'interrupt')).toBe(true);
     const dmg = logW.find((l) => l.name === 'damage')!.e as { dmg: number; crit: boolean };
@@ -29,7 +29,7 @@ describe('interrupt', () => {
 
     const c = duel('binh_son', 'cooldown');
     const logC = record(c.g, ['interrupt', 'damage']);
-    c.g.launch('capy', 1, 0, 0.7);
+    c.g.launch('tia', 1, 0, 0.7);
     run(c.g, 1.2);
     expect(logC.some((l) => l.name === 'interrupt')).toBe(false);
     const d2 = logC.find((l) => l.name === 'damage')!.e as { dmg: number; crit: boolean };
@@ -42,7 +42,7 @@ describe('interrupt', () => {
   it('stuns for 1 s and asks for an 80 ms hit-stop', () => {
     const { g, st } = duel('binh_son', 'windup');
     const log = record(g, ['hitStop']);
-    g.launch('capy', 1, 0, 0.7);
+    g.launch('tia', 1, 0, 0.7);
     expect(runUntil(g, () => st.state === 'stun', 1.2)).toBe(true);
     expect(st.dur).toBe(bal.combat.interrupt.stun);
     expect(log.some((l) => (l.e as { kind: string }).kind === 'interrupt')).toBe(true);
@@ -51,7 +51,7 @@ describe('interrupt', () => {
   it('recover window takes +25% damage', () => {
     const a = duel('binh_son', 'cooldown'); const b = duel('binh_son', 'recover');
     const la = record(a.g, ['damage']); const lb = record(b.g, ['damage']);
-    a.g.launch('capy', 1, 0, 0.7); b.g.launch('capy', 1, 0, 0.7);
+    a.g.launch('tia', 1, 0, 0.7); b.g.launch('tia', 1, 0, 0.7);
     run(a.g, 1); run(b.g, 1);
     const da = (la[0]!.e as { dmg: number }).dmg; const db = (lb[0]!.e as { dmg: number }).dmg;
     expect(db / da).toBeGreaterThan(1.2); expect(db / da).toBeLessThan(1.3);
@@ -61,7 +61,7 @@ describe('interrupt', () => {
 describe('wall-slam and domino', () => {
   it('slams only at or above the threshold speed', () => {
     for (const [v, expectSlam] of [[10, true], [4.5, false]] as const) {
-      const g = newGame(1, { squad: ['capy'], combat: true });
+      const g = newGame(1, { squad: ['tia'], combat: true });
       const e = g.addEnemy('golem_nap_thung', g.world.w / 2 - 1.2, 0);
       const st = g.combat!.ai.get(e.id)!;
       st.state = 'cooldown'; st.dur = 99; st.knockShot = 7; st.knockChain = 3;
@@ -79,7 +79,7 @@ describe('wall-slam and domino', () => {
   });
 
   it('domino propagates to the struck enemy and its knock', () => {
-    const g = newGame(1, { squad: ['capy'], combat: true });
+    const g = newGame(1, { squad: ['tia'], combat: true });
     const a = g.addEnemy('golem_nap_thung', 0, 0); const b = g.addEnemy('golem_nap_thung', 1.6, 0);
     for (const e of [a, b]) { const s = g.combat!.ai.get(e.id)!; s.state = 'cooldown'; s.dur = 99; }
     const sa = g.combat!.ai.get(a.id)!; sa.knockShot = 4; sa.knockChain = 2;
@@ -96,8 +96,8 @@ describe('wall-slam and domino', () => {
 
 describe('fuse', () => {
   it('keeps ticking when knocked and explodes where it lands, hurting enemies too', () => {
-    const g = newGame(1, { squad: ['capy'], combat: true });
-    place(g.heroBody('capy')!, -5, 3);
+    const g = newGame(1, { squad: ['tia'], combat: true });
+    place(g.heroBody('tia')!, -5, 3);
     const f = g.addEnemy('phao_chay', 2, 0); const victim = g.addEnemy('binh_son', 3.2, 0);
     const vs = g.combat!.ai.get(victim.id)!; vs.state = 'cooldown'; vs.dur = 99;
     const st = g.combat!.ai.get(f.id)!;
@@ -116,7 +116,7 @@ describe('team HP', () => {
   it('never drops below 0, ends the run once and blocks launches', () => {
     const g = newGame(1, { combat: true });
     const log = record(g, ['teamDown']);
-    const heroes = ['capy', ...g.world.bodies.filter((b) => b.kind === 'hero').map((b) => b.defId)];
+    const heroes = ['tia', ...g.world.bodies.filter((b) => b.kind === 'hero').map((b) => b.defId)];
     const hs = heroes.slice(1).map((id) => g.heroBody(id)!);
     for (let i = 0; i < 20; i++) { g.combat!.damageTeam(200, hs[i % hs.length]!, 0, 0); run(g, 0.6); }
     expect(g.team.hp).toBe(0);
@@ -140,8 +140,8 @@ describe('team HP', () => {
   });
 
   it('walking contact does no damage, a dash does and knocks the hero', () => {
-    const g = newGame(1, { squad: ['capy'], combat: true });
-    const hero = g.heroBody('capy')!; place(hero, -1.5, 1.4);
+    const g = newGame(1, { squad: ['tia'], combat: true });
+    const hero = g.heroBody('tia')!; place(hero, -1.5, 1.4);
     const e = g.addEnemy('binh_son', 0, 1.4);
     const st = g.combat!.ai.get(e.id)!;
     st.state = 'cooldown'; st.dur = 99;
@@ -159,13 +159,13 @@ describe('team HP', () => {
 describe('golem shield', () => {
   it('blocks frontal hits and lets a backstab through', () => {
     const mk = (fromBehind: boolean) => {
-      const g = newGame(1, { squad: ['capy', 'hong_dao'], combat: true });
-      const shooter = g.heroBody('capy')!; const decoy = g.heroBody('hong_dao')!;
+      const g = newGame(1, { squad: ['tia', 'hong_dao'], combat: true });
+      const shooter = g.heroBody('tia')!; const decoy = g.heroBody('hong_dao')!;
       const e = g.addEnemy('golem_nap_thung', 0, 1.4);
       const st = g.combat!.ai.get(e.id)!; st.state = 'cooldown'; st.dur = 99; st.fx = -1; st.fz = 0; st.locked = true; // faces the decoy side
       if (fromBehind) { place(decoy, -1.8, 1.4); place(shooter, 4.5, 1.4); } else { place(shooter, -3, 1.4); place(decoy, -2, -2.5); }
       const log = record(g, ['blocked', 'damage']);
-      g.launch('capy', fromBehind ? -1 : 1, 0, 0.7);
+      g.launch('tia', fromBehind ? -1 : 1, 0, 0.7);
       run(g, 0.6);
       return log;
     };
@@ -180,8 +180,8 @@ describe('golem shield', () => {
 
 describe('spit and waves', () => {
   it('Bùn Nhựa fires a projectile that hurts the team and leaves a puddle; a flying hero knocks it away', () => {
-    const g = newGame(1, { squad: ['capy'], combat: true });
-    const hero = g.heroBody('capy')!; place(hero, -4, 1.4);
+    const g = newGame(1, { squad: ['tia'], combat: true });
+    const hero = g.heroBody('tia')!; place(hero, -4, 1.4);
     const e = g.addEnemy('bun_nhua', 0.5, 1.4);
     const st = g.combat!.ai.get(e.id)!;
     st.state = 'windup'; st.t = 0; st.dur = 0.1; st.fx = -1; st.fz = 0;
@@ -190,8 +190,8 @@ describe('spit and waves', () => {
     expect(g.team.hp).toBe(g.team.max - 6);
     expect(g.world.zones.some((z) => z.kind === 'goo')).toBe(true);
 
-    const h = newGame(1, { squad: ['capy'], combat: true });
-    const hb = h.heroBody('capy')!; place(hb, -4, 1.4);
+    const h = newGame(1, { squad: ['tia'], combat: true });
+    const hb = h.heroBody('tia')!; place(hb, -4, 1.4);
     const e2 = h.addEnemy('bun_nhua', 0.5, 1.4);
     const s2 = h.combat!.ai.get(e2.id)!; s2.state = 'windup'; s2.t = 0; s2.dur = 0.1; s2.fx = -1; s2.fz = 0;
     place(hb, -3, 1.4, 6, 0);

@@ -57,4 +57,15 @@ describe('v2 HP table', () => {
     }
     expect(d.bosses.map((b) => b.hp)).toEqual([1900, 2600, 3400]);
   });
+
+  it('starters: every launch and bump pair is unique, and each has a weakness line', () => {
+    const d = getData();
+    const starters = d.heroes.filter((h) => h.starter);
+    expect(starters).toHaveLength(6);
+    const pairs = new Set(starters.map((h) => `${h.launch.effect}|${h.bump.effect}`));
+    expect(pairs.size).toBe(6);
+    expect(new Set(starters.map((h) => h.launch.effect)).size).toBe(6);
+    expect(new Set(starters.map((h) => h.bump.effect)).size).toBe(6);
+    for (const h of d.heroes) { expect(h.weak, h.id).toBeTruthy(); expect(h.weight, h.id).toBeTruthy(); }
+  });
 });

@@ -99,7 +99,7 @@ describe('par', () => {
 });
 
 describe('overdraft', () => {
-  const squad = ['capy', 'banh_quy', 'hong_dao'];
+  const squad = ['tia', 'banh_quy', 'hong_dao'];
   const mk = () => { const g = newGame(1, { combat: true, squad }); g.charges = 0; return g; };
   const free = (g: Game): void => { for (const b of g.world.bodies) if (b.kind === 'hero') b.shotId = 0; };
 
@@ -121,7 +121,7 @@ describe('overdraft', () => {
   it('a lethal cost leaves 1 HP once; the next overdraft shot at 1 HP ends the run', () => {
     const g = mk();
     g.team.hp = 5;
-    expect(g.launch('capy', 1, 0, 0.1)).toBe(true);
+    expect(g.launch('tia', 1, 0, 0.1)).toBe(true);
     expect(g.team.hp).toBe(1);
     expect(g.combat!.over).toBe(false);
     free(g);
@@ -132,7 +132,7 @@ describe('overdraft', () => {
 
   it('the counter resets with the next wave budget', () => {
     const g = mk();
-    g.launch('capy', 1, 0, 0.1); g.launch('banh_quy', 1, 0, 0.1);
+    g.launch('tia', 1, 0, 0.1); g.launch('banh_quy', 1, 0, 0.1);
     expect(g.overdraftN).toBe(2);
     g.setBudget(9);
     expect(g.overdraftN).toBe(0);

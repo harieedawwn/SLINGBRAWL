@@ -22,7 +22,11 @@ export const EMPTY_PROFILE: ProfileView = {
 export interface EndView { kind: 'normal' | 'daily' | 'endless'; tier: number; xu: number; score: number; best: number }
 
 /** A hero on the squad-select screen. */
-export interface RosterItem { id: string; name: string; blurb: string; img: string; /** How to unlock it; '' = playable. */ lock: string }
+export interface RosterItem {
+  id: string; name: string; blurb: string; img: string;
+  /** How to unlock it; '' = playable. */ lock: string;
+  hp: number; weight: string; launch: string; bump: string; weak: string;
+}
 
 /** One entry of the Sổ tay. Unmet entries keep `seen` false and show placeholders. */
 export interface DexItem { id: string; name: string; desc: string; img: string; seen: boolean; rarity?: 'common' | 'rare' | 'epic' }
@@ -60,6 +64,8 @@ export interface UiState {
   dexTab: 'heroes' | 'enemies' | 'relics';
   /** Heroes ticked on the squad screen. */
   pick: string[];
+  /** Hero shown in the summary card of the squad screen. */
+  focus: string;
   boss: BossView | null;
   /** Boss name + intro line, shown for a few seconds at the start of the boss wave. */
   intro: { name: string; line: string } | null;

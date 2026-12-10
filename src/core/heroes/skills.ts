@@ -16,6 +16,10 @@ export class Skills {
   readonly bombs: Bomb[] = [];
   /** Hero body ids that ignore slowing floor zones (mud, goo). */
   readonly immune = new Set<number>();
+  /** Hero body id -> damage multiplier for its next hits (cleared on launch). */
+  readonly hitScale = new Map<number, number>();
+  /** Hero body id -> game time until which it passes through normal enemies. */
+  readonly phase = new Map<number, number>();
   private readonly status = new Map<number, Status>();
   private readonly slowZones: SlowZone[] = [];
 
@@ -25,6 +29,14 @@ export class Skills {
     ev.on('allyBump', (e) => this.onBump(e));
     ev.on('enemyHit', (e) => { for (const a of [...this.arms]) if (!a.dead) a.onEnemyHit?.(e); });
     ev.on('wall', (e) => { for (const a of [...this.arms]) if (!a.dead) a.onWall?.(e); });
+    ev.on('bumper', (e) => { for (const a of [...this.arms]) if (!a.dead) a.onBumper?.(e); });
+    ev.on('chain', (e) => { for (const a of [...this.arms]) if (!a.dead) a.onChain?.(e); });
+    // Per-hero damage scaling: stats.dmgMul (permanent trade-off) x hitScale (set by skills for the current shot).
+    g.hitMods.push((e) => {
+      const def = g.data.heroes.find((d) => d.id === e.heroId);
+      const m = (def?.stats.dmgMul ?? 1) * (this.hitScale.get(e.heroBodyId) ?? 1);
+      return m === 1 ? undefined : { mul: m };
+    });
     // Passive skills (launch slot, no trigger): applied once at construction.
     for (const b of g.world.bodies) {
       if (b.kind !== 'hero') continue;
@@ -37,7 +49,7 @@ export class Skills {
   get bal() { return this.g.bal; }
 
   reset(): void {
-    this.arms.length = 0; this.bombs.length = 0; this.status.clear(); this.slowZones.length = 0;
+    this.arms.length = 0; this.bombs.length = 0; this.hitScale.clear(); this.phase.clear(); this.phased.clear(); this.status.clear(); this.slowZones.length = 0;
   }
 
   // ---------- firing ----------
@@ -58,6 +70,8 @@ export class Skills {
     if (!hero) return;
     // A fresh launch replaces whatever the hero had armed.
     for (const a of this.arms) if (a.heroBodyId === hero.id && a.inShot) a.dead = true;
+    this.hitScale.delete(hero.id); this.phase.delete(hero.id);
+    for (const k of [...this.phased]) if (Math.floor(k / 65536) === hero.id) this.phased.delete(k);
     this.run('launch', hero, { x: e.x, z: e.z });
   }
 
@@ -143,6 +157,39 @@ export class Skills {
 
   addBomb(b: Omit<Bomb, 't'> & { delay: number }): void {
     this.bombs.push({ t: b.delay, x: b.x, z: b.z, r: b.r, dmg: b.dmg, shotId: b.shotId, chain: b.chain, heroBodyId: b.heroBodyId });
+  }
+
+  /** Heal the squad by `n` (capped at max). */
+  heal(n: number): void { const t = this.g.team; t.hp = Math.min(t.max, t.hp + Math.round(n)); }
+
+  /** True while the hero is in its pass-through window (read by the sim's collision code). */
+  isPhasing(b: Body): boolean { return (this.phase.get(b.id) ?? 0) > this.g.t; }
+
+  private readonly phased = new Set<number>();
+  /** Pass-through contact: hurts the enemy once per phase window without a collision response. */
+  phaseHit(hero: Body, enemy: Body): void {
+    const key = hero.id * 65536 + enemy.id;
+    if (this.phased.has(key)) return;
+    const sp = Math.hypot(hero.vx, hero.vz);
+    if (sp < this.bal.combat.minImpact || hero.shotId === 0) return;
+    this.phased.add(key);
+    const l = Math.hypot(enemy.x - hero.x, enemy.z - hero.z) || 1;
+    const nx = (enemy.x - hero.x) / l; const nz = (enemy.z - hero.z) / l;
+    const shot = this.shotOf(hero);
+    this.g.events.emit('enemyHit', {
+      shotId: shot?.id ?? 0, chain: shot?.chain ?? 0, heroId: hero.defId, heroBodyId: hero.id, enemyId: enemy.id, enemyDef: enemy.defId,
+      impact: sp, x: hero.x + nx * hero.r, z: hero.z + nz * hero.r, nx, nz, hvx: hero.vx, hvz: hero.vz,
+    });
+  }
+
+  nearestEnemy(x: number, z: number, maxR = Infinity): Body | undefined {
+    let best: Body | undefined; let bd = maxR;
+    for (const b of this.g.world.bodies) {
+      if (b.kind === 'hero' || b.hp <= 0) continue;
+      const d = Math.hypot(b.x - x, b.z - z);
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
   }
 
   addShield(n: number): void { this.g.team.shield = Math.min(this.g.team.max, this.g.team.shield + n); }

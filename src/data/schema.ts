@@ -87,7 +87,8 @@ export const HeroSchema = z.object({
     z.object({ kind: z.literal('beat_boss'), boss: z.string() }),
     z.object({ kind: z.literal('reach_chain'), chain: z.number().int().positive() }),
   ]).optional(),
-  stats: z.object({ hp: num.positive(), mass: num.positive(), bounce: num.positive(), speed: num.positive() }),
+  stats: z.object({ hp: num.positive(), mass: num.positive(), bounce: num.positive(), speed: num.positive(), dmgMul: num.positive().optional() }),
+  weak: z.string().min(1).optional(), weight: z.string().min(1).optional(),
   model: Model, launch: Skill, bump: Skill, blurb: z.string(),
 });
 export const HeroesFileSchema = z.object({ version: z.literal(2), heroes: z.array(HeroSchema).min(1) });

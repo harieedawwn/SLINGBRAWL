@@ -93,7 +93,7 @@ Boot.guard(() => {
   const store = new Store({
     screen: dailyBoot ? 'daily' : 'title', started: false, settingsOpen: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
     roster: [], dex: EMPTY_DEX, trophies: [], dexTab: 'heroes',
-    pick: [...game.squadIds], boss: null, intro: null, installable: false,
+    pick: [...game.squadIds], focus: game.squadIds[0] ?? '', boss: null, intro: null, installable: false,
     selected: game.selected, heroes: chips(),
     wave: 1, waveTotal: run.waveTotal, hp: hpMax, hpMax, best: 1, kills: 0, hint: '', result: '', hasSave: save !== null, run: EMPTY_RUN, profile: EMPTY_PROFILE,
     end: { kind: 'normal', tier: 0, xu: 0, score: 0, best: 0 },
@@ -107,7 +107,11 @@ Boot.guard(() => {
     const hero = (x: (typeof data.heroes)[number]): DexItem => ({ id: x.id, name: x.name, desc: x.blurb, img: portrait(x.id), seen: meta.data.seen.heroes.includes(x.id) || meta.isUnlocked(x.id) });
     const foe = (x: { id: string; name: string }): DexItem => ({ id: x.id, name: x.name, desc: '', img: '', seen: meta.data.seen.enemies.includes(x.id) });
     store.set({
-      roster: data.heroes.map((x): RosterItem => ({ id: x.id, name: x.name, blurb: x.blurb, img: portrait(x.id), lock: lockText(x.id) })),
+      roster: data.heroes.map((x): RosterItem => ({
+        id: x.id, name: x.name, blurb: x.blurb, img: portrait(x.id), lock: lockText(x.id),
+        hp: x.stats.hp, weight: x.weight ?? '', weak: x.weak ?? '',
+        launch: fillTemplate(x.launch.desc, x.launch.params), bump: fillTemplate(x.bump.desc, x.bump.params),
+      })),
       dex: {
         heroes: data.heroes.map(hero),
         enemies: [...data.enemies, ...data.bosses].map(foe),

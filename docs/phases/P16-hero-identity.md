@@ -1,5 +1,5 @@
 # P16 — Distinct kits for the 6 starters (+ check 2 unlocks), hero select 4×2 (QA-6)
-Status: CLAIMED 2026-12-10T13:47:03Z
+Status: DONE
 Needs: P15
 Touches: src/core/heroes/**, src/core/sim/game.ts (skill hooks only), src/data/heroes.json, src/data/schema.ts, src/ui/screens/** (hero select only), src/locales/vi.json, docs/spec/copy-vi.md (hero table), tests/**
 Model: Sonnet 5.5 · medium — the kit table gives every number; one effect file per skill
@@ -14,9 +14,14 @@ Read: docs/spec/v2/02_CHAOS_MODE_AND_COMBAT_SPEC.md §4, docs/spec/v2/01_NAMING_
 4. Update copy-vi.md hero table to the new kits.
 
 ## Done when
-- [ ] One core test per skill effect (trigger + number), incl. Mèo Đen pass-through window 0.35 s, Ếch Xanh stacking cap 5, Rái Cá every 2nd contact.
-- [ ] Data test: no two starters share both the same launch and bump effect ids.
-- [ ] Playwright: select screen at 740×360 and 1280×720 shows 8 cards in 2 rows, no overflow.
-- [ ] typecheck, tests, build green.
+- [x] One core test per skill effect (trigger + number), incl. Mèo Đen pass-through window 0.35 s, Ếch Xanh stacking cap 5, Rái Cá every 2nd contact.
+- [x] Data test: no two starters share both the same launch and bump effect ids.
+- [x] Playwright: select screen at 740×360 and 1280×720 shows 8 cards in 2 rows, no overflow.
+- [x] typecheck, tests, build green.
 
 ## Log
+- 13 new effect files (armor_stun, cushion, aim_ally, heal_chain, heal_cleanse, phase_through, tempo, spring_stack, tongue_pull, every_n_zap, tether_zap, reflect_pierce, mini_bombs); pierce_first got `ignoreShield`. Old effects stay registered (tests swap them in with `kit()`).
+- Core plumbing: Arm gets onBumper/onChain; Skills gets hitScale (per-shot damage mul), phase (pass-through window, game.ts collidePair calls `skills.isPhasing/phaseHit`), heal(), nearestEnemy(). `stats.dmgMul` (optional, schema) = permanent damage trade-off (Axolotl 0.85). Heroes also have `weak` + `weight` text for the select card.
+- Gotchas: param name `window` trips purity test (DOM global) → `span`. Axolotl "cleanse" is a no-op (heroes carry no ailments). Rái Cá "weak vs boss" and Capy/Shiba/Bọ speed/bounce trade-offs are stats + text only, no special boss rule.
+- Hero select: 4×2 grid + summary card (HP, weight/speed, Bắn, Đụng, Điểm yếu); tap focuses and toggles. `node tools/check_p16.mjs <url>` passes at 740×360, 640×360, 1280×720. Screenshots dir is read-denied, so layout checked by numbers only.
+

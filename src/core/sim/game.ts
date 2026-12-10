@@ -509,6 +509,10 @@ export class Game {
     const min = a.r + b.r;
     const d2 = dx * dx + dz * dz;
     if (d2 >= min * min) return;
+    if ((a.kind === 'hero') !== (b.kind === 'hero') && a.kind !== 'boss' && b.kind !== 'boss') {
+      const h = a.kind === 'hero' ? a : b;
+      if (this.skills.isPhasing(h)) { this.skills.phaseHit(h, h === a ? b : a); return; }
+    }
     const d = Math.sqrt(d2);
     const nx = d > 1e-9 ? dx / d : 1;
     const nz = d > 1e-9 ? dz / d : 0;
