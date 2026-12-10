@@ -15,3 +15,10 @@
 - P12 polish + balance
 - P12b runs walk all 3 biomes, save v2
 - P13 verify pass, v1.0.0 (gotcha: sw.js needs ignoreVary for offline)
+- P14 mobile perf presets, QA-3/4/5/7/8, audio overhaul
+- P15 shot budget + overdraft, enemy/boss HP, HP bars, QA-1
+- P16 hero identity kits (8 heroes)
+- P17 36 relics, stacks, SVG icons
+- P18 Hỗn Loạn mode + 6 evolutions, daily removed, save/profile v3
+- P19 procedural materials, models, faces
+- P20 verify pass, v2.0.0

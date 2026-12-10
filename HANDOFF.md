@@ -17,13 +17,12 @@
 2. Name SLINGBRAWL (title, wordmark, graffiti). UI in natural Vietnamese (copy-vi.md, no AI-slop wording).
 3. Combat not "safe": telegraphed enemy attacks (wind-up 1–1.5 s) + interrupt crits; wall-slam + domino damage; less drag, heroes keep ≥55% speed through enemies; dashed aim preview with 1 bounce; mid-court bumpers; **one shared team HP bar**.
 4. Fullscreen + landscape lock, rotate gate not tied to `.is-touch`, same full HUD everywhere (never hide panels), HUD never covers court or tyres; PWA.
-5. Realtime + slow-mo aim. 6 starters + 2 unlocks, 24 relics, coins only, offline, web/PWA only. Biomes 4–5 and 2-player after 1.0.
+5. Realtime + slow-mo aim. 6 starters + 2 unlocks, 36 relics (+6 evolutions), coins only, offline, web/PWA only. Biomes 4–5 and 2-player after 1.0.
 
 ## Current state
-- v1.0.0 shipped (P01–P13, archived; see docs/HISTORY.md).
-- v2.0 in progress: owner's kit in `docs/spec/v2/` (+ manager `DECISIONS.md`), refs in `docs/reference/v2/` (reference only), combo SFX in `public/audio/sfx/`. Plan P14–P20 in `docs/phases/`. Display renames + P13 "8 nhân vật" note already done by the manager.
+- v2.0.0 released (P14–P20; see docs/HISTORY.md). Modes: Chơi Thường + Hỗn Loạn (daily removed), shot budget + overdraft, 36 relics, 8 heroes with kits, procedural materials/faces, 3 graphics presets.
+- Needs a real device: 60fps on phones, graphics auto-drop, audio feel, hero materials/faces, bgm.mp3 drop-in (`public/audio/bgm.mp3`).
 - `.claude/` kit installed (Concise style, Read deny list, quiet build hook, Explore on Haiku, verify skill).
-- Owner's usage is tight: only P19 runs on Opus; everything else Sonnet 5.5 medium, P20 high.
 
 ## User's likes / dislikes
 - Likes: the vinyl Capy (beanie, faces, squash), rooftop light, balanced quality vs cost, honest notes on what was not tested on real devices.
