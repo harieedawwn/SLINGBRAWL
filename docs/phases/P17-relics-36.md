@@ -1,5 +1,5 @@
 # P17 — 36 relics, stacking, draft of 4 + reroll, new relic card UI
-Status: TODO
+Status: CLAIMED 14:02Z
 Needs: P16
 Touches: src/core/relics/**, src/core/run/draft*, src/core/run/economy*, src/data/relics.json, src/data/balance.json, src/data/schema.ts, src/ui/screens/** (draft, shop, relic list), src/ui/components/**, src/ui/icons/** (new), src/ui/styles.css, src/locales/vi.json, tests/**
 Model: Sonnet 5.5 · medium — 36 entries with explicit numbers; hooks already exist
