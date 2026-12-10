@@ -20,8 +20,8 @@
 5. Realtime + slow-mo aim. 6 starters + 2 unlocks, 24 relics, coins only, offline, web/PWA only. Biomes 4–5 and 2-player after 1.0.
 
 ## Current state
-- P0 done and pushed. **Next: P01 (Sonnet 5.5 · high)**. Pairs that can run in parallel: P03∥P04, P08∥P09, P10∥P11. Opus only for P02, P04, P12.
-- User still has to: enable GitHub Pages (Source: GitHub Actions); run P01 in Claude Code with the executor prompt (it is in the last manager reply and identical to the-manager skill §8 template with project name SLINGBRAWL, plus "Load the skills named in Read:" and test sizes 844×390 / 740×360, 14 enemies).
+- All phases P01–P13 (plus P12b: runs walk all 3 biomes, save v2) are done by executors; last commit `3ae0aec` "P13: verify pass … v1.0.0 [deploy]". Check `docs/phases/*.md` Logs and `docs/INBOX.md` for details and anything left open; verify the Pages link and the real-device notes before planning more.
+- Post-1.0 backlog the user mentioned earlier: biomes 4–5, 2-player hot-seat.
 
 ## User's likes / dislikes
 - Likes: the vinyl Capy (beanie, faces, squash), rooftop light, balanced quality vs cost, honest notes on what was not tested on real devices.
