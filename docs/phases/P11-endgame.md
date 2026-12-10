@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T02:10:44Z
 Needs: P08 P09
 Touches: src/core/run/{tiers,daily,endless}*, src/ui/screens/{gacha,daily,tiers}*, src/view3d/actors/cosmetics/**
 Model: Sonnet 5.5 · medium (save schema already fixed in P06)
