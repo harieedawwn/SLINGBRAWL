@@ -1,5 +1,5 @@
 # P18 — Hỗn Loạn mode, 6 Tiến Hoá Cộng Hưởng, remove daily
-Status: TODO
+Status: CLAIMED 2026-12-10T14:16:18Z
 Needs: P17
 Touches: src/core/run/**, src/core/relics/evolutions/** (new), src/data/balance.json, src/data/biomes.json, src/data/relics.json (evolution entries), src/data/achievements.json, src/data/schema.ts, src/ui/screens/** (menu, result, delete daily.tsx), src/ui/store.ts, src/ui/app.tsx, src/main.ts (mode wiring only), src/locales/vi.json, docs/spec/game.md, tests/**
 Model: Sonnet 5.5 · medium — mode rules are numeric; evolutions are hook combinations
