@@ -13,7 +13,7 @@ const fails = [];
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`); if (!ok) fails.push(msg); };
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const OFFERS = ['thunder_bird', 'shield_burst', 'heavy_body', 'treasure'];
-for (const [w, h] of [[740, 360], [1280, 720], [360, 740]]) {
+for (const [w, h] of [[740, 360], [1280, 720], [640, 360]]) {
   for (const n of [3, 4]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(() => localStorage.setItem('sb.tutorial', 'true'));
