@@ -2,6 +2,8 @@ import { DraftScreen, RestScreen, type RunActions } from './draft/draft';
 import { Hud, type HudActions, type HudRefs } from './hud';
 import { PauseSheet, RotateGate, SettingsSheet, type PauseActions } from './overlays';
 import { HubScreen, SquadScreen, TitleScreen, type MenuActions } from './screens/menu';
+import { CollectionScreen } from './screens/collection';
+import { TrophiesScreen } from './screens/trophies';
 import { ResultCard } from './screens/result';
 import type { Store } from './store';
 
@@ -17,6 +19,8 @@ export function App(p: AppProps) {
       <TitleScreen store={p.store} a={p.menu} />
       <HubScreen store={p.store} a={p.menu} />
       <SquadScreen store={p.store} a={p.menu} />
+      <CollectionScreen store={p.store} onBack={p.menu.toHub} setTab={p.menu.setDexTab} />
+      <TrophiesScreen store={p.store} onBack={p.menu.toHub} />
       <SettingsSheet store={p.store} onClose={p.closeSettings} onFullscreen={p.fullscreen} />
       <DraftScreen store={p.store} actions={p.run} />
       <RestScreen store={p.store} actions={p.run} />

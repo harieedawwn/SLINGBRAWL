@@ -133,6 +133,19 @@ export const BiomeSchema = z.object({
 });
 export const BiomesFileSchema = z.object({ version: z.literal(2), biomes: z.array(BiomeSchema).min(1) });
 
+// ---------- achievements ----------
+export const AchievementSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  /** Template; `{n}` is filled from `n`. */
+  desc: z.string().min(1),
+  kind: z.enum(['kills_total', 'best_chain', 'boss', 'relics_seen', 'wall_slams', 'interrupts', 'runs', 'revives']),
+  n: z.number().int().min(1),
+  /** Only for kind `boss`: the boss to beat. */
+  boss: z.string().optional(),
+});
+export const AchievementsFileSchema = z.object({ version: z.literal(2), achievements: z.array(AchievementSchema).min(1) });
+
 // ---------- relics ----------
 export const RelicSchema = z.object({
   id: z.string().min(1), name: z.string().min(1),
@@ -154,7 +167,7 @@ export const LocaleSchema: z.ZodType<LocaleTree> = z.lazy(() =>
   z.record(z.string(), z.union([z.string(), z.array(z.string()), LocaleSchema])));
 
 // ---------- whole game data ----------
-export const DATA_FILES = ['balance', 'heroes', 'enemies', 'bosses', 'biomes', 'relics', 'locale'] as const;
+export const DATA_FILES = ['balance', 'heroes', 'enemies', 'bosses', 'biomes', 'relics', 'achievements', 'locale'] as const;
 export type DataFile = (typeof DATA_FILES)[number];
 
 export type Balance = z.infer<typeof BalanceSchema>;
@@ -164,6 +177,7 @@ export type BossDef = z.infer<typeof BossSchema>;
 export type BiomeDef = z.infer<typeof BiomeSchema>;
 export type BumperDef = z.infer<typeof Bumper>;
 export type ZoneDef = z.infer<typeof Zone>;
+export type AchievementDef = z.infer<typeof AchievementSchema>;
 export type RelicDef = z.infer<typeof RelicSchema>;
 export type SkillDef = z.infer<typeof Skill>;
 
@@ -174,13 +188,14 @@ export interface GameData {
   bosses: BossDef[];
   biomes: BiomeDef[];
   relics: RelicDef[];
+  achievements: AchievementDef[];
   rarities: Record<'common' | 'rare' | 'epic', string>;
   locale: LocaleTree;
 }
 
 const FILE_SCHEMAS = {
   balance: BalanceSchema, heroes: HeroesFileSchema, enemies: EnemiesFileSchema,
-  bosses: BossesFileSchema, biomes: BiomesFileSchema, relics: RelicsFileSchema, locale: LocaleSchema,
+  bosses: BossesFileSchema, biomes: BiomesFileSchema, relics: RelicsFileSchema, achievements: AchievementsFileSchema, locale: LocaleSchema,
 } as const;
 
 /** Thrown with the file, entry id and field name of the first problems found. */
@@ -225,6 +240,10 @@ export function crossCheck(d: GameData): string[] {
   dup('bosses', d.bosses.map((b) => b.id));
   dup('biomes', d.biomes.map((b) => b.id));
   dup('relics', d.relics.map((r) => r.id));
+  dup('achievements', d.achievements.map((a) => a.id));
+  for (const a of d.achievements) {
+    if (a.kind === 'boss' && !d.bosses.some((b) => b.id === a.boss)) errs.push(`[achievements] mục "${a.id}" · trường "boss": không có boss "${a.boss ?? ''}"`);
+  }
   const enemyIds = new Set(d.enemies.map((e) => e.id));
   const bossIds = new Set(d.bosses.map((b) => b.id));
   const biomeIds = new Set(d.biomes.map((b) => b.id));

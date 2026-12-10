@@ -7,6 +7,9 @@ export interface MenuActions {
   resume(): void;
   toHub(): void;
   toSquad(): void;
+  toCollection(): void;
+  toTrophies(): void;
+  setDexTab(tab: 'heroes' | 'enemies' | 'relics'): void;
   toTitle(): void;
   togglePick(id: string): void;
   go(): void;
@@ -63,7 +66,8 @@ export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
           <button type="button" class="btn" id="btn-settings" onClick={a.openSettings}>{t('title.settings')}</button>
           <Lock label={t('hub.gacha')} />
           <Lock label={t('hub.daily')} />
-          <Lock label={t('hub.trophies')} />
+          <button type="button" class="btn" id="btn-collection" onClick={a.toCollection}>{t('hub.collection')}</button>
+          <button type="button" class="btn" id="btn-trophies" onClick={a.toTrophies}>{t('hub.trophies')}</button>
         </div>
       </div>
     </div>
@@ -86,10 +90,10 @@ export function SquadScreen({ store, a }: { store: Store; a: MenuActions }) {
           {s.roster.map((r) => {
             const on = s.pick.includes(r.id);
             return (
-              <button key={r.id} type="button" class="rcell" aria-pressed={on} onClick={() => a.togglePick(r.id)}>
+              <button key={r.id} type="button" class={r.lock ? 'rcell rcell--locked' : 'rcell'} aria-pressed={on} aria-disabled={r.lock ? 'true' : undefined} onClick={() => { if (!r.lock) a.togglePick(r.id); }}>
                 <span class="rcell__img">{r.img ? <img src={r.img} alt="" draggable={false} /> : null}</span>
                 <span class="rcell__name">{r.name}</span>
-                <span class="rcell__blurb">{r.blurb}</span>
+                <span class="rcell__blurb">{r.lock ? `${t('hub.locked')} · ${r.lock}` : r.blurb}</span>
               </button>
             );
           })}

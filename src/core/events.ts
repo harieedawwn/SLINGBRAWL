@@ -42,6 +42,8 @@ export interface GameEvents {
   interrupt: { shotId: number; enemyId: number; enemyDef: string };
   wallSlam: { shotId: number; enemyId: number; dmg: number; speed: number };
   domino: { shotId: number; aId: number; bId: number; dmg: number; speed: number };
+  /** One fixed substep (240 Hz). Relic effects with timers use it; nothing in the view should. */
+  tick: { dt: number };
   waveStart: { biome: string; wave: number };
   waveEnd: { biome: string; wave: number };
   teamDown: { revived: boolean };

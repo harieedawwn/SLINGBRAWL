@@ -208,3 +208,19 @@ button{font-family:inherit}
 .is-short .title__tag{display:none}
 .focus-ring:focus-visible,.rcell:focus-visible,.menu__locked:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bossintro{animation-duration:.01s;animation-fill-mode:none}}
+.rcell--locked{opacity:.6;cursor:default}
+.rcell--locked .rcell__img{filter:grayscale(1) brightness(.6)}
+.dex__tabs{display:flex;gap:6px}
+.dex__tab{flex:1;min-width:0}
+.dex__tab[aria-selected="true"]{border-color:var(--yellow);background:rgba(70,60,40,.92);color:var(--yellow)}
+.dex{list-style:none;margin:0;padding:4px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(120px*var(--ui) + 60px),1fr));gap:calc(6px*var(--ui) + 3px);align-content:start}
+.dex__cell{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:8px;border-radius:var(--r);border:1px solid var(--line);background:var(--navy-2);color:var(--cream);min-width:0}
+.dex__cell--rare{border-color:#6fb7ff}.dex__cell--epic{border-color:var(--yellow)}.dex__cell--done{border-color:var(--teal)}
+.dex__cell--unseen{opacity:.55}
+.dex__img{width:calc(36px*var(--ui) + 16px);height:calc(36px*var(--ui) + 16px);border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2c3b66,#17203a);border:2px solid rgba(255,255,255,.22)}
+.dex__img img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover}
+.dex__name{font:800 max(14px,calc(14px*var(--ui) + 3px))/1.25 var(--font-game);color:var(--yellow);overflow-wrap:anywhere}
+.dex__desc{font:600 max(12px,calc(10px*var(--ui) + 4px))/1.35 var(--font-ui);color:var(--muted);overflow-wrap:anywhere}
+.dex__bar{align-self:stretch;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.dex__bar i{display:block;height:100%;background:var(--teal);transform-origin:left;transition:transform .2s}
+.dex__num{font:700 max(12px,calc(10px*var(--ui) + 4px))/1.2 var(--font-ui);color:var(--cream)}

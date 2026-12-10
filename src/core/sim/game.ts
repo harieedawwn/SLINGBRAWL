@@ -57,6 +57,8 @@ export class Game {
   readonly skills: Skills;
   /** Shared squad HP bar; `shield` soaks damage first. */
   readonly team = { hp: 0, max: 0, shield: 0 };
+  /** The one-time revive of a relic was spent this run (cleared by reset). */
+  reviveUsed = false;
   readonly squadIds: string[];
   readonly seed: number;
   readonly biomeId: string;
@@ -136,7 +138,7 @@ export class Game {
       b.x = p.x; b.z = p.z; b.vx = 0; b.vz = 0; b.shotId = 0; b.knock = 0;
     }
     this.charges = this.bal.charges.max; this.chargeProgress = 0;
-    this.team.hp = this.team.max; this.team.shield = 0;
+    this.team.hp = this.team.max; this.team.shield = 0; this.reviveUsed = false;
     this.combat?.reset(); this.waves?.reset(); this.skills.reset(); this.run?.restart();
     this.time.hitStop = 0;
   }
@@ -203,7 +205,17 @@ export class Game {
     return b;
   }
 
+  /** A temporary copy of a hero flying the mirrored heading of `src` (z flipped), inside the same shot. Relics remove it. */
+  spawnGhost(src: Body, shotId: number): number {
+    const shot = this.shots.get(shotId);
+    const b: Body = { ...src, id: ++this.idSeq, vz: -src.vz, shotId: shot ? shotId : 0 };
+    this.world.bodies.push(b);
+    shot?.members.add(b.id);
+    return b.id;
+  }
+
   removeBody(id: number): void {
+    for (const sh of this.shots.values()) sh.members.delete(id);
     const i = this.world.bodies.findIndex((b) => b.id === id);
     if (i >= 0) this.world.bodies.splice(i, 1);
     this.combat?.forget(id);
@@ -272,6 +284,7 @@ export class Game {
   private substep(dt: number): void {
     this.tick++;
     this.t += dt;
+    this.events.emit('tick', { dt });
     this.regenCharges(dt);
     this.waves?.update(dt);
     this.run?.update(dt);

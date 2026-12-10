@@ -178,6 +178,28 @@
   "coins": "Xu",
   "amount": "{n} Xu"
  },
+ "collection": {
+  "title": "Sổ tay",
+  "heroes": "Nhân vật",
+  "enemies": "Quái",
+  "relics": "Thẻ",
+  "unseen": "???",
+  "unseenDesc": "Chưa gặp.",
+  "count": "{have}/{total}",
+  "back": "Quay lại"
+ },
+ "trophies": {
+  "title": "Thành tích",
+  "count": "{have}/{total}",
+  "done": "Xong",
+  "back": "Quay lại"
+ },
+ "unlock": {
+  "beatBoss": "Hạ {boss}",
+  "reachChain": "Đạt Chuỗi x{n}",
+  "hero": "Mở khóa {name}!",
+  "achievement": "Thành tích: {name}"
+ },
  "squad": {
   "title": "Chọn 3 nhân vật",
   "count": "{n}/3",

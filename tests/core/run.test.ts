@@ -32,7 +32,7 @@ describe('draft', () => {
       expect(new Set(o).size).toBe(3);
       for (const id of o) {
         expect(owned).not.toContain(id);
-        expect(data.relics.find((r) => r.id === id)!.group).toBeLessThan(3);
+        expect(data.relics.find((r) => r.id === id)!.group).toBeLessThan(4);
       }
     }
   });
@@ -46,7 +46,7 @@ describe('draft', () => {
     }
   });
   it('returns fewer cards when the pool runs dry and honours the rarity filter', () => {
-    const all = data.relics.filter((r) => r.group < 3).map((r) => r.id);
+    const all = data.relics.filter((r) => r.group < 4).map((r) => r.id);
     expect(drawOffers(data.relics, weights.san_thuong!, all.slice(1), 3, new Rng(2))).toEqual([all[0]]);
     const rare = drawOffers(data.relics, { common: 0, rare: 1, epic: 0 }, [], 1, new Rng(2), 'rare')[0]!;
     expect(data.relics.find((r) => r.id === rare)!.rarity).toBe('rare');

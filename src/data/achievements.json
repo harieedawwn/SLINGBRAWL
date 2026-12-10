@@ -1,0 +1,113 @@
+{
+ "version": 2,
+ "achievements": [
+  {
+   "id": "first_blood",
+   "name": "Hạ Quái Đầu Tiên",
+   "desc": "Hạ {n} quái.",
+   "kind": "kills_total",
+   "n": 1
+  },
+  {
+   "id": "kills_100",
+   "name": "Dọn Dẹp Sân",
+   "desc": "Hạ tổng cộng {n} quái.",
+   "kind": "kills_total",
+   "n": 100
+  },
+  {
+   "id": "kills_1000",
+   "name": "Cơn Lốc Nghìn Quái",
+   "desc": "Hạ tổng cộng {n} quái.",
+   "kind": "kills_total",
+   "n": 1000
+  },
+  {
+   "id": "chain_3",
+   "name": "Va Chạm Liên Hoàn",
+   "desc": "Đạt Chuỗi x{n} trong một cú bắn.",
+   "kind": "best_chain",
+   "n": 3
+  },
+  {
+   "id": "chain_5",
+   "name": "Chuỗi Bốn Phương",
+   "desc": "Đạt Chuỗi x{n} trong một cú bắn.",
+   "kind": "best_chain",
+   "n": 5
+  },
+  {
+   "id": "chain_8",
+   "name": "Bi-a Bậc Thầy",
+   "desc": "Đạt Chuỗi x{n} trong một cú bắn.",
+   "kind": "best_chain",
+   "n": 8
+  },
+  {
+   "id": "boss_binh_xit",
+   "name": "Hết Phun Xịt",
+   "desc": "Hạ Vua Bình Xịt.",
+   "kind": "boss",
+   "n": 1,
+   "boss": "vua_binh_xit"
+  },
+  {
+   "id": "boss_chao",
+   "name": "Chảo Nguội Rồi",
+   "desc": "Hạ Chảo Gang Khổng Lồ.",
+   "kind": "boss",
+   "n": 1,
+   "boss": "chao_gang"
+  },
+  {
+   "id": "boss_tuyet",
+   "name": "Tan Chảy",
+   "desc": "Hạ Người Tuyết Bê Tông.",
+   "kind": "boss",
+   "n": 1,
+   "boss": "nguoi_tuyet_be_tong"
+  },
+  {
+   "id": "relics_12",
+   "name": "Người Sưu Tầm",
+   "desc": "Gặp {n} loại thẻ khác nhau.",
+   "kind": "relics_seen",
+   "n": 12
+  },
+  {
+   "id": "relics_all",
+   "name": "Đủ Bộ Thẻ",
+   "desc": "Gặp đủ {n} loại thẻ.",
+   "kind": "relics_seen",
+   "n": 24
+  },
+  {
+   "id": "slam_10",
+   "name": "Đập Tường",
+   "desc": "Ép quái vào tường {n} lần.",
+   "kind": "wall_slams",
+   "n": 10
+  },
+  {
+   "id": "interrupt_20",
+   "name": "Ngắt Đòn Sành Sỏi",
+   "desc": "Ngắt đòn quái {n} lần.",
+   "kind": "interrupts",
+   "n": 20
+  },
+  {
+   "id": "runs_5",
+   "name": "Quen Đường",
+   "desc": "Chơi {n} lượt.",
+   "kind": "runs",
+   "n": 5
+  },
+  {
+   "id": "revive_1",
+   "name": "Còn Thở Là Còn Đánh",
+   "desc": "Được hồi sinh bởi Bảo Hiểm Mạng.",
+   "kind": "revives",
+   "n": 1
+  }
+ ]
+}

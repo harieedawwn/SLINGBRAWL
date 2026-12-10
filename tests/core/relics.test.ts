@@ -22,11 +22,10 @@ const hitMul = (g: ReturnType<typeof newGame>, e: GameEvents['enemyHit'], st: { 
 };
 
 describe('relic data', () => {
-  it('registry covers exactly groups 1 and 2', () => {
-    const have = data.relics.filter((r) => RELIC_EFFECTS[r.effect]).map((r) => r.group);
-    expect(have).toHaveLength(17);
-    expect(new Set(have)).toEqual(new Set([1, 2]));
-    for (const r of data.relics.filter((x) => x.group < 3)) expect(RELIC_EFFECTS[r.effect], r.id).toBeTypeOf('function');
+  it('registry covers all 24 relics', () => {
+    expect(data.relics).toHaveLength(24);
+    for (const r of data.relics) expect(RELIC_EFFECTS[r.effect], r.id).toBeTypeOf('function');
+    expect(new Set(data.relics.map((r) => r.group))).toEqual(new Set([1, 2, 3]));
   });
   it('engine refuses unknown and duplicate relics and clear() restores mods', () => {
     const { g, eng } = mk(['spring_pad']);

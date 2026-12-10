@@ -2,10 +2,15 @@ import { useEffect, useState } from 'preact/hooks';
 
 export interface HeroChip { id: string; name: string; img: string; busy: boolean }
 
-export type Screen = 'title' | 'hub' | 'squad' | 'play';
+export type Screen = 'title' | 'hub' | 'squad' | 'collection' | 'trophies' | 'play';
 
 /** A hero on the squad-select screen. */
-export interface RosterItem { id: string; name: string; blurb: string; img: string }
+export interface RosterItem { id: string; name: string; blurb: string; img: string; /** How to unlock it; '' = playable. */ lock: string }
+
+/** One entry of the Sổ tay. Unmet entries keep `seen` false and show placeholders. */
+export interface DexItem { id: string; name: string; desc: string; img: string; seen: boolean; rarity?: 'common' | 'rare' | 'epic' }
+export interface DexView { heroes: DexItem[]; enemies: DexItem[]; relics: DexItem[] }
+export interface TrophyItem { id: string; name: string; desc: string; have: number; need: number; done: boolean }
 
 export interface BossView { name: string; hp: number; hpMax: number; phase: number; stunned: boolean }
 
@@ -33,6 +38,9 @@ export interface UiState {
   started: boolean;
   settingsOpen: boolean;
   roster: RosterItem[];
+  dex: DexView;
+  trophies: TrophyItem[];
+  dexTab: 'heroes' | 'enemies' | 'relics';
   /** Heroes ticked on the squad screen. */
   pick: string[];
   boss: BossView | null;
@@ -53,6 +61,8 @@ export interface UiState {
   hasSave: boolean;
   run: RunView;
 }
+
+export const EMPTY_DEX: DexView = { heroes: [], enemies: [], relics: [] };
 
 export const EMPTY_RUN: RunView = {
   phase: 'fight', coins: 0, boss: false, relics: [], offers: [], rerollCost: 0, skipGold: 0, restOffer: null, restPrice: 0, healPct: 0, boostPct: 0,

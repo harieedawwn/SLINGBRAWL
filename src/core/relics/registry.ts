@@ -12,6 +12,13 @@ import { interruptBoost } from './effects/interrupt_boost';
 import { killRefund } from './effects/kill_refund';
 import { knockbackMul } from './effects/knockback_mul';
 import { lightBody } from './effects/light_body';
+import { ghostTwin } from './effects/ghost_twin';
+import { gravityWell } from './effects/gravity_well';
+import { homeToAlly } from './effects/home_to_ally';
+import { oilTrail } from './effects/oil_trail';
+import { revive } from './effects/revive';
+import { tether } from './effects/tether';
+import { wallWarp } from './effects/wall_warp';
 import { wallBlast } from './effects/wall_blast';
 import { wallStack } from './effects/wall_stack';
 import { wallZap } from './effects/wall_zap';
@@ -23,4 +30,5 @@ export const RELIC_EFFECTS: Record<string, RelicEffect> = {
   back_damage: backDamage, light_body: lightBody, heavy_body: heavyBody, chain_crit: chainCrit, wall_stack: wallStack,
   chain_shield: chainShield, frozen_burst: frozenBurst, wall_blast: wallBlast, interrupt_boost: interruptBoost,
   kill_refund: killRefund, giant_first: giantFirst, wall_zap: wallZap,
+  tether, home_to_ally: homeToAlly, oil_trail: oilTrail, ghost_twin: ghostTwin, wall_warp: wallWarp, gravity_well: gravityWell, revive,
 };

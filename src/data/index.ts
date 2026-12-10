@@ -3,6 +3,7 @@ import heroesRaw from './heroes.json';
 import enemiesRaw from './enemies.json';
 import bossesRaw from './bosses.json';
 import biomesRaw from './biomes.json';
+import achievementsRaw from './achievements.json';
 import relicsRaw from './relics.json';
 import localeRaw from '../locales/vi.json';
 import { crossCheck, DataError, validateFile, type GameData } from './schema';
@@ -11,7 +12,7 @@ export * from './schema';
 
 export interface RawData {
   balance: unknown; heroes: unknown; enemies: unknown; bosses: unknown;
-  biomes: unknown; relics: unknown; locale: unknown;
+  biomes: unknown; relics: unknown; achievements: unknown; locale: unknown;
 }
 
 /** Validate raw JSON values and build typed game data. Throws DataError naming file / id / field. */
@@ -24,6 +25,7 @@ export function loadData(raw: RawData): GameData {
     bosses: validateFile('bosses', raw.bosses).bosses,
     biomes: validateFile('biomes', raw.biomes).biomes,
     relics: relics.relics,
+    achievements: validateFile('achievements', raw.achievements).achievements,
     rarities: relics.rarities,
     locale: validateFile('locale', raw.locale),
   };
@@ -34,7 +36,7 @@ export function loadData(raw: RawData): GameData {
 
 export const RAW_DATA: RawData = {
   balance: balanceRaw, heroes: heroesRaw, enemies: enemiesRaw, bosses: bossesRaw,
-  biomes: biomesRaw, relics: relicsRaw, locale: localeRaw,
+  biomes: biomesRaw, relics: relicsRaw, achievements: achievementsRaw, locale: localeRaw,
 };
 
 let cached: GameData | undefined;

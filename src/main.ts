@@ -1,7 +1,7 @@
 import { h, render } from 'preact';
 import './ui/styles.css';
 import { createGame } from './core/sim';
-import { readSave, type SaveStore } from './core/run';
+import { Meta, readSave, type SaveStore } from './core/run';
 import { getData } from './data';
 import { Sfx, bindAudio } from './audio';
 import { Boot } from './platform/boot';
@@ -15,7 +15,8 @@ import { FxLayer } from './ui/fx';
 import { t, tList } from './ui/i18n';
 import { mountDevSquad, readSquad } from './ui/devsquad';
 import { relicView } from './ui/draft/relics';
-import { EMPTY_RUN, Store, type BossView, type RunView, type Screen } from './ui/store';
+import { EMPTY_DEX, EMPTY_RUN, Store, type BossView, type DexItem, type RosterItem, type RunView, type Screen } from './ui/store';
+import { fillTemplate } from './data';
 import { Tutorial } from './ui/tutorial';
 import type { HudRefs } from './ui/hud';
 import { Input } from './view3d/input';
@@ -46,6 +47,8 @@ Boot.guard(() => {
   const save = found && data.biomes.some((b) => b.id === found.biome) && found.squad.every((id) => data.heroes.some((h) => h.id === id)) ? found : null;
   const game = createGame(data, save?.seed ?? seed, { biome: save?.biome ?? biomeId, combat: true, run: true, squad: save?.squad ?? readSquad(data) });
   const run = game.run!;
+  const meta = new Meta(data, ls);
+  meta.attach(game.events);
   run.storage = ls;
   if (save) run.restore(save);
   game.pause(true);
@@ -67,16 +70,41 @@ Boot.guard(() => {
     game.squadIds.map((id) => ({ id, name: data.heroes.find((d) => d.id === id)?.name ?? id, img: portrait(id), busy: false }));
   const store = new Store({
     screen: 'title', started: false, settingsOpen: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
-    roster: data.heroes.filter((x) => x.starter).map((x) => ({ id: x.id, name: x.name, blurb: x.blurb, img: portrait(x.id) })),
+    roster: [], dex: EMPTY_DEX, trophies: [], dexTab: 'heroes',
     pick: [...game.squadIds], boss: null, intro: null, installable: false,
     selected: game.selected, heroes: chips(),
     wave: 1, waveTotal: run.waveTotal, hp: hpMax, hpMax, best: 1, kills: 0, hint: '', result: '', hasSave: save !== null, run: EMPTY_RUN,
   });
+  const lockText = (id: string): string => {
+    const u = data.heroes.find((x) => x.id === id)?.unlock;
+    if (!u || meta.isUnlocked(id)) return '';
+    return u.kind === 'beat_boss' ? t('unlock.beatBoss', { boss: data.bosses.find((b) => b.id === u.boss)?.name ?? u.boss }) : t('unlock.reachChain', { n: u.chain });
+  };
+  const syncMeta = (): void => {
+    const hero = (x: (typeof data.heroes)[number]): DexItem => ({ id: x.id, name: x.name, desc: x.blurb, img: portrait(x.id), seen: meta.data.seen.heroes.includes(x.id) || meta.isUnlocked(x.id) });
+    const foe = (x: { id: string; name: string }): DexItem => ({ id: x.id, name: x.name, desc: '', img: '', seen: meta.data.seen.enemies.includes(x.id) });
+    store.set({
+      roster: data.heroes.map((x): RosterItem => ({ id: x.id, name: x.name, blurb: x.blurb, img: portrait(x.id), lock: lockText(x.id) })),
+      dex: {
+        heroes: data.heroes.map(hero),
+        enemies: [...data.enemies, ...data.bosses].map(foe),
+        relics: data.relics.map((r): DexItem => ({ id: r.id, name: r.name, desc: fillTemplate(r.desc, r.params), img: '', seen: meta.data.seen.relics.includes(r.id), rarity: r.rarity })),
+      },
+      trophies: data.achievements.map((a) => {
+        const [have, need] = meta.progress(a);
+        return { id: a.id, name: a.name, desc: fillTemplate(a.desc, { n: a.n }), have, need, done: meta.data.achievements.includes(a.id) };
+      }),
+    });
+  };
+  syncMeta();
   const tutorial = new Tutorial(game.events, tList('tutorial'), (hint) => store.set({ hint }));
   view.menu = true;
   const refs: HudRefs = { pips: null, top: null, bottom: null };
 
   let endFor = 0;
+  let runLogged = false;
+  let metaSeen = -1;
+  let flushIn = 2;
   game.events.on('waveEnd', (e) => { fx.float(app.clientWidth / 2, app.clientHeight * 0.4, t('draft.waveDone', { n: ((e.wave - 1) % bal.run.wavesPerBiome) + 1 }), 'big'); });
   game.events.on('teamHit', () => {
     const el = refs.top?.querySelector('.teamhp'); if (!el) return;
@@ -95,7 +123,7 @@ Boot.guard(() => {
   const skillFx = new SkillFx(view, game.events);
   mountDevSquad(data, [...game.squadIds]);
   const restart = (): void => {
-    game.reset(); endFor = 0; lastWave = -1;
+    game.reset(); endFor = 0; lastWave = -1; runLogged = false;
     store.set({ result: '', hasSave: false, hp: game.team.max, boss: null, intro: null });
     tutorial.reset();
     syncRun();
@@ -155,6 +183,9 @@ Boot.guard(() => {
     play: () => { unlock(); if (store.state.hasSave) restart(); setScreen('hub'); },
     resume: () => { unlock(); setScreen('play'); },
     toHub: () => setScreen('hub'),
+    toCollection: () => setScreen('collection'),
+    toTrophies: () => setScreen('trophies'),
+    setDexTab: (tab) => store.set({ dexTab: tab }),
     toSquad: () => { store.set({ pick: [...game.squadIds] }); setScreen('squad'); },
     toTitle: () => setScreen('title'),
     togglePick: (id) => {
@@ -212,13 +243,13 @@ Boot.guard(() => {
   onFullscreenChange(() => store.set({ fullscreen: isFullscreen() }));
   onSettings((s) => { sfx.setOn(s.sfx); view.setGraphics(s.gfx); layout(); });
   view.onAutoDrop = (lvl) => updateSettings({ gfx: lvl as 0 | 1 | 2 });
-  Boot.onPause(() => { sfx.suspend(); if (store.state.started) pause(true); else input.cancel(); });
+  Boot.onPause(() => { meta.flush(); sfx.suspend(); if (store.state.started) pause(true); else input.cancel(); });
   Boot.onResume(() => sfx.resume());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       const st = store.state;
       if (st.settingsOpen) store.set({ settingsOpen: false });
-      else if (st.screen === 'squad') setScreen('hub');
+      else if (st.screen === 'squad' || st.screen === 'collection' || st.screen === 'trophies') setScreen('hub');
       else if (st.started) pause(!st.paused);
     }
     if (e.key === 'm' || e.key === 'M') updateSettings({ sfx: !settings.sfx });
@@ -248,6 +279,14 @@ Boot.guard(() => {
     const heroes = store.state.heroes;
     if (heroes.some((hc) => hc.busy !== busy(hc.id))) store.set({ heroes: heroes.map((hc) => ({ ...hc, busy: busy(hc.id) })) });
     if (run.over) endFor += dt; else endFor = 0;
+    if (!runLogged && (run.phase === 'won' || run.phase === 'lost')) { runLogged = true; meta.runEnded(run.phase === 'won'); }
+    meta.noteRelics(run.offers); meta.noteRelics(run.relics);
+    for (const n of meta.takeNews()) {
+      const text = n.kind === 'hero' ? t('unlock.hero', { name: data.heroes.find((x) => x.id === n.id)?.name ?? n.id }) : t('unlock.achievement', { name: data.achievements.find((x) => x.id === n.id)?.name ?? n.id });
+      fx.float(app.clientWidth / 2, app.clientHeight * 0.3, text, 'big');
+    }
+    if (meta.version !== metaSeen) { metaSeen = meta.version; syncMeta(); }
+    flushIn -= dt; if (flushIn <= 0) { flushIn = 2; meta.flush(); }
     if (run.version !== seenVersion) { seenVersion = run.version; store.set({ run: viewOf() }); }
     if (run.waveIdx !== lastWave && run.phase === 'fight' && store.state.started) {
       lastWave = run.waveIdx;
