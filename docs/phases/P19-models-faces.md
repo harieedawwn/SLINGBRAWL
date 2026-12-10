@@ -1,5 +1,5 @@
 # P19 — Hero models, procedural materials, 6 face states, ear/hat fix
-Status: TODO
+Status: CLAIMED 2026-12-10 14:23 UTC
 Needs: P15
 Touches: src/view3d/actors/**, src/view3d/materials/** (new), src/ui/portraits/**, docs/DESIGN.md
 Model: Opus 5.5 · medium — new silhouettes, materials and faces are taste; nothing a test can pin down
