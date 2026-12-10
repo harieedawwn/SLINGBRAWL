@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T03:10:08Z
 Needs: P12
 Touches: src/core/run/**, src/core/sim/game.ts, src/core/sim/world.ts, src/view3d/view.ts, src/view3d/arena/**, src/main.ts, src/ui/screens/result*, src/data/balance.json, tests/core/run*, tools/bot/**
 Model: Sonnet 5.5 · high — core run flow + save migration + arena swap; spec is clear, edge cases are many
