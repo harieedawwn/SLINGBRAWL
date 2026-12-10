@@ -8,18 +8,23 @@ export function ResultCard({ store, onRestart, onHub }: { store: Store; onRestar
   const s = useStore(store);
   const won = s.result === 'won';
   const st = s.run.stats;
+  const e = s.end;
+  const endless = e.kind === 'endless';
+  const title = endless ? t('result.endlessEnd') : won ? t('result.runWin') : t('result.lose');
   const rows: [string, string][] = [
-    [t('result.waves'), t('result.wavesLine', { n: st.wave, total: st.waveTotal })],
+    endless ? [t('result.endlessWave'), String(e.score)] : [t('result.waves'), t('result.wavesLine', { n: st.wave, total: st.waveTotal })],
+    ...(e.kind === 'daily' ? [[t('result.score'), String(e.score)], [t('result.dayBest'), String(e.best)]] as [string, string][] : []),
+    ...(e.kind === 'normal' && e.tier > 0 ? [[t('tiers.title'), t('tiers.level', { n: e.tier })]] as [string, string][] : []),
     [t('result.bestChain'), `x${st.bestChain}`],
     [t('result.kills'), String(st.kills)],
     [t('result.time'), mmss(st.time)],
-    [t('result.reward'), t('result.coins', { n: st.reward })],
+    [t('result.xu'), t('result.coins', { n: e.xu || st.reward })],
   ];
   return (
     <div class="overlay overlay--over" hidden={s.result === '' || s.rotate}>
-      <div class="card card--result" role="dialog" aria-modal="true" aria-label={won ? t('result.runWin') : t('result.lose')}>
-        <h2 class="card__title">{won ? t('result.runWin') : t('result.lose')}</h2>
-        {won ? <p class="card__sub">{t('result.biomeWin')}</p> : null}
+      <div class="card card--result" role="dialog" aria-modal="true" aria-label={title}>
+        <h2 class="card__title">{title}</h2>
+        {won && !endless ? <p class="card__sub">{t('result.biomeWin')}</p> : null}
         <dl class="stats-list num">
           {rows.map(([k, v]) => <div key={k} class="stats-list__row"><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>

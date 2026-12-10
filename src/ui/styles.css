@@ -224,3 +224,26 @@ button{font-family:inherit}
 .dex__bar{align-self:stretch;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .dex__bar i{display:block;height:100%;background:var(--teal);transform-origin:left;transition:transform .2s}
 .dex__num{font:700 max(12px,calc(10px*var(--ui) + 4px))/1.2 var(--font-ui);color:var(--cream)}
+/* ---- P11: Máy quay đồ, Thử thách ngày, Cấp khó ---- */
+.panel__wide{grid-column:1/-1;display:flex}.panel__wide>*{flex:1}
+.dex--gacha{grid-template-columns:repeat(auto-fill,minmax(calc(100px*var(--ui) + 60px),1fr))}
+.gcell{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0;background:rgba(36,49,84,.9);border:3px solid rgba(255,255,255,.16);border-radius:var(--r);padding:calc(5px*var(--ui) + 3px) 6px}
+.gcell--rare{border-color:rgba(98,180,255,.6)}.gcell--epic{border-color:rgba(255,197,58,.8)}
+.gcell--off{opacity:.55}
+.gcell__dot{width:calc(22px*var(--ui) + 10px);height:calc(22px*var(--ui) + 10px);border-radius:50%;background:#34416b;border:2px solid rgba(255,255,255,.3)}
+.gcell__name{font:800 max(14px,calc(13px*var(--ui) + 3px))/1.25 var(--font-game);color:var(--yellow);overflow-wrap:anywhere}
+.gcell__desc{font:600 max(12px,calc(10px*var(--ui) + 4px))/1.3 var(--font-ui);color:var(--muted);overflow-wrap:anywhere}
+.gcell__btn{min-height:44px;width:100%;padding:0 6px}.gcell__btn--on{border-color:var(--yellow);color:var(--yellow)}
+.gacha__msg{margin:0;font:600 max(13px,calc(11px*var(--ui) + 4px))/1.35 var(--font-ui);color:var(--cream);min-height:1.35em}
+.gacha__foot{gap:10px;flex-wrap:wrap}
+.tiers__cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--ui) + 6px);flex:1;min-height:0;overflow:auto}
+.tiers__col{display:flex;flex-direction:column;gap:8px;justify-content:flex-start;min-width:0;background:rgba(36,49,84,.9);border:3px solid rgba(255,255,255,.16);border-radius:var(--r);padding:calc(8px*var(--ui) + 4px)}
+.tiers__step{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tiers__lvl{font:800 max(18px,calc(18px*var(--ui) + 4px))/1.2 var(--font-game);color:var(--yellow);text-align:center;flex:1}
+.tiers__fx{margin:0;padding-left:1.1em;flex:1;overflow:auto;font:600 max(13px,calc(11px*var(--ui) + 4px))/1.4 var(--font-ui);color:var(--cream)}
+.tiers__h{margin:0;font:800 max(16px,calc(16px*var(--ui) + 3px))/1.25 var(--font-game);color:var(--yellow)}
+.tiers__desc,.tiers__reward{margin:0;font:600 max(13px,calc(11px*var(--ui) + 4px))/1.4 var(--font-ui);color:var(--cream)}
+.tiers__reward{color:var(--yellow)}
+.daily__list{max-width:min(560px,100%);margin:0 auto;width:100%}
+@media (max-width:620px){.tiers__cols{grid-template-columns:1fr}}
+.is-short .gcell__desc{display:none}.is-short .gcell{padding:4px 6px;gap:2px}.is-short .dex--gacha{grid-template-columns:repeat(auto-fill,minmax(calc(90px*var(--ui) + 40px),1fr))}

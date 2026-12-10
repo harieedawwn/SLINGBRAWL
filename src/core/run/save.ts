@@ -22,6 +22,8 @@ export interface RunSave {
   restOffer: string;
   drafts: number;
   stats: RunStats;
+  /** Difficulty tier of the run (0 = none). Optional so saves from before tiers still load. */
+  tier?: number;
 }
 
 /** Storage the app injects (localStorage in the browser, a Map in tests). */
@@ -50,6 +52,7 @@ export function readSave(store: SaveStore): RunSave | null {
       coins: o.coins, relics: o.relics, boost: o.boost && typeof o.boost === 'object' ? o.boost : {}, hp: o.hp,
       offers: o.offers.filter(isStr), rerolls: o.rerolls, restOffer: isStr(o.restOffer) ? o.restOffer : '',
       drafts: isNum(o.drafts) ? o.drafts : 0,
+      tier: isNum(o.tier) ? Math.max(0, Math.min(10, Math.floor(o.tier))) : 0,
       stats: { kills: o.stats.kills ?? 0, bestChain: o.stats.bestChain ?? 1, time: o.stats.time ?? 0 },
     };
   } catch { return null; }

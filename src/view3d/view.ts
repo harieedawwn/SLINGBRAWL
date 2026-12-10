@@ -14,7 +14,9 @@ import { angLerp, clamp, lerp, rand, sharedTextures } from './util';
 import { Decals } from './vfx/decals';
 import { CombatFloor } from './vfx/telegraph';
 import { Particles } from './vfx/particles';
+import type { EventBus } from '../core/events';
 import { Trail } from './vfx/trail';
+import { bindImpact, defOf, NO_COSMETICS, setTrailColor, wearHat, type Equipped } from './actors/cosmetics';
 
 const TRAIL_COLORS = [0xffa93a, 0x3fd6d2, 0xff7aa8];
 
@@ -135,11 +137,22 @@ export class View {
       expr: 0, exprT: 0, blinkT: rand(1, 4), hurtT: 0, spawnT: b.kind === 'hero' ? 0 : 0.0001, deadT: 0, starT: 0,
       x: b.x, z: b.z, vx: 0, vz: 0, alive: true,
     };
-    if (b.kind === 'hero') st.trail = new Trail(TRAIL_COLORS[slot % TRAIL_COLORS.length]!, this.stage.scene);
+    if (b.kind === 'hero') { st.trail = new Trail(TRAIL_COLORS[slot % TRAIL_COLORS.length]!, this.stage.scene); this.dress(st); }
     else { this.decals.ring(b.x, b.z, 0xffffff, 1.6, 0.3); this.dust(b.x, b.z, 10); }
     this.actors.set(b.id, st);
     return st;
   }
+
+  /** Cosmetics the player has equipped (hat, trail colour, impact sparks). */
+  equipped: Equipped = NO_COSMETICS;
+  private dress(st: ActorState): void {
+    wearHat(st.actor, defOf(this.data, this.equipped.hat));
+    const tr = defOf(this.data, this.equipped.trail);
+    if (st.trail) setTrailColor(st.trail, tr ? Number.parseInt(String(tr.params.color).slice(1), 16) : TRAIL_COLORS[st.slot % TRAIL_COLORS.length]!);
+  }
+  setCosmetics(e: Equipped): void { this.equipped = e; for (const st of this.actors.values()) if (st.kind === 'hero') this.dress(st); }
+  /** Hit sparks of the equipped impact effect. */
+  bindCosmetics(bus: EventBus): () => void { return bindImpact(bus, { add: this.fxAdd, norm: this.fxNorm }, () => defOf(this.data, this.equipped.impact)); }
 
   actor(id: number): ActorState | undefined { return this.actors.get(id); }
 

@@ -1,0 +1,226 @@
+{
+ "version": 1,
+ "cosmetics": [
+  {
+   "id": "hat_cuoi",
+   "name": "Nón lá nhỏ",
+   "cat": "hat",
+   "rarity": "common",
+   "blurb": "Nón lá tí hon cho cả đội.",
+   "params": {
+    "kind": "cone",
+    "color": "#d9b46a"
+   }
+  },
+  {
+   "id": "hat_beret",
+   "name": "Mũ nồi bơ",
+   "cat": "hat",
+   "rarity": "common",
+   "blurb": "Mũ nồi mềm như bơ.",
+   "params": {
+    "kind": "beret",
+    "color": "#f2d56b"
+   }
+  },
+  {
+   "id": "hat_no",
+   "name": "Nơ hồng",
+   "cat": "hat",
+   "rarity": "common",
+   "blurb": "Một chiếc nơ to trên đầu.",
+   "params": {
+    "kind": "bow",
+    "color": "#ff7aa8"
+   }
+  },
+  {
+   "id": "hat_cao_boi",
+   "name": "Mũ cao bồi",
+   "cat": "hat",
+   "rarity": "rare",
+   "blurb": "Kéo thun cũng phải ngầu.",
+   "params": {
+    "kind": "brim",
+    "color": "#a8663a"
+   }
+  },
+  {
+   "id": "hat_pha_che",
+   "name": "Mũ phù thủy",
+   "cat": "hat",
+   "rarity": "rare",
+   "blurb": "Chóp nhọn, vành rộng.",
+   "params": {
+    "kind": "wizard",
+    "color": "#5b4aa8"
+   }
+  },
+  {
+   "id": "hat_vuong_mien",
+   "name": "Vương miện bột",
+   "cat": "hat",
+   "rarity": "epic",
+   "blurb": "Nặn từ bột nếp, lấp lánh.",
+   "params": {
+    "kind": "crown",
+    "color": "#ffc53a"
+   }
+  },
+  {
+   "id": "hat_dau_bep",
+   "name": "Mũ đầu bếp",
+   "cat": "hat",
+   "rarity": "rare",
+   "blurb": "Cho đội nào mê nấu nướng.",
+   "params": {
+    "kind": "chef",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "hat_ong_khoi",
+   "name": "Ống khói đồ chơi",
+   "cat": "hat",
+   "rarity": "common",
+   "blurb": "Cao, đen và hơi lố.",
+   "params": {
+    "kind": "stack",
+    "color": "#3a3f55"
+   }
+  },
+  {
+   "id": "trail_cam",
+   "name": "Vệt cam đất",
+   "cat": "trail",
+   "rarity": "common",
+   "blurb": "Vệt bay màu cam nắng.",
+   "params": {
+    "color": "#ff9a3a"
+   }
+  },
+  {
+   "id": "trail_ngoc",
+   "name": "Vệt ngọc bích",
+   "cat": "trail",
+   "rarity": "common",
+   "blurb": "Xanh mát như nước.",
+   "params": {
+    "color": "#3fd6d2"
+   }
+  },
+  {
+   "id": "trail_hong",
+   "name": "Vệt kẹo bông",
+   "cat": "trail",
+   "rarity": "common",
+   "blurb": "Hồng ngọt lịm.",
+   "params": {
+    "color": "#ff7aa8"
+   }
+  },
+  {
+   "id": "trail_tim",
+   "name": "Vệt tím mộng mơ",
+   "cat": "trail",
+   "rarity": "rare",
+   "blurb": "Tím đậm, sáng nhẹ.",
+   "params": {
+    "color": "#a07bff"
+   }
+  },
+  {
+   "id": "trail_vang",
+   "name": "Vệt vàng kim",
+   "cat": "trail",
+   "rarity": "rare",
+   "blurb": "Sáng như xu mới.",
+   "params": {
+    "color": "#ffd24a"
+   }
+  },
+  {
+   "id": "trail_trang",
+   "name": "Vệt tuyết",
+   "cat": "trail",
+   "rarity": "epic",
+   "blurb": "Trắng xóa, nhẹ tênh.",
+   "params": {
+    "color": "#f4f8ff"
+   }
+  },
+  {
+   "id": "hit_sao",
+   "name": "Sao vụn",
+   "cat": "impact",
+   "rarity": "common",
+   "blurb": "Va chạm tóe sao nhỏ.",
+   "params": {
+    "color": "#ffe066",
+    "count": 10,
+    "speed": 7
+   }
+  },
+  {
+   "id": "hit_tim",
+   "name": "Tim bay",
+   "cat": "impact",
+   "rarity": "common",
+   "blurb": "Mỗi cú đập nở vài trái tim.",
+   "params": {
+    "color": "#ff7aa8",
+    "count": 8,
+    "speed": 5
+   }
+  },
+  {
+   "id": "hit_la",
+   "name": "Lá rơi",
+   "cat": "impact",
+   "rarity": "common",
+   "blurb": "Lá xanh xoay tròn khi trúng.",
+   "params": {
+    "color": "#7fcf6a",
+    "count": 9,
+    "speed": 6
+   }
+  },
+  {
+   "id": "hit_tuyet",
+   "name": "Bụi tuyết",
+   "cat": "impact",
+   "rarity": "rare",
+   "blurb": "Bụi trắng lạnh bung ra.",
+   "params": {
+    "color": "#dff3ff",
+    "count": 14,
+    "speed": 8
+   }
+  },
+  {
+   "id": "hit_lua",
+   "name": "Tia lửa",
+   "cat": "impact",
+   "rarity": "rare",
+   "blurb": "Lửa nhỏ nổ lách tách.",
+   "params": {
+    "color": "#ff7a3a",
+    "count": 16,
+    "speed": 9
+   }
+  },
+  {
+   "id": "hit_cau_vong",
+   "name": "Cầu vồng",
+   "cat": "impact",
+   "rarity": "epic",
+   "blurb": "Mỗi hạt một màu.",
+   "params": {
+    "color": "#ff5fa8",
+    "count": 18,
+    "speed": 9,
+    "rainbow": true
+   }
+  }
+ ]
+}

@@ -140,7 +140,7 @@ export function tickBoss(c: Combat, b: Body, st: EnemyAI, br: BossBrain, dt: num
     case 'approach': case 'cooldown': {
       aim();
       if (st.t >= st.dur) { startAttack(c, b, st, br); return; }
-      const w = br.def.walk * c.g.skills.walkMul(b.id);
+      const w = br.def.walk * c.walkMul * c.g.skills.walkMul(b.id);
       if (hero && Math.hypot(hero.x - b.x, hero.z - b.z) > b.r + 2.5) { b.vx = st.fx * w; b.vz = st.fz * w; } else { b.vx = b.vz = 0; }
       return;
     }

@@ -51,8 +51,8 @@
     "restStop": { "healPct": 50, "rareRelicCost": 120, "heroDmgPct": 20 }
   },
   "meta": {
-    "gacha": { "single": 100, "five": 450, "duplicateRefund": 30 },
-    "endlessHpPerLoop": 0.25,
+    "gacha": { "single": 100, "five": 450, "duplicateRefund": 30, "weights": { "common": 70, "rare": 25, "epic": 5 } },
+    "tierXuPct": 10, "dailyScore": { "wave": 100, "kill": 10, "chain": 20, "win": 500 }, "endlessHpPerLoop": 0.25,
     "tiers": [
       { "tier": 1, "enemyHpPct": 20 },
       { "tier": 2, "extraEnemyPerWave": 1 },

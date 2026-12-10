@@ -9,6 +9,9 @@ export interface MenuActions {
   toSquad(): void;
   toCollection(): void;
   toTrophies(): void;
+  toGacha(): void;
+  toDaily(): void;
+  toTiers(): void;
   setDexTab(tab: 'heroes' | 'enemies' | 'relics'): void;
   toTitle(): void;
   togglePick(id: string): void;
@@ -64,10 +67,13 @@ export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
         <div class="panel__grid">
           <button type="button" class="btn" id="btn-heroes" onClick={a.toSquad}>{t('hub.heroes')}</button>
           <button type="button" class="btn" id="btn-settings" onClick={a.openSettings}>{t('title.settings')}</button>
-          <Lock label={t('hub.gacha')} />
-          <Lock label={t('hub.daily')} />
+          <button type="button" class="btn" id="btn-gacha" onClick={a.toGacha}>{t('hub.gacha')}</button>
+          <button type="button" class="btn" id="btn-daily" onClick={a.toDaily}>{t('hub.daily')}</button>
           <button type="button" class="btn" id="btn-collection" onClick={a.toCollection}>{t('hub.collection')}</button>
           <button type="button" class="btn" id="btn-trophies" onClick={a.toTrophies}>{t('hub.trophies')}</button>
+          {s.profile.tierOpen || s.profile.endlessOpen
+            ? <button type="button" class="btn panel__wide" id="btn-tiers" onClick={a.toTiers}>{t('hub.tiersBtn')}</button>
+            : <span class="panel__wide"><Lock label={t('hub.tiersBtn')} /></span>}
         </div>
       </div>
     </div>

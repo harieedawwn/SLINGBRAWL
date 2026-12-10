@@ -2,7 +2,24 @@ import { useEffect, useState } from 'preact/hooks';
 
 export interface HeroChip { id: string; name: string; img: string; busy: boolean }
 
-export type Screen = 'title' | 'hub' | 'squad' | 'collection' | 'trophies' | 'play';
+export type Screen = 'title' | 'hub' | 'squad' | 'collection' | 'trophies' | 'gacha' | 'daily' | 'tiers' | 'play';
+
+/** One cosmetic as the Máy quay đồ shows it. */
+export interface CosmeticView { id: string; name: string; blurb: string; cat: 'hat' | 'trail' | 'impact'; rarity: 'common' | 'rare' | 'epic'; rarityName: string; color: string; owned: boolean; worn: boolean }
+export interface TierFx { tier: number; lines: string[] }
+/** Everything the Máy quay đồ, Thử thách ngày and Cấp khó screens show. */
+export interface ProfileView {
+  xu: number; cost1: number; cost5: number; items: CosmeticView[]; cat: 'hat' | 'trail' | 'impact'; msg: string;
+  dayLabel: string; dailySquad: string[]; dailyArena: string; dailyToday: number; dailyBest: number; dailyReady: boolean;
+  tierOpen: boolean; tierPick: number; tierTop: number; tierFx: TierFx[]; tierRewardPct: number;
+  endlessOpen: boolean; endlessBest: number;
+}
+export const EMPTY_PROFILE: ProfileView = {
+  xu: 0, cost1: 0, cost5: 0, items: [], cat: 'hat', msg: '', dayLabel: '', dailySquad: [], dailyArena: '', dailyToday: 0, dailyBest: 0, dailyReady: true,
+  tierOpen: false, tierPick: 0, tierTop: 0, tierFx: [], tierRewardPct: 0, endlessOpen: false, endlessBest: 0,
+};
+/** How the last run ended, for the result card. */
+export interface EndView { kind: 'normal' | 'daily' | 'endless'; tier: number; xu: number; score: number; best: number }
 
 /** A hero on the squad-select screen. */
 export interface RosterItem { id: string; name: string; blurb: string; img: string; /** How to unlock it; '' = playable. */ lock: string }
@@ -60,6 +77,8 @@ export interface UiState {
   result: '' | 'won' | 'lost';
   hasSave: boolean;
   run: RunView;
+  profile: ProfileView;
+  end: EndView;
 }
 
 export const EMPTY_DEX: DexView = { heroes: [], enemies: [], relics: [] };

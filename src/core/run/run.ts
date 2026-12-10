@@ -2,9 +2,12 @@ import type { RelicDef } from '../../data/schema';
 import { RelicEngine } from '../relics/engine';
 import type { Game } from '../sim/game';
 import { drawOffers, rerollCost } from './draft';
+import { endlessHpMul } from './endless';
+import { tierMods, type TierMods } from './tiers';
 import { WaveDirector } from './director';
 import { clearSave, SAVE_VERSION, writeSave, type RunSave, type RunStats, type SaveStore } from './save';
 
+export type RunKind = 'normal' | 'daily' | 'endless';
 export type RunPhase = 'fight' | 'clear' | 'draft' | 'rest' | 'won' | 'lost';
 
 const CLEAR_PAUSE = 1.3;
@@ -26,6 +29,11 @@ export class Run {
   drafts = 0;
   boost: Record<string, number> = {};
   stats: RunStats = { kills: 0, bestChain: 1, time: 0 };
+  /** Which mode this run plays; set before `restart()`. Only 'normal' runs are saved. */
+  kind: RunKind = 'normal';
+  tier = 0;
+  /** Endless: laps completed. */
+  loop = 0;
   /** Bumps when anything the UI shows changes. */
   version = 0;
   storage: SaveStore | undefined;
@@ -54,12 +62,16 @@ export class Run {
   private get biome() { return this.g.data.biomes.find((b) => b.id === this.biomeId)!; }
   get waveTotal(): number { return this.biome.waves.length; }
   /** 1-based wave number across the run (what the HUD and snapshot show). */
-  get waveNo(): number { return this.biomeIdx * this.g.bal.run.wavesPerBiome + this.waveIdx + 1; }
+  get waveNo(): number { return (this.biomeIdx + this.loop) * this.g.bal.run.wavesPerBiome + this.waveIdx + 1; }
+  get mods(): TierMods { return tierMods(this.g.bal, this.tier); }
   get isBossWave(): boolean { return typeof this.biome.waves[this.waveIdx]?.boss === 'string'; }
   get rerollPrice(): number { return rerollCost(this.g.bal, this.rerolls, this.g.mods.rerollMul); }
   get restPrice(): number { return this.g.bal.run.restStop.rareRelicCost; }
   get over(): boolean { return this.phase === 'won' || this.phase === 'lost'; }
   get relics(): readonly string[] { return this.engine.owned; }
+
+  /** Pick the mode for the next run (call before `restart()` / `Game.reset()`). */
+  setMode(kind: RunKind, tier = 0): void { this.kind = kind; this.tier = kind === 'normal' ? tier : 0; }
 
   private bump(): void { this.version++; }
   private weights() { const w = this.g.bal.run.rarityWeights; return w[this.biomeId] ?? w[this.g.bal.run.biomes[0] as string] as { common: number; rare: number; epic: number }; }
@@ -84,15 +96,42 @@ export class Run {
 
   private startWave(): void {
     const g = this.g;
-    const spec = this.biome.waves[this.waveIdx] ?? {};
+    const base = this.biome.waves[this.waveIdx] ?? {};
     const rs = g.bal.run.hpScale;
-    const hpMul = (1 + rs.perBiome * this.biomeIdx) * (1 + rs.perWave * this.waveIdx);
+    const tm = this.mods;
+    const hpMul = (1 + rs.perBiome * this.biomeIdx) * (1 + rs.perWave * this.waveIdx) * (1 + tm.enemyHpPct / 100) * endlessHpMul(g.bal, this.loop);
+    const spec = this.tierSpec(base, tm);
+    const c = g.combat;
+    if (c) { c.telegraphMul = Math.max(0.2, 1 + tm.telegraphPct / 100); c.walkMul = 1 + tm.enemyWalkPct / 100; c.dmgMul = 1 + tm.enemyDmgPct / 100; }
     g.charges = g.bal.charges.max; g.chargeProgress = 0;
     this.phase = 'fight';
+    if (tm.floorHazards && typeof base.boss !== 'string') this.dropHazards();
     this.director.start(spec, hpMul);
     this.persist('fight');
     g.events.emit('waveStart', { biome: this.biomeId, wave: this.waveNo });
     this.bump();
+  }
+
+  /** Tier 9: a few spicy puddles on the court for the wave (seeded, so a replay matches). */
+  private dropHazards(): void {
+    const g = this.g;
+    for (let i = 0; i < 2; i++) {
+      const r = 1.1;
+      g.addZone({ kind: 'hot_sauce', x: g.rng.range(-g.world.w / 2 + 3, g.world.w / 2 - r), z: g.rng.range(-g.world.d / 2 + r, g.world.d / 2 - r), r, speedMul: 1, frictionMul: 1, life: 40, dps: 4 });
+    }
+  }
+
+  /** Extra enemies and boss escorts from the tier. */
+  private tierSpec(base: Record<string, string | number>, tm: TierMods): Record<string, string | number> {
+    const spec = { ...base };
+    const ids = this.g.data.enemies.filter((e) => e.from === this.biomeId).map((e) => e.id);
+    if (typeof spec.boss === 'string') {
+      if (tm.bossSummons && ids[0]) spec[ids[0]] = 2;
+    } else if (tm.extraEnemyPerWave > 0) {
+      const top = Object.keys(spec).sort((a, b) => Number(spec[b]) - Number(spec[a]) || a.localeCompare(b))[0] ?? ids[0];
+      if (top) spec[top] = Number(spec[top] ?? 0) + tm.extraEnemyPerWave;
+    }
+    return spec;
   }
 
   private waveCleared(): void {
@@ -107,7 +146,7 @@ export class Run {
 
   private enterDraft(): void {
     this.offers = drawOffers(this.relicDefs(), this.weights(), this.engine.owned, 3, this.g.rng);
-    this.rerolls = 0; this.drafts++;
+    this.rerolls = this.mods.rerollsPerWave; this.drafts++;
     if (this.offers.length === 0) { this.nextWave(); return; }
     this.phase = 'draft';
     this.persist('draft'); this.bump();
@@ -161,7 +200,8 @@ export class Run {
   restHeal(): boolean {
     if (this.phase !== 'rest') return false;
     const t = this.g.team;
-    t.hp = Math.min(t.max, t.hp + Math.round((t.max * this.g.bal.run.restStop.healPct) / 100));
+    const pct = Math.max(0, this.g.bal.run.restStop.healPct + this.mods.waveHealPct);
+    t.hp = Math.min(t.max, t.hp + Math.round((t.max * pct) / 100));
     this.finishRest();
     return true;
   }
@@ -182,19 +222,20 @@ export class Run {
   }
 
   private finishRest(): void {
-    // One arena in P06: the run ends after the first Rest Stop.
+    // One arena per run: a normal or daily run is won at the first Rest Stop; Endless laps the arena with tougher enemies.
+    if (this.kind === 'endless') { this.loop++; this.waveIdx = 0; this.startWave(); return; }
     this.finish('won');
   }
 
   // ---------- save / restart ----------
 
   private persist(phase: 'fight' | 'draft' | 'rest'): void {
-    if (!this.storage) return;
+    if (!this.storage || this.kind !== 'normal') return;
     const g = this.g;
     const s: RunSave = {
       version: SAVE_VERSION, seed: g.seed, squad: [...g.squadIds], biome: this.biomeId, waveIdx: this.waveIdx, phase,
       coins: this.coins, relics: [...this.engine.owned], boost: { ...this.boost }, hp: g.team.hp,
-      offers: [...this.offers], rerolls: this.rerolls, restOffer: this.restOffer, drafts: this.drafts, stats: { ...this.stats },
+      offers: [...this.offers], rerolls: this.rerolls, restOffer: this.restOffer, drafts: this.drafts, stats: { ...this.stats }, tier: this.tier,
     };
     writeSave(this.storage, s);
   }
@@ -203,6 +244,7 @@ export class Run {
   restore(s: RunSave): void {
     const g = this.g;
     this.engine.clear();
+    this.kind = 'normal'; this.tier = typeof s.tier === 'number' ? s.tier : 0;
     for (const id of s.relics) this.engine.add(id);
     this.waveIdx = Math.max(0, Math.min(s.waveIdx, this.waveTotal - 1));
     this.coins = s.coins; this.boost = { ...s.boost }; this.stats = { ...s.stats };
@@ -220,7 +262,7 @@ export class Run {
   restart(): void {
     this.engine.clear();
     this.phase = 'fight'; this.waveIdx = 0; this.biomeIdx = 0; this.coins = 0; this.offers = []; this.rerolls = 0;
-    this.restOffer = ''; this.drafts = 0; this.boost = {}; this.stats = { kills: 0, bestChain: 1, time: 0 };
+    this.restOffer = ''; this.drafts = 0; this.loop = 0; this.boost = {}; this.stats = { kills: 0, bestChain: 1, time: 0 };
     this.director.active = false; this.needStart = true; this.clearT = 0;
     if (this.storage) clearSave(this.storage);
     this.bump();

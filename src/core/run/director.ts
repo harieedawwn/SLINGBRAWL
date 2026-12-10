@@ -16,6 +16,7 @@ export class WaveDirector {
     this.queue = [];
     if (typeof spec.boss === 'string') {
       this.queue.push(spec.boss);
+      for (const [id, n] of Object.entries(spec)) if (id !== 'boss') for (let i = 0; i < Number(n); i++) this.queue.push(id);
       hpMul = 1;
     } else {
       for (const [id, n] of Object.entries(spec)) for (let i = 0; i < Number(n); i++) this.queue.push(id);

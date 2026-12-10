@@ -29,6 +29,9 @@ export class Combat {
   readonly projectiles: Projectile[] = [];
   /** Multiplier on telegraph time (difficulty tiers later). */
   telegraphMul = 1;
+  /** Enemy walk speed and damage to the team (difficulty tiers). */
+  walkMul = 1;
+  dmgMul = 1;
   over = false;
   private readonly iframes = new Map<number, number>();
   private readonly dead: { id: number; shotId: number }[] = [];
@@ -99,7 +102,7 @@ export class Combat {
   /** Damage to the shared bar. Returns false when the hero is in i-frames or the run is over. */
   damageTeam(dmg: number, hero: Body, x: number, z: number): boolean {
     if (this.over || dmg <= 0 || this.iframes.has(hero.id)) return false;
-    dmg = Math.max(1, Math.round(dmg * this.g.mods.damageTakenMul));
+    dmg = Math.max(1, Math.round(dmg * this.g.mods.damageTakenMul * this.dmgMul));
     const team = this.g.team;
     const soak = Math.min(team.shield, dmg);
     team.shield -= soak;

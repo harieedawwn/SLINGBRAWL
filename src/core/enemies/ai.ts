@@ -89,7 +89,7 @@ export function tickEnemy(c: Combat, b: Body, st: EnemyAI, dt: number): void {
         st.locked = false; st.hitDone = false;
         b.vx = b.vz = 0;
         c.g.events.emit('windupStart', { enemyId: b.id, enemyDef: st.def.id });
-      } else { const w = st.def.walk * c.g.skills.walkMul(b.id); b.vx = st.fx * w; b.vz = st.fz * w; }
+      } else { const w = st.def.walk * c.walkMul * c.g.skills.walkMul(b.id); b.vx = st.fx * w; b.vz = st.fz * w; }
       return;
     }
     case 'windup': {

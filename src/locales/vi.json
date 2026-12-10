@@ -25,7 +25,9 @@
   "locked": "Chưa mở khóa",
   "endless": "Chế độ Vô tận",
   "tier": "Cấp khó {n}",
-  "squadLabel": "Đội hình"
+  "squadLabel": "Đội hình",
+  "tiersBtn": "Cấp khó & Vô tận",
+  "gachaSub": "{n} Xu"
  },
  "modes": {
   "main": "Chơi chính",
@@ -100,7 +102,13 @@
   "endless": "Đi tiếp Vô tận",
   "wavesLine": "{n}/{total}",
   "coins": "{n} Xu",
-  "toHub": "Về Sân chung"
+  "toHub": "Về Sân chung",
+  "xu": "Xu nhận được",
+  "score": "Điểm",
+  "dayBest": "Kỷ lục hôm nay",
+  "endlessEnd": "Kết thúc Vô tận",
+  "endlessWave": "Đợt xa nhất",
+  "tier": "Cấp khó {n}"
  },
  "pause": {
   "title": "Tạm dừng",
@@ -161,7 +169,18 @@
    "Mũ & Phụ kiện",
    "Vệt bay",
    "Hiệu ứng va chạm"
-  ]
+  ],
+  "title": "Máy quay đồ",
+  "back": "Quay lại sân chung",
+  "xu": "{n} Xu",
+  "owned": "Đã có {have}/{total}",
+  "lastNew": "Mở khóa mới: {name}",
+  "lastDup": "{name} — đã có, đổi thành +{n} Xu",
+  "tooPoor": "Chưa đủ Xu. Chơi thêm một lượt nhé.",
+  "empty": "Chưa sở hữu",
+  "locked": "Chưa có",
+  "hint": "Chỉ đổi diện mạo, không đổi sức mạnh.",
+  "pullMany": "Quay 5 lần"
  },
  "errors": {
   "squad": "Cần chọn đủ 3 nhân vật trước khi vào trận.",
@@ -211,5 +230,49 @@
  "boss": {
   "phase2": "Trùm nổi giận!",
   "stun": "Đang choáng — đánh mạnh!"
+ },
+ "daily": {
+  "title": "Thử thách ngày",
+  "back": "Quay lại sân chung",
+  "date": "Ngày {d}",
+  "squad": "Đội hình hôm nay",
+  "arena": "Sân đấu",
+  "today": "Kỷ lục hôm nay",
+  "best": "Kỷ lục của bạn",
+  "none": "Chưa chơi",
+  "start": "Bắt đầu",
+  "desc": "Sân đấu và đội hình cố định mỗi ngày. So với kỷ lục của bạn.",
+  "loading": "Đang chuẩn bị sân đấu…",
+  "score": "Điểm"
+ },
+ "tiers": {
+  "title": "Cấp khó",
+  "back": "Quay lại sân chung",
+  "locked": "Thắng một lượt chơi để mở Cấp khó.",
+  "level": "Cấp {n}",
+  "none": "Không thêm điều kiện",
+  "pick": "Chọn cấp",
+  "reward": "Thưởng Xu +{pct}%",
+  "start": "Vào trận · Cấp {n}",
+  "startPlain": "Vào trận thường",
+  "cleared": "Đã vượt đến cấp {n}",
+  "endlessTitle": "Chế độ Vô tận",
+  "endlessDesc": "Các đợt quái tăng dần không giới hạn. Thử sức chịu đựng của đội hình.",
+  "endlessLocked": "Hạ cả 3 Trùm để mở Vô tận.",
+  "endlessStart": "Vào Vô tận",
+  "endlessBest": "Đợt xa nhất: {n}",
+  "lower": "Giảm cấp",
+  "higher": "Tăng cấp",
+  "fx": {
+   "enemyHpPct": "Quái +{n}% máu",
+   "extraEnemyPerWave": "Mỗi đợt thêm {n} quái",
+   "waveHealPct": "Điểm nghỉ hồi ít hơn {n}%",
+   "bossSummons": "Trùm gọi thêm quái",
+   "enemyWalkPct": "Quái đi nhanh hơn {n}%",
+   "telegraphPct": "Báo đòn ngắn hơn {n}%",
+   "rerollsPerWave": "Đổi thẻ đắt hơn một nấc",
+   "enemyDmgPct": "Quái đánh đau hơn {n}%",
+   "floorHazards": "Sàn có bẫy"
+  }
  }
 }
