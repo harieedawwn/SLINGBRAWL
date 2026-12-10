@@ -164,6 +164,19 @@ Boot.guard(() => {
   let metaSeen = -1;
   let flushIn = 2;
   game.events.on('waveEnd', (e) => { fx.float(app.clientWidth / 2, app.clientHeight * 0.4, t('draft.waveDone', { n: ((e.wave - 1) % bal.run.wavesPerBiome) + 1 }), 'big'); });
+  game.events.on('par', (e) => {
+    const el = document.createElement('div');
+    el.className = 'parpop'; el.setAttribute('role', 'status');
+    app.appendChild(el);
+    const dur = bal.shots.par.countUp * 1000; const t0 = performance.now();
+    const tick = (now: number): void => {
+      const k = Math.min(1, (now - t0) / dur);
+      el.textContent = t('hud.par', { spare: e.spare, n: Math.round(e.coins * k) });
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => el.remove(), dur + 1400);
+  });
   game.events.on('teamHit', () => {
     const el = refs.top?.querySelector('.teamhp'); if (!el) return;
     el.classList.remove('hit'); void (el as HTMLElement).offsetWidth; el.classList.add('hit');
@@ -270,7 +283,7 @@ Boot.guard(() => {
   };
   onInstallable((on) => store.set({ installable: on }));
   render(h(App, {
-    store, refs, charges: bal.charges.max,
+    store, refs,
     hud: { select: (id: string) => game.select(id), pause: () => pause(true) },
     pause: {
       resume: () => pause(false),
@@ -349,7 +362,10 @@ Boot.guard(() => {
   });
 
   // ---------- frame ----------
-  const pipEls: HTMLElement[] = [];
+  let shotsEl: HTMLElement | null = null;
+  const hpTag = document.createElement('div');
+  hpTag.className = 'hptag'; hpTag.setAttribute('aria-hidden', 'true');
+  app.appendChild(hpTag);
   Boot.loop((dt) => {
     game.step(dt);
     if (view.biomeId !== game.biomeId) view.setBiome(game.biomeId);
@@ -360,14 +376,23 @@ Boot.guard(() => {
     vignette.classList.toggle('on', snap.timeScale < 0.6 && !snap.paused);
     sfx.slow(snap.timeScale);
     if (refs.pips) {
-      if (pipEls.length === 0) pipEls.push(...(refs.pips.querySelectorAll('.pip') as NodeListOf<HTMLElement>));
-      const prog = snap.chargeProgress / bal.charges.regen;
-      for (let i = 0; i < pipEls.length; i++) {
-        const el = pipEls[i]!;
-        const full = snap.charges >= i + 1;
-        el.style.setProperty('--p', (full ? 1 : i === snap.charges ? prog : 0).toFixed(3));
-        if (el.classList.contains('full') !== full) el.classList.toggle('full', full);
+      const el = (shotsEl ??= refs.pips.querySelector('.shots__n') as HTMLElement | null);
+      const debt = snap.overdraft > 0;
+      const txt = debt ? t('hud.overdraft') : String(snap.charges);
+      if (el && el.textContent !== txt) el.textContent = txt;
+      if (refs.pips.classList.contains('debt') !== debt) refs.pips.classList.toggle('debt', debt);
+      // overdraft cost tag next to the aiming hero
+      const a = view.aimState;
+      const tagOn = debt && a.active && a.power > 0;
+      if (tagOn) {
+        const hb = snap.bodies.find((b) => b.id === a.heroBodyId);
+        if (hb) {
+          const p = view.toScreen(hb.x, 1.4, hb.z, { x: 0, y: 0 });
+          hpTag.textContent = t('hud.hpTag', { n: snap.overdraft });
+          hpTag.style.transform = `translate(${p.x.toFixed(0)}px,${p.y.toFixed(0)}px) translate(-50%,-100%)`;
+        }
       }
+      if (hpTag.classList.contains('on') !== tagOn) hpTag.classList.toggle('on', tagOn);
     }
     const busy = (id: string): boolean => snap.bodies.some((b) => b.kind === 'hero' && b.defId === id && b.shotId !== 0);
     const heroes = store.state.heroes;

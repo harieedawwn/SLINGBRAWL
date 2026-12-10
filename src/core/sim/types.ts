@@ -45,7 +45,10 @@ export interface Shot {
   t: number;
   bounces: number;
   overtime: boolean;
-  refunded: boolean;
+  /** Refund triggers already paid for this shot (chain / kills / interrupt) and how many shots it gave back. */
+  paid: Set<'chain' | 'kills' | 'interrupt'>;
+  refunds: number;
+  kills: number;
 }
 
 export interface World {
@@ -95,8 +98,10 @@ export interface Snapshot {
   paused: boolean;
   aiming: boolean;
   selected: string;
+  /** Shots left this wave (0 = overdraft: the next shot costs HP). */
   charges: number;
-  chargeProgress: number;
+  /** HP the next shot will cost (0 while shots are left); `overdraftN` = overdraft shots taken this wave. */
+  overdraft: number;
   arena: { w: number; d: number };
   bodies: BodySnap[];
   bumpers: Bumper[];

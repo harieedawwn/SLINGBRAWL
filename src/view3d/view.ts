@@ -4,6 +4,7 @@ import type { Snapshot } from '../core/sim';
 import type { AiSnap, BodySnap } from '../core/sim/types';
 import { shakeMul } from '../platform/settings';
 import { AimView } from './aim';
+import { HpBars } from './hpbars';
 import { buildArena, type ArenaView } from './arena';
 import { EXPR, type Actor } from './actors/actor';
 import { buildEnemy, buildHero } from './actors/recipes';
@@ -41,6 +42,7 @@ export class View {
   readonly fxStar: Particles;
   readonly decals: Decals;
   readonly aim: AimView;
+  private readonly hpBars: HpBars;
   readonly floor: CombatFloor;
   /** Menu screens: the squad hops on the rooftop instead of waiting for a shot. */
   menu = false;
@@ -76,6 +78,7 @@ export class View {
     this.fxStar = new Particles(T.star, 80, THREE.NormalBlending, scene, camera);
     this.decals = new Decals(scene, T.splat);
     this.aim = new AimView(scene);
+    this.hpBars = new HpBars(scene, camera, (id) => !!data.enemies.find((e) => e.id === id)?.elite);
     this.floor = new CombatFloor(scene, (def) => {
       const c = data.enemies.find((e) => e.id === def)?.model.colors?.[0] ?? '#8a4bd0';
       return new THREE.Color(c).getHex();
@@ -251,9 +254,10 @@ export class View {
       const bal = this.data.balance.aim;
       this.aim.draw({
         hero, dirX: a.dirX, dirZ: a.dirZ, power: a.power, length: bal.previewBase + bal.previewPerPower * a.power,
-        arena: snap.arena, bumpers: snap.bumpers, bodies: snap.bodies, isWindup: this.isWindup,
+        arena: snap.arena, bumpers: snap.bumpers, bodies: snap.bodies, isWindup: this.isWindup, debt: snap.overdraft > 0,
       }, t);
     } else this.aim.hide();
+    this.hpBars.update(snap.bodies, this.worldPerPx, this.aim.hitId);
 
     // camera shake
     const cam = this.stage.camera;

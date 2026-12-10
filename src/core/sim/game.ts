@@ -37,8 +37,10 @@ export class Game {
   tick = 0;
   /** Game time in seconds. */
   t = 0;
+  /** Shots left this wave. */
   charges: number;
-  chargeProgress = 0;
+  /** Overdraft shots taken this wave (HP cost grows with it). */
+  overdraftN = 0;
   selected: string;
   paused = false;
 
@@ -87,13 +89,14 @@ export class Game {
       this.world.bodies.push(makeHeroBody(++this.idSeq, def, data, p.x, p.z));
     });
     this.selected = squadIds[0] ?? '';
-    this.charges = this.bal.charges.max;
+    this.charges = this.bal.shots.sandbox;
     this.squadIds = squadIds;
     for (const b of this.world.bodies) if (b.kind === 'hero') this.team.max += b.hp;
     this.team.hp = this.team.max;
     if (opts.combat) this.combat = new Combat(this);
     if (opts.combat && opts.waves) this.waves = new SandboxWaves(this, biomeId);
     this.skills = new Skills(this);
+    this.wireRefunds();
     if (opts.combat && opts.run) this.run = new Run(this, biomeId);
   }
 
@@ -101,7 +104,8 @@ export class Game {
 
   /** Slingshot a hero. `power` is 0..1 (pull length mapped by the view). Returns false if refused. */
   launch(heroId: string, dirX: number, dirZ: number, power: number): boolean {
-    if (this.paused || this.charges < 1 || this.combat?.over) return false;
+    if (this.paused || this.combat?.over) return false;
+    if (this.charges < 1 && !this.combat) return false;
     if (this.run && this.run.phase !== 'fight') return false;
     const b = this.heroBody(heroId);
     if (!b || b.shotId !== 0) return false;
@@ -116,14 +120,15 @@ export class Game {
     b.vz = uz * speed;
     const shot: Shot = {
       id: ++this.shotSeq, owner: b.id, members: new Set([b.id]),
-      chain: 1, t: 0, bounces: 0, overtime: false, refunded: false,
+      chain: 1, t: 0, bounces: 0, overtime: false, paid: new Set(), refunds: 0, kills: 0,
     };
     this.shots.set(shot.id, shot);
     b.shotId = shot.id;
-    if (this.charges === this.bal.charges.max) this.chargeProgress = 0;
-    this.charges -= 1;
+    const over = this.charges < 1;
+    if (!over) this.charges -= 1;
     this.events.emit('launch', { shotId: shot.id, heroId, bodyId: b.id, x: b.x, z: b.z, dirX: ux, dirZ: uz, speed });
     this.events.emit('charge', { charges: this.charges, reason: 'launch' });
+    if (over) this.payOverdraft();
     return true;
   }
 
@@ -161,7 +166,7 @@ export class Game {
       const p = heroStart(n++, this.squadIds.length);
       b.x = p.x; b.z = p.z; b.vx = 0; b.vz = 0; b.shotId = 0; b.knock = 0;
     }
-    this.charges = this.bal.charges.max; this.chargeProgress = 0;
+    this.charges = this.bal.shots.sandbox; this.overdraftN = 0;
     this.team.hp = this.team.max; this.team.shield = 0; this.reviveUsed = false;
     this.combat?.reset(); this.waves?.reset(); this.skills.reset(); this.run?.restart();
     this.time.hitStop = 0;
@@ -280,7 +285,7 @@ export class Game {
     return {
       tick: this.tick, time: this.t, timeScale: this.time.scale, hitStop: this.time.hitStop,
       paused: this.paused, aiming: this.time.aiming, selected: this.selected,
-      charges: this.charges, chargeProgress: this.chargeProgress,
+      charges: this.charges, overdraft: this.overdraftCost(),
       arena: { w: this.world.w, d: this.world.d },
       bodies: this.world.bodies.map((b) => ({
         id: b.id, kind: b.kind, defId: b.defId, x: b.x, z: b.z, vx: b.vx, vz: b.vz, r: b.r,
@@ -309,7 +314,6 @@ export class Game {
     this.tick++;
     this.t += dt;
     this.events.emit('tick', { dt });
-    this.regenCharges(dt);
     this.waves?.update(dt);
     this.run?.update(dt);
     this.combat?.update(dt);
@@ -328,16 +332,66 @@ export class Game {
     this.tickShots(dt);
   }
 
-  private regenCharges(dt: number): void {
-    const c = this.bal.charges;
-    if (this.charges >= c.max) { this.chargeProgress = 0; return; }
-    this.chargeProgress += dt;
-    const need = c.regen * this.mods.chargeRegenMul;
-    if (this.chargeProgress >= need) {
-      this.chargeProgress -= need;
-      this.charges += 1;
-      this.events.emit('charge', { charges: this.charges, reason: 'regen' });
-    }
+  // ---------- shot budget ----------
+
+  /** HP the next shot would cost: 0 while shots are left, else the % table step of this wave's overdraft count. */
+  overdraftCost(): number {
+    if (this.charges > 0 || !this.combat) return 0;
+    const pct = this.bal.shots.overdraft.pct;
+    const p = pct[Math.min(this.overdraftN, pct.length - 1)] as number;
+    return Math.max(1, Math.round((this.team.max * p) / 100));
+  }
+
+  /** New wave: fresh budget, overdraft counter back to 0. */
+  setBudget(n: number): void {
+    this.charges = n; this.overdraftN = 0;
+    this.events.emit('charge', { charges: n, reason: 'wave' });
+  }
+
+  /** Pay the overdraft of the shot that just left: real HP, shield ignored; lethal leaves 1 HP once; at 1 HP the run ends. */
+  private payOverdraft(): void {
+    const cost = this.overdraftCost();
+    this.overdraftN++;
+    const t = this.team;
+    let spared = false;
+    if (t.hp <= 1) t.hp = 0;
+    else if (t.hp <= cost) { t.hp = 1; spared = true; }
+    else t.hp -= cost;
+    this.events.emit('overdraft', { n: this.overdraftN, cost, hp: t.hp, lethalSpared: spared });
+    if (t.hp <= 0) this.combat?.endRun();
+  }
+
+  /** Give one shot back to the player (cap +`perShotCap` per shot). Returns whether it counted. */
+  refundShot(shotId: number, why: 'chain' | 'kills' | 'interrupt' | 'relic', n = 1): boolean {
+    const shot = this.shots.get(shotId);
+    if (!shot) return false;
+    const cap = this.bal.shots.refund.perShotCap;
+    const give = Math.min(n, cap - shot.refunds);
+    if (give <= 0) return false;
+    shot.refunds += give;
+    this.charges += give;
+    const owner = this.body(shot.owner);
+    this.events.emit('charge', { charges: this.charges, reason: 'refund' });
+    this.events.emit('shotRefund', { shotId, why, charges: this.charges, x: owner?.x ?? 0, z: owner?.z ?? 0 });
+    return true;
+  }
+
+  private wireRefunds(): void {
+    const r = this.bal.shots.refund;
+    const once = (id: number, key: 'chain' | 'kills' | 'interrupt', why: 'chain' | 'kills' | 'interrupt'): void => {
+      const shot = this.shots.get(id);
+      if (!shot || shot.paid.has(key)) return;
+      shot.paid.add(key);
+      this.refundShot(id, why);
+    };
+    this.events.on('chain', (e) => { if (e.chain >= r.chainAt) once(e.shotId, 'chain', 'chain'); });
+    this.events.on('interrupt', (e) => { once(e.shotId, 'interrupt', 'interrupt'); });
+    this.events.on('kill', (e) => {
+      const shot = this.shots.get(e.shotId);
+      if (!shot) return;
+      shot.kills++;
+      if (shot.kills >= r.killsAt) once(e.shotId, 'kills', 'kills');
+    });
   }
 
   private zoneFrictionMul(b: Body): number {
@@ -556,14 +610,6 @@ export class Game {
     });
     this.events.emit('chain', { shotId: shot.id, chain: shot.chain });
     this.requestHitStop(shot.chain >= 3 ? 'big' : 'ally');
-    const ch = this.bal.charges;
-    if (!shot.refunded && shot.chain >= ch.refundAtChain) {
-      shot.refunded = true;
-      if (this.charges < ch.max) {
-        this.charges += 1;
-        this.events.emit('charge', { charges: this.charges, reason: 'refund' });
-      }
-    }
   }
 
   private tickZones(dt: number): void {

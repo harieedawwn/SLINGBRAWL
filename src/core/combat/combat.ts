@@ -33,6 +33,8 @@ export class Combat {
   walkMul = 1;
   dmgMul = 1;
   over = false;
+  /** Seconds since the last launch or wave start; past `bal.idle.after` the enemies press the attack (QA-1). */
+  idleT = 0;
   private readonly iframes = new Map<number, number>();
   private readonly dead: { id: number; shotId: number }[] = [];
   private readonly dominoLast = new Map<number, number>();
@@ -42,6 +44,8 @@ export class Combat {
     ev.on('enemyHit', (e) => this.onEnemyHit(e));
     ev.on('wall', (e) => this.onWall(e));
     ev.on('enemyContact', (e) => this.onContact(e));
+    ev.on('launch', () => { this.idleT = 0; });
+    ev.on('waveStart', () => { this.idleT = 0; });
   }
 
   get bal() { return this.g.bal; }
@@ -55,13 +59,17 @@ export class Combat {
 
   reset(): void {
     this.ai.clear(); this.brains.clear(); this.projectiles.length = 0; this.iframes.clear(); this.dead.length = 0; this.dominoLast.clear();
-    this.over = false;
+    this.over = false; this.idleT = 0;
   }
+
+  /** True once the team has sat still long enough that enemies walk faster and wind up from further away. */
+  get pressing(): boolean { return this.idleT >= this.bal.idle.after; }
 
   // ---------- per substep ----------
 
   update(dt: number): void {
     this.flushDead();
+    this.idleT += dt;
     for (const [id, v] of this.iframes) { if (v - dt <= 0) this.iframes.delete(id); else this.iframes.set(id, v - dt); }
     if (this.over) {
       for (const b of this.g.world.bodies) if (b.kind !== 'hero') { b.driven = true; b.vx = 0; b.vz = 0; }
@@ -115,6 +123,13 @@ export class Combat {
       this.g.events.emit('teamDown', { revived: false });
     }
     return true;
+  }
+
+  /** End the run as lost (overdraft at 1 HP). */
+  endRun(): void {
+    if (this.over) return;
+    this.over = true;
+    this.g.events.emit('teamDown', { revived: false });
   }
 
   hasIframes(heroBodyId: number): boolean { return this.iframes.has(heroBodyId); }

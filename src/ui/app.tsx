@@ -11,14 +11,14 @@ import { ResultCard } from './screens/result';
 import type { Store } from './store';
 
 export interface AppProps {
-  store: Store; refs: HudRefs; charges: number; hud: HudActions; pause: PauseActions; run: RunActions;
+  store: Store; refs: HudRefs; hud: HudActions; pause: PauseActions; run: RunActions;
   menu: MenuActions; gacha: GachaActions; tiers: TierActions; startDaily(): void; onRestart(): void; onHub(): void; closeSettings(): void; fullscreen(): void;
 }
 
 export function App(p: AppProps) {
   return (
     <>
-      <Hud store={p.store} actions={p.hud} refs={p.refs} charges={p.charges} />
+      <Hud store={p.store} actions={p.hud} refs={p.refs} />
       <TitleScreen store={p.store} a={p.menu} />
       <HubScreen store={p.store} a={p.menu} />
       <SquadScreen store={p.store} a={p.menu} />

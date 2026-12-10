@@ -31,6 +31,25 @@ export function newAI(b: Body, def: EnemyDef): EnemyAI {
 
 export const numOf = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+/** Walk direction that slides around a bumper standing between the enemy and its target (the centre hydrant, tyres). */
+function detour(c: Combat, b: Body, dx: number, dz: number, dist: number): [number, number] {
+  let ox = 0; let oz = 0;
+  for (const bp of c.g.world.bumpers) {
+    const cx = bp.x - b.x; const cz = bp.z - b.z;
+    const along = cx * dx + cz * dz;
+    if (along <= 0 || along > dist) continue;
+    const side = cx * -dz + cz * dx; // + = bumper on the left of the path
+    const clear = bp.r + b.r + 0.4;
+    if (Math.abs(side) >= clear) continue;
+    const k = 1 - Math.abs(side) / clear;
+    const m = 0.6 + k;
+    if (side >= 0) { ox += dz * m; oz -= dx * m; } else { ox -= dz * m; oz += dx * m; }
+  }
+  if (ox === 0 && oz === 0) return [dx, dz];
+  const x = dx + ox; const z = dz + oz; const l = Math.hypot(x, z) || 1;
+  return [x / l, z / l];
+}
+
 export function trait(def: EnemyDef, key: string): unknown { return def.traits?.[key]; }
 
 function nearestHero(c: Combat, b: Body): Body | undefined {
@@ -84,12 +103,17 @@ export function tickEnemy(c: Combat, b: Body, st: EnemyAI, dt: number): void {
     case 'approach': {
       const d = steer();
       if (!hero) { b.vx = b.vz = 0; return; }
-      if (d <= st.def.range) {
+      const press = c.pressing;
+      if (d <= st.def.range * (press ? c.bal.idle.rangeMul : 1)) {
         setState(st, 'windup', atk.telegraph * c.telegraphMul);
         st.locked = false; st.hitDone = false;
         b.vx = b.vz = 0;
         c.g.events.emit('windupStart', { enemyId: b.id, enemyDef: st.def.id });
-      } else { const w = st.def.walk * c.walkMul * c.g.skills.walkMul(b.id); b.vx = st.fx * w; b.vz = st.fz * w; }
+      } else {
+        const w = st.def.walk * c.walkMul * c.g.skills.walkMul(b.id) * (press ? c.bal.idle.walkMul : 1);
+        const [wx, wz] = detour(c, b, st.fx, st.fz, d);
+        b.vx = wx * w; b.vz = wz * w;
+      }
       return;
     }
     case 'windup': {

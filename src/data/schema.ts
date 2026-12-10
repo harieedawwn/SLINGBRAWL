@@ -4,6 +4,7 @@ const num = z.number().finite();
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'phải là màu #rrggbb');
 const params = z.record(z.string(), z.union([z.number(), z.string(), z.boolean()]));
 const range = z.tuple([num, num]);
+const shotTable = z.object({ waves: z.array(z.number().int().positive()).min(1), boss: z.array(z.number().int().positive()).min(1) });
 
 // ---------- balance ----------
 export const BalanceSchema = z.object({
@@ -31,7 +32,14 @@ export const BalanceSchema = z.object({
     hitStop: z.object({ enemy: num, ally: num, big: num, interrupt: num, teamHit: num }),
   }),
   shake: z.object({ enemy: num, ally: num, big: num, wallSlam: num, teamHit: num }),
-  charges: z.object({ max: z.number().int().positive(), regen: num.positive(), refundAtChain: z.number().int().positive() }),
+  shots: z.object({
+    sandbox: z.number().int().positive(),
+    budget: z.object({ normal: shotTable, chaos: shotTable }),
+    refund: z.object({ chainAt: z.number().int().positive(), killsAt: z.number().int().positive(), perShotCap: z.number().int().positive() }),
+    par: z.object({ coins: num, bossCoins: num, countUp: num.positive() }),
+    overdraft: z.object({ pct: z.array(num.positive()).min(1) }),
+  }),
+  idle: z.object({ after: num.positive(), walkMul: num.positive(), rangeMul: num.positive() }),
   shot: z.object({ maxTime: num.positive(), maxBounces: z.number().int().positive(), overtimeDrag: num.positive() }),
   chain: z.object({
     minRelSpeed: num, pairCooldown: num, bonus: z.array(num).min(2), breakShieldAt: z.number().int().positive(),
@@ -95,6 +103,8 @@ export const EnemySchema = z.object({
   id: z.string().min(1), name: z.string().min(1), from: z.string(),
   hp: num.positive(), radius: num.positive(), mass: num.positive(), walk: num.min(0), range: num.min(0),
   traits: z.record(z.string(), z.unknown()).optional(),
+  /** Elites always show their mini HP bar. */
+  elite: z.boolean().optional(),
   model: z.object({ recipe: z.string(), colors: z.array(hex).optional() }).passthrough(),
   attack: Attack,
 });

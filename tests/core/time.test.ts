@@ -36,14 +36,12 @@ describe('time', () => {
     expect(g.t - t0).toBeGreaterThan(0.05);
   });
 
-  it('charges regen over game time and cap at max', () => {
+  it('shots do not regen over time any more', () => {
     const g = newGame();
-    expect(g.charges).toBe(3);
+    const n0 = g.charges;
     g.launch('capy', 1, 0, 0.2);
-    expect(g.charges).toBe(2);
-    run(g, data.balance.charges.regen + 0.1, 1 / 60);
-    expect(g.charges).toBe(3);
-    run(g, 3, 1 / 60);
-    expect(g.charges).toBe(3);
+    expect(g.charges).toBe(n0 - 1);
+    run(g, 10, 1 / 60);
+    expect(g.charges).toBe(n0 - 1);
   });
 });

@@ -85,7 +85,6 @@ export class Input {
     const power = a.power; const dx = a.dirX; const dz = a.dirZ;
     this.cancel();
     if (cancelled || power <= 0) return;
-    if (this.game.charges < 1) { this.hooks.onNoCharge(); return; }
     if (this.game.launch(this.heroId, dx, dz, power)) this.hooks.onLaunch();
     else this.hooks.onNoCharge();
   }

@@ -35,6 +35,8 @@ export class Run {
   tier = 0;
   /** Endless: laps completed. */
   loop = 0;
+  /** Par bonus of the wave just cleared (null = no shots to spare). */
+  parBonus: { spare: number; coins: number; boss: boolean } | null = null;
   /** Bumps when anything the UI shows changes. */
   version = 0;
   storage: SaveStore | undefined;
@@ -119,6 +121,13 @@ export class Run {
     }
   }
 
+  /** Shots for the wave now: slot table of the mode (Chaos plugs in with P18), boss row picked by biome. */
+  shotBudget(mode: 'normal' | 'chaos' = 'normal'): number {
+    const t = this.g.bal.shots.budget[mode];
+    if (this.isBossWave) return t.boss[Math.min(this.biomeIdx, t.boss.length - 1)] as number;
+    return t.waves[Math.min(this.waveIdx, t.waves.length - 1)] as number;
+  }
+
   private startWave(): void {
     const g = this.g;
     const base = this.biome.waves[this.waveIdx] ?? {};
@@ -128,7 +137,7 @@ export class Run {
     const spec = this.tierSpec(base, tm);
     const c = g.combat;
     if (c) { c.telegraphMul = Math.max(0.2, 1 + tm.telegraphPct / 100); c.walkMul = 1 + tm.enemyWalkPct / 100; c.dmgMul = 1 + tm.enemyDmgPct / 100; }
-    g.charges = g.bal.charges.max; g.chargeProgress = 0;
+    g.setBudget(this.shotBudget());
     this.phase = 'fight';
     if (tm.floorHazards && typeof base.boss !== 'string') this.dropHazards();
     this.director.start(spec, hpMul);
@@ -163,6 +172,14 @@ export class Run {
     const g = this.g;
     this.director.active = false;
     if (this.isBossWave) this.coins += Math.round(g.bal.run.coinsBoss * g.mods.coinMul);
+    const spare = Math.max(0, g.charges);
+    if (spare > 0) {
+      const par = g.bal.shots.par;
+      const coins = spare * (this.isBossWave ? par.bossCoins : par.coins);
+      this.coins += coins;
+      this.parBonus = { spare, coins, boss: this.isBossWave };
+      g.events.emit('par', this.parBonus);
+    } else this.parBonus = null;
     g.events.emit('waveEnd', { biome: this.biomeId, wave: this.waveNo });
     this.afterClear = this.isBossWave ? 'rest' : 'draft';
     this.phase = 'clear'; this.clearT = CLEAR_PAUSE;

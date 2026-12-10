@@ -47,3 +47,14 @@ describe('data files', () => {
     expect(() => loadData(bad)).toThrow(/khong_ton_tai/);
   });
 });
+
+describe('v2 HP table', () => {
+  const OLD: Record<string, number> = { binh_son: 60, bun_nhua: 90, golem_nap_thung: 110, phao_chay: 45, chai_tuong_ot: 70, banh_bao_hoi: 100 };
+  it('normal enemies = old HP × 1.7 rounded to 5, bosses 1900 / 2600 / 3400', () => {
+    const d = getData();
+    for (const [id, old] of Object.entries(OLD)) {
+      expect(d.enemies.find((e) => e.id === id)!.hp, id).toBe(Math.round((old * 1.7) / 5) * 5);
+    }
+    expect(d.bosses.map((b) => b.hp)).toEqual([1900, 2600, 3400]);
+  });
+});

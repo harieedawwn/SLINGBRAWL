@@ -4,7 +4,7 @@
     {
       "id": "vua_binh_xit", "name": "Vua Bình Xịt", "biome": "san_thuong",
       "intro": "Ai cho phép tụi bây xịt lên sân của ta?",
-      "hp": 800, "radius": 1.3, "mass": 5, "walk": 0.5,
+      "hp": 1900, "radius": 1.3, "mass": 5, "walk": 0.5,
       "model": { "recipe": "aerosol_king" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
@@ -19,7 +19,7 @@
     {
       "id": "chao_gang", "name": "Vua Chảo", "biome": "hem_chao_nong",
       "intro": "Chảo nóng rồi. Ai vào trước thì chiên trước.",
-      "hp": 850, "radius": 1.4, "mass": 6, "walk": 0.3,
+      "hp": 2600, "radius": 1.4, "mass": 6, "walk": 0.3,
       "model": { "recipe": "giant_pan" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
@@ -34,7 +34,7 @@
     {
       "id": "nguoi_tuyet_be_tong", "name": "Quái Vật Lông Tuyết", "biome": "quang_truong_bang",
       "intro": "Đứng yên đi. Ta sẽ làm các ngươi lạnh luôn.",
-      "hp": 1100, "radius": 1.35, "mass": 7, "walk": 0.35,
+      "hp": 3400, "radius": 1.35, "mass": 7, "walk": 0.35,
       "model": { "recipe": "concrete_snowman" },
       "phases": [
         { "untilHpPct": 50, "attacks": [

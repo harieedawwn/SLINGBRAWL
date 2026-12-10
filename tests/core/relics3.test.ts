@@ -68,7 +68,7 @@ describe('group 3 relics', () => {
     const g = mk(['ghost_twin']);
     const [a] = heroes(g) as [ReturnType<typeof heroes>[0]];
     place(a, 0, 0, 5, 3); a.shotId = 1;
-    g.shots.set(1, { id: 1, owner: a.id, members: new Set([a.id]), chain: 1, t: 0, bounces: 0, overtime: false, refunded: false });
+    g.shots.set(1, { id: 1, owner: a.id, members: new Set([a.id]), chain: 1, t: 0, bounces: 0, overtime: false, paid: new Set(), refunds: 0, kills: 0 });
     const n = heroes(g).length;
     bump(g, 2); expect(heroes(g)).toHaveLength(n);
     bump(g, 3);

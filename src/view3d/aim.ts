@@ -15,7 +15,12 @@ export interface AimInput {
   arena: { w: number; d: number }; bumpers: readonly Bumper[]; bodies: readonly BodySnap[];
   /** True when that enemy is in wind-up (gold ring = interrupt). Always false until P03. */
   isWindup(id: number): boolean;
+  /** Overdraft: the shot costs HP, so the band, dots and arc turn deep red. */
+  debt?: boolean;
 }
+
+const DEBT = 0xa3101f;
+const DEBT_DOT = 0xff6a6a;
 
 /** Aim visuals: dashed trajectory with one bounce, target ring, slingshot band + handle, power arc. Allocation-free per frame. */
 export class AimView {
@@ -32,6 +37,8 @@ export class AimView {
   private readonly c = new THREE.Color();
   private readonly up = new THREE.Vector3(0, 1, 0);
   private readonly dir = new THREE.Vector3();
+  /** Body the last preview ray ended on (0 = none); the HP bars show it. */
+  hitId = 0;
 
   constructor(scene: THREE.Scene) {
     this.dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false }), DOTS);
@@ -55,7 +62,7 @@ export class AimView {
     this.sel.rotation.x = -Math.PI / 2; this.sel.layers.set(1); scene.add(this.sel);
   }
 
-  hide(): void { this.band.visible = this.handle.visible = this.arc.visible = this.target.visible = false; this.dots.count = 0; }
+  hide(): void { this.band.visible = this.handle.visible = this.arc.visible = this.target.visible = false; this.dots.count = 0; this.hitId = 0; }
 
   draw(a: AimInput, time: number): void {
     const h = a.hero;
@@ -88,11 +95,12 @@ export class AimView {
         const u = k / DOTS; const dim = bounces > 0 ? 0.5 : 1;
         this.m.compose(this.v.set(x, 0.035, z), this.q, this.s.setScalar((1.15 - u * 0.5) * (bounces ? 0.85 : 1)));
         this.dots.setMatrixAt(k, this.m);
-        this.dots.setColorAt(k, this.c.set(0xfff3c4).multiplyScalar((1 - u * 0.45) * dim));
+        this.dots.setColorAt(k, this.c.set(a.debt ? DEBT_DOT : 0xfff3c4).multiplyScalar((1 - u * 0.45) * dim));
         k++;
       }
     }
     this.dots.count = k;
+    this.hitId = hit && hit.kind !== 'hero' ? hit.id : 0;
     this.dots.instanceMatrix.needsUpdate = true;
     if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
 
@@ -111,6 +119,9 @@ export class AimView {
     this.band.quaternion.setFromUnitVectors(this.up, this.dir.set(-a.dirX, 0, -a.dirZ));
     this.arc.position.set(h.x, 0.03, h.z);
     this.arc.material.uniforms.power!.value = a.power;
-    (this.arc.material.uniforms.color!.value as THREE.Color).setHSL(lerp(0.49, 0.06, a.power), 0.95, 0.6);
+    const arcCol = this.arc.material.uniforms.color!.value as THREE.Color;
+    if (a.debt) arcCol.set(DEBT); else arcCol.setHSL(lerp(0.49, 0.06, a.power), 0.95, 0.6);
+    (this.band.material as THREE.MeshBasicMaterial).color.set(a.debt ? DEBT : 0x40e6dc);
+    (this.handle.material as THREE.MeshBasicMaterial).color.set(a.debt ? 0xff4a5a : 0x9ff7ef);
   }
 }

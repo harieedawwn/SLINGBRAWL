@@ -65,11 +65,7 @@ export function bindJuice(view: View, bus: EventBus, bal: Balance, ui: JuiceUi, 
     ui.chain(n);
   }));
 
-  offs.push(bus.on('charge', (e) => {
-    if (e.reason !== 'refund') return;
-    const snap = view.snap; const sel = snap?.bodies.find((b) => b.kind === 'hero' && b.shotId);
-    if (sel) ui.float(sel.x, 2.2, sel.z, refundText, 'info');
-  }));
+  offs.push(bus.on('shotRefund', (e) => { ui.float(e.x, 2.2, e.z, refundText, 'info'); }));
 
   offs.push(bus.on('enemyHit', (e) => {
     const h = view.actor(e.heroBodyId); const en = view.actor(e.enemyId);

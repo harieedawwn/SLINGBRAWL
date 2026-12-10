@@ -50,18 +50,11 @@ describe('group 1 relics', () => {
     const run = (game: typeof g) => {
       const h = hero(game); const e = enemy(game, 2, 1.5);
       place(h, 0.3, 1.5, 12, 0); h.shotId = 99;
-      game.shots.set(99, { id: 99, owner: h.id, members: new Set([h.id]), chain: 1, t: 0, bounces: 0, overtime: false, refunded: false });
+      game.shots.set(99, { id: 99, owner: h.id, members: new Set([h.id]), chain: 1, t: 0, bounces: 0, overtime: false, paid: new Set(), refunds: 0, kills: 0 });
       for (let i = 0; i < 60 && e.vx < 1; i++) game.step(1 / 240);
       return Math.hypot(e.vx, e.vz);
     };
     expect(run(g)).toBeGreaterThan(run(plain) * 1.2);
-  });
-  it('fast_charge: charge regen takes less time', () => {
-    const { g } = mk(['fast_charge']);
-    g.charges = 0;
-    const need = g.bal.charges.regen * 0.85;
-    for (let i = 0; i < Math.ceil((need + 0.05) * 240); i++) g.step(1 / 240);
-    expect(g.charges).toBe(1);
   });
   it('spare_potion: heals 20% of max on wave end', () => {
     const { g } = mk(['spare_potion']);
@@ -147,9 +140,10 @@ describe('group 2 relics', () => {
   it('overload: every 3rd kill of a shot refunds a charge', () => {
     const { g } = mk(['overload']);
     g.charges = 0;
+    g.shots.set(4, { id: 4, owner: 0, members: new Set(), chain: 1, t: 0, bounces: 0, overtime: false, paid: new Set(), refunds: 0, kills: 0 });
     const kill = (): void => g.events.emit('kill', { shotId: 4, enemyId: 9, enemyDef: 'binh_son', x: 0, z: 0 });
-    kill(); kill(); expect(g.charges).toBe(0);
-    kill(); expect(g.charges).toBe(1);
+    kill(); kill(); expect(g.charges).toBe(1); // 2 kills in one shot pay +1 on their own
+    kill(); expect(g.charges).toBe(2); // 3rd kill: overload +1 (shot is now at the +2 cap)
     kill(); kill(); kill(); expect(g.charges).toBe(2);
   });
   it('giant_marble: first launch of a wave is big and breaks shields, then shrinks back', () => {

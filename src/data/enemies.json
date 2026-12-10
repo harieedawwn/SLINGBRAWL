@@ -3,40 +3,40 @@
   "enemies": [
     {
       "id": "binh_son", "name": "Bình Sơn", "from": "san_thuong",
-      "hp": 60, "radius": 0.56, "mass": 0.7, "walk": 1.1, "range": 3.5,
+      "hp": 100, "radius": 0.56, "mass": 0.7, "walk": 1.1, "range": 3.5,
       "model": { "recipe": "spray_jelly", "colors": ["#37cfc6", "#9a5be0", "#f4c431", "#6fd04f"] },
       "attack": { "kind": "dash", "telegraph": 1.2, "dashSpeed": 9, "dashTime": 0.35, "dmg": 10, "recover": 0.8, "cooldown": [2.5, 4.0] }
     },
     {
       "id": "bun_nhua", "name": "Bùn Nhựa", "from": "san_thuong",
-      "hp": 90, "radius": 0.62, "mass": 1.4, "walk": 0.5, "range": 5,
+      "hp": 155, "radius": 0.62, "mass": 1.4, "walk": 0.5, "range": 5,
       "traits": { "slowOnDirectHitPct": 70 },
       "model": { "recipe": "goo_blob", "colors": ["#4b2f6b"] },
       "attack": { "kind": "spit", "telegraph": 1.4, "projectileSpeed": 6, "dmg": 6, "puddle": { "radius": 1.2, "duration": 4, "slowPct": 50 }, "recover": 0.8, "cooldown": [3.0, 4.5] }
     },
     {
       "id": "golem_nap_thung", "name": "Golem Nắp Thùng", "from": "san_thuong",
-      "hp": 110, "radius": 0.66, "mass": 1.6, "walk": 0.7, "range": 2.5,
+      "hp": 185, "radius": 0.66, "mass": 1.6, "walk": 0.7, "range": 2.5,
       "traits": { "frontShieldDeg": 90, "shieldBlocksPct": 100, "shieldKnockbackPct": 30 },
       "model": { "recipe": "trash_golem", "colors": ["#9aa1a8"] },
       "attack": { "kind": "dash", "telegraph": 1.3, "dashSpeed": 7, "dashTime": 0.3, "dmg": 14, "recover": 1.0, "cooldown": [3.0, 4.0] }
     },
     {
       "id": "phao_chay", "name": "Pháo Chạy", "from": "san_thuong",
-      "hp": 45, "radius": 0.45, "mass": 0.6, "walk": 2.2, "range": 1.6,
+      "hp": 75, "radius": 0.45, "mass": 0.6, "walk": 2.2, "range": 1.6,
       "model": { "recipe": "firecracker", "colors": ["#d8312e"] },
       "attack": { "kind": "fuse", "telegraph": 1.5, "fuseContinuesWhenKnocked": true, "radius": 1.8, "dmg": 22, "enemyDmg": 30, "recover": 0, "cooldown": [0, 0] }
     },
     {
       "id": "chai_tuong_ot", "name": "Chai Tương Ớt", "from": "hem_chao_nong",
-      "hp": 70, "radius": 0.5, "mass": 0.7, "walk": 0.9, "range": 5,
+      "hp": 120, "radius": 0.5, "mass": 0.7, "walk": 0.9, "range": 5,
       "traits": { "deathPuddle": { "radius": 1.1, "duration": 4, "dps": 6 } },
       "model": { "recipe": "sauce_bottle", "colors": ["#e2412b"] },
       "attack": { "kind": "spit", "telegraph": 1.0, "projectileSpeed": 7, "dmg": 9, "recover": 0.6, "cooldown": [2.5, 3.5] }
     },
     {
       "id": "banh_bao_hoi", "name": "Bánh Bao", "from": "hem_chao_nong",
-      "hp": 100, "radius": 0.6, "mass": 1.1, "walk": 0.6, "range": 2.0,
+      "hp": 170, "radius": 0.6, "mass": 1.1, "walk": 0.6, "range": 2.0,
       "model": { "recipe": "bun", "colors": ["#f3ece0"] },
       "attack": { "kind": "burst", "telegraph": 1.3, "radius": 2.2, "push": 8, "dmg": 5, "recover": 0.8, "cooldown": [3.0, 4.0] }
     }

@@ -49,8 +49,14 @@ export interface GameEvents {
   teamDown: { revived: boolean };
   /** A shot ended: all members rest. */
   shotEnd: { shotId: number; chain: number; duration: number; bounces: number };
-  /** Charges changed (spend, regen or refund). */
-  charge: { charges: number; reason: 'launch' | 'regen' | 'refund' };
+  /** Shots left changed (spend, refund, new wave). */
+  charge: { charges: number; reason: 'launch' | 'refund' | 'wave' };
+  /** A shot was given back (floating +1 LƯỢT). `why` = which trigger. */
+  shotRefund: { shotId: number; why: 'chain' | 'kills' | 'interrupt' | 'relic'; charges: number; x: number; z: number };
+  /** An overdraft shot is leaving: the team paid `cost` real HP (shield ignored), this is overdraft shot `n` of the wave. */
+  overdraft: { n: number; cost: number; hp: number; lethalSpared: boolean };
+  /** Wave cleared with shots to spare. */
+  par: { spare: number; coins: number; boss: boolean };
   /** Sim asked for a freeze of `seconds` real time. */
   hitStop: { seconds: number; kind: HitStopKind };
   overtime: { shotId: number };

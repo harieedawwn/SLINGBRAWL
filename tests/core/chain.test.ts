@@ -22,6 +22,7 @@ describe('chain', () => {
 
   it('2) A hits B, B hits C: chain 3 and one charge is refunded', () => {
     const g = newGame(1, { squad: SQUAD });
+    g.charges = 3;
     lineUp(g, SQUAD);
     const log = record(g, ['allyBump', 'charge']);
     g.launch('capy', 1, 0, 0.8);
@@ -75,6 +76,7 @@ describe('chain', () => {
 
   it('6) refund happens once per shot; chain 4+ keeps counting', () => {
     const g = newGame(1, { squad: SQUAD });
+    g.charges = 3;
     const [a, b] = lineUp(g, SQUAD);
     const log = record(g, ['chain', 'charge']);
     g.launch('capy', 1, 0, 0.8);

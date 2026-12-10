@@ -22,7 +22,17 @@
     "hitStop": { "enemy": 0.02, "ally": 0.05, "big": 0.1, "interrupt": 0.08, "teamHit": 0.04 }
   },
   "shake": { "enemy": 1.5, "ally": 3, "big": 6, "wallSlam": 2, "teamHit": 3 },
-  "charges": { "max": 3, "regen": 2.5, "refundAtChain": 3 },
+  "shots": {
+    "sandbox": 9,
+    "budget": {
+      "normal": { "waves": [9, 9, 10, 11], "boss": [18, 20, 22] },
+      "chaos": { "waves": [11, 11, 12, 13], "boss": [20, 22, 24] }
+    },
+    "refund": { "chainAt": 3, "killsAt": 2, "perShotCap": 2 },
+    "par": { "coins": 15, "bossCoins": 20, "countUp": 0.6 },
+    "overdraft": { "pct": [12, 16, 20] }
+  },
+  "idle": { "after": 3.5, "walkMul": 1.8, "rangeMul": 1.4 },
   "shot": { "maxTime": 4, "maxBounces": 15, "overtimeDrag": 3 },
   "chain": { "minRelSpeed": 2.2, "pairCooldown": 0.28, "bonus": [0, 0, 0.3, 0.6, 1.0], "breakShieldAt": 4 },
   "combat": {

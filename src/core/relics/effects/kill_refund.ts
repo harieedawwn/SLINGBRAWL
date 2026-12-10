@@ -9,10 +9,7 @@ export const killRefund: RelicEffect = (c, p) => {
     const n = (count.get(e.shotId) ?? 0) + 1;
     count.set(e.shotId, n);
     if (n % num(p, 'kills', 3) !== 0) return;
-    const g = c.g;
-    if (g.charges >= g.bal.charges.max) return;
-    g.charges = Math.min(g.bal.charges.max, g.charges + num(p, 'charges', 1));
-    g.events.emit('charge', { charges: g.charges, reason: 'refund' });
+    c.g.refundShot(e.shotId, 'relic', num(p, 'charges', 1));
   });
   c.sub('shotEnd', (e) => { count.delete(e.shotId); });
 };

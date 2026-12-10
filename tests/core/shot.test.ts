@@ -27,6 +27,7 @@ describe('shots', () => {
 
   it('launch is refused with no charges, for a hero already flying, for bad input', () => {
     const g = newGame(1);
+    g.charges = 3;
     expect(g.launch('capy', 0, 0, 0.5)).toBe(false);
     expect(g.launch('capy', 1, 0, Number.NaN)).toBe(false);
     expect(g.launch('khong_co', 1, 0, 0.5)).toBe(false);

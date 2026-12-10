@@ -8,7 +8,7 @@ export interface HudActions { select(id: string): void; pause(): void }
 /** Refs the frame loop writes to directly (no re-render per frame). */
 export interface HudRefs { pips: HTMLDivElement | null; top: HTMLDivElement | null; bottom: HTMLDivElement | null }
 
-export function Hud({ store, actions, refs, charges }: { store: Store; actions: HudActions; refs: HudRefs; charges: number }) {
+export function Hud({ store, actions, refs }: { store: Store; actions: HudActions; refs: HudRefs }) {
   const s = useStore(store);
   const pips = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -47,8 +47,9 @@ export function Hud({ store, actions, refs, charges }: { store: Store; actions: 
               {h.img ? <img src={h.img} alt="" draggable={false} /> : null}
             </button>
           ))}
-          <div class="chip pips" ref={pips} aria-label={t('hud.charges')} role="img">
-            {Array.from({ length: charges }, (_, i) => <span key={i} class="pip" />)}
+          <div class="chip pips" ref={pips} aria-label={t('hud.charges')} role="status">
+            <span class="shots__l">{t('hud.charges')}</span>
+            <span class="shots__n num" />
           </div>
         </div>
         <div class={`hint${s.hint ? '' : ' hide'}`}>{s.hint}</div>
