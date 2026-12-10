@@ -7,7 +7,7 @@ import { tierMods, type TierMods } from './tiers';
 import { WaveDirector } from './director';
 import { clearSave, SAVE_VERSION, writeSave, type RunSave, type RunStats, type SaveStore } from './save';
 
-export type RunKind = 'normal' | 'daily' | 'endless';
+export type RunKind = 'normal' | 'chaos' | 'endless';
 export type RunPhase = 'fight' | 'clear' | 'draft' | 'rest' | 'won' | 'lost';
 
 const CLEAR_PAUSE = 1.3;
@@ -15,8 +15,8 @@ const CLEAR_PAUSE = 1.3;
 /**
  * One run through a biome: waves from biomes.json, draft after each enemy wave, boss wave, rest stop.
  * Pure core: the UI reads the fields and calls pick / reroll / skip / rest*; `version` bumps on every change.
- * Normal and Endless runs walk `balance.run.biomes` in order (the court is swapped after each Rest Stop, team HP, relics, coins
- * and boosts stay); a Daily run plays its one biome. Endless laps back to the first biome after the last one.
+ * Every run walks `balance.run.biomes` in order (the court is swapped after each Rest Stop, team HP, relics, coins
+ * and boosts stay). Endless laps back to the first biome after the last one; Hỗn Loạn is a normal walk with the chaos rules.
  */
 export class Run {
   phase: RunPhase = 'fight';
@@ -27,8 +27,6 @@ export class Run {
   rerolls = 0;
   /** Free rerolls left in this draft. */
   freeRerolls = 0;
-  /** Hỗn Loạn flag (P18 sets it): 4 cards, 99 stacks. */
-  chaos = false;
   /** The draft on screen is the free biome-start gift (next step starts the wave, does not advance it). */
   private gift = false;
   /** The rare relic on sale at the rest stop ('' = none left). */
@@ -51,7 +49,7 @@ export class Run {
   private clearT = 0;
   private needStart = true;
   private afterClear: 'draft' | 'rest' = 'draft';
-  /** Biome this run starts in (the first one of the walk, or the daily biome). */
+  /** Biome this run starts in (the first one of the walk). */
   private entry: string;
 
   constructor(private readonly g: Game, startBiome: string) {
@@ -61,9 +59,11 @@ export class Run {
     this.engine.cap = g.bal.run.stackCap.normal;
     this.director = new WaveDirector(g);
     const ev = g.events;
-    ev.on('kill', () => {
+    ev.on('kill', (e) => {
       const [a, b] = g.bal.run.coinsPerKill;
-      this.coins += Math.round(g.rng.range(a, b) * g.mods.coinMul);
+      const elite = e.elite ? g.bal.chaos.eliteCoinMul : 1;
+      this.coins += Math.round(g.rng.range(a, b) * g.mods.coinMul * elite);
+      if (e.elite && g.bal.chaos.eliteShots > 0) g.grantShot(e.x, e.z, g.bal.chaos.eliteShots);
       this.stats.kills++; this.bump();
     });
     ev.on('chain', (e) => { if (e.chain > this.stats.bestChain) { this.stats.bestChain = e.chain; this.bump(); } });
@@ -76,18 +76,18 @@ export class Run {
   /** Court the run is on now. */
   get biomeId(): string { return this.g.biomeId; }
   private get biome() { return this.g.data.biomes.find((b) => b.id === this.biomeId)!; }
-  private get walks(): boolean { return this.kind !== 'daily'; }
+  /** Hỗn Loạn rules on (4 cards, 99 stacks, crowds, elites, cheaper shop). */
+  get chaos(): boolean { return this.kind === 'chaos'; }
+  private get shopPctMul(): number { return this.chaos ? 1 + this.g.bal.chaos.shopPct / 100 : 1; }
   private biomeLen(i: number): number { const id = this.g.bal.run.biomes[i]; return this.g.data.biomes.find((b) => b.id === id)?.waves.length ?? 0; }
   /** Waves in the current biome. */
   get biomeWaves(): number { return this.biome.waves.length; }
-  /** Waves in one pass of this run (Daily: its biome; Normal/Endless: every biome). */
+  /** Waves in one pass of this run (every biome). */
   get waveTotal(): number {
-    if (!this.walks) return this.biomeWaves;
     return this.g.bal.run.biomes.reduce((n, _id, i) => n + this.biomeLen(i), 0);
   }
   /** Waves cleared so far in this pass (0-based position of the current wave). */
   get wavesDone(): number {
-    if (!this.walks) return this.waveIdx;
     let n = this.waveIdx;
     for (let i = 0; i < this.biomeIdx; i++) n += this.biomeLen(i);
     return n;
@@ -96,8 +96,8 @@ export class Run {
   get waveNo(): number { return (this.loop * this.g.bal.run.biomes.length + this.biomeIdx) * this.g.bal.run.wavesPerBiome + this.waveIdx + 1; }
   get mods(): TierMods { return tierMods(this.g.bal, this.tier); }
   get isBossWave(): boolean { return typeof this.biome.waves[this.waveIdx]?.boss === 'string'; }
-  get rerollPrice(): number { return this.freeRerolls > 0 ? 0 : rerollCost(this.g.bal, this.rerolls, this.g.mods.rerollMul); }
-  get restPrice(): number { return Math.max(1, Math.round(this.g.bal.run.restStop.rareRelicCost * this.g.mods.shopMul)); }
+  get rerollPrice(): number { return this.freeRerolls > 0 ? 0 : rerollCost(this.g.bal, this.rerolls, this.g.mods.rerollMul * this.shopPctMul); }
+  get restPrice(): number { return Math.max(1, Math.round(this.g.bal.run.restStop.rareRelicCost * this.g.mods.shopMul * this.shopPctMul)); }
   /** Cards per draft of this mode. */
   get cards(): number { return this.g.bal.run.draft[this.chaos ? 'chaos' : 'normal'].cards; }
   get over(): boolean { return this.phase === 'won' || this.phase === 'lost'; }
@@ -150,7 +150,7 @@ export class Run {
     g.setBudget(this.shotBudget(this.chaos ? 'chaos' : 'normal') + g.mods.extraShots);
     this.phase = 'fight';
     if (tm.floorHazards && typeof base.boss !== 'string') this.dropHazards();
-    this.director.start(spec, hpMul);
+    this.director.start(spec, hpMul, this.chaos ? (g.bal.chaos.enemyMul[Math.min(this.biomeIdx, g.bal.chaos.enemyMul.length - 1)] as number) : 0);
     this.persist('fight');
     g.events.emit('waveStart', { biome: this.biomeId, wave: this.waveNo });
     this.bump();
@@ -197,12 +197,22 @@ export class Run {
   }
 
   private enterDraft(): void {
-    this.offers = drawOffers(this.relicDefs(), this.weights(), this.engine.maxed(), this.cards, this.g.rng);
+    this.offers = this.withEvolution(drawOffers(this.relicDefs(), this.weights(), this.engine.maxed(), this.cards, this.g.rng));
     this.rerolls = this.mods.rerollsPerWave; this.drafts++;
     this.freeRerolls = this.g.bal.run.draft[this.chaos ? 'chaos' : 'normal'].freeRerolls + this.g.mods.freeRerolls;
     if (this.offers.length === 0) { this.nextWave(); return; }
     this.phase = 'draft';
     this.persist('draft'); this.bump();
+  }
+
+  /** Hỗn Loạn: an evolution whose pair is held takes the first card with high odds (seeded). */
+  private withEvolution(offers: string[]): string[] {
+    if (!this.chaos || offers.length === 0) return offers;
+    const e = this.engine;
+    const ready = this.relicDefs().filter((d) => d.evolution && !e.has(d.id) && d.evolution.needs.every((n) => e.stacksOf(n.id) >= n.n));
+    if (ready.length === 0 || this.g.rng.next() * 100 >= this.g.bal.chaos.evolutionOfferPct) return offers;
+    const evo = this.g.rng.pick(ready).id;
+    return [evo, ...offers.filter((id) => id !== evo)].slice(0, this.cards);
   }
 
   private enterRest(): void {
@@ -249,6 +259,7 @@ export class Run {
     let next = drawOffers(this.relicDefs(), w, [...full, ...this.offers], n, this.g.rng);
     if (next.length < n) next = drawOffers(this.relicDefs(), w, full, n, this.g.rng);
     if (next.length === 0) return false;
+    if (!this.gift) next = this.withEvolution(next);
     if (free) this.freeRerolls--; else { this.coins -= cost; this.rerolls++; }
     this.offers = next;
     if (!this.gift) this.persist('draft');
@@ -284,7 +295,7 @@ export class Run {
 
   private finishRest(): void {
     const list = this.g.bal.run.biomes;
-    if (this.walks && this.biomeIdx + 1 < list.length) { this.enterBiome(this.biomeIdx + 1); return; }
+    if (this.biomeIdx + 1 < list.length) { this.enterBiome(this.biomeIdx + 1); return; }
     // After the last biome: Endless laps back to the first one with tougher enemies, anything else is won.
     if (this.kind === 'endless') { this.loop++; this.enterBiome(0); return; }
     this.finish('won');
@@ -324,6 +335,7 @@ export class Run {
     const g = this.g;
     this.engine.clear();
     this.kind = 'normal'; this.tier = typeof s.tier === 'number' ? s.tier : 0;
+    this.engine.cap = g.bal.run.stackCap.normal;
     for (const id of s.relics) for (let i = s.stacks?.[id] ?? 1; i > 0; i--) this.engine.add(id);
     // Saves from before the biome walk have no biomeIdx: it is where their biome sits in the list.
     const list = g.bal.run.biomes;
@@ -349,8 +361,7 @@ export class Run {
     this.phase = 'fight'; this.waveIdx = 0; this.coins = 0; this.offers = []; this.rerolls = 0; this.freeRerolls = 0; this.gift = false;
     this.restOffer = ''; this.drafts = 0; this.loop = 0; this.boost = {}; this.stats = { kills: 0, bestChain: 1, time: 0 };
     this.director.active = false; this.needStart = true; this.clearT = 0;
-    // Daily plays its own biome (always index 0 for scaling); the others start at `entry` and walk on from there.
-    this.biomeIdx = this.walks ? Math.max(0, this.g.bal.run.biomes.indexOf(this.entry)) : 0;
+    this.biomeIdx = Math.max(0, this.g.bal.run.biomes.indexOf(this.entry));
     if (this.g.biomeId !== this.entry) this.g.loadBiome(this.entry);
     if (this.storage) clearSave(this.storage);
     this.bump();

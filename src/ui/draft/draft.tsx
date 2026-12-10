@@ -24,7 +24,7 @@ export function RelicIcon({ id }: { id: string }) {
 
 export function RelicCard({ r, onPick, disabled = false, label }: { r: RelicView; onPick?(): void; disabled?: boolean; label?: string }) {
   return (
-    <button type="button" class={`rcard rcard--${r.rarity}`} disabled={disabled || !onPick} onClick={onPick} aria-label={`${r.name}. ${r.rarityName}. ${r.desc}`}>
+    <button type="button" class={`rcard rcard--${r.rarity}${r.evo ? ' rcard--evo' : ''}`} disabled={disabled || !onPick} onClick={onPick} aria-label={`${r.name}. ${r.rarityName}. ${r.desc}`}>
       <span class="rcard__top">
         <span class="rcard__badge">{r.rarityName}</span>
         {r.stacks > 1 ? <span class="rcard__stack num">×{r.stacks}</span> : null}

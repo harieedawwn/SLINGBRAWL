@@ -5,14 +5,13 @@ import { HubScreen, SquadScreen, TitleScreen, type MenuActions } from './screens
 import { CollectionScreen } from './screens/collection';
 import { TrophiesScreen } from './screens/trophies';
 import { GachaScreen, type GachaActions } from './screens/gacha';
-import { DailyScreen } from './screens/daily';
 import { TiersScreen, type TierActions } from './screens/tiers';
 import { ResultCard } from './screens/result';
 import type { Store } from './store';
 
 export interface AppProps {
   store: Store; refs: HudRefs; hud: HudActions; pause: PauseActions; run: RunActions;
-  menu: MenuActions; gacha: GachaActions; tiers: TierActions; startDaily(): void; onRestart(): void; onHub(): void; closeSettings(): void; fullscreen(): void;
+  menu: MenuActions; gacha: GachaActions; tiers: TierActions; onRestart(): void; onHub(): void; closeSettings(): void; fullscreen(): void;
 }
 
 export function App(p: AppProps) {
@@ -25,7 +24,6 @@ export function App(p: AppProps) {
       <CollectionScreen store={p.store} onBack={p.menu.toHub} setTab={p.menu.setDexTab} />
       <TrophiesScreen store={p.store} onBack={p.menu.toHub} />
       <GachaScreen store={p.store} a={p.gacha} onBack={p.menu.toHub} />
-      <DailyScreen store={p.store} onStart={p.startDaily} onBack={p.menu.toHub} />
       <TiersScreen store={p.store} a={p.tiers} onBack={p.menu.toHub} />
       <SettingsSheet store={p.store} onClose={p.closeSettings} onFullscreen={p.fullscreen} />
       <DraftScreen store={p.store} actions={p.run} />

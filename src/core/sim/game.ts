@@ -217,11 +217,12 @@ export class Game {
 
   newId(): number { return ++this.idSeq; }
 
-  addEnemy(defId: string, x: number, z: number, hpMul = 1): Body {
+  addEnemy(defId: string, x: number, z: number, hpMul = 1, elite = false): Body {
     const e: EnemyDef | undefined = this.data.enemies.find((d) => d.id === defId);
     if (e) {
       const b = makeEnemyBody(++this.idSeq, e, 'enemy', x, z);
       b.hp = Math.round(b.hp * hpMul);
+      if (elite) { const c = this.bal.chaos; b.elite = true; b.hp = Math.round(b.hp * (1 + c.eliteHpPct / 100)); b.r *= 1 + c.eliteSizePct / 100; }
       this.world.bodies.push(b);
       this.combat?.register(b, e);
       return b;
@@ -374,6 +375,13 @@ export class Game {
     this.events.emit('charge', { charges: this.charges, reason: 'refund' });
     this.events.emit('shotRefund', { shotId, why, charges: this.charges, x: owner?.x ?? 0, z: owner?.z ?? 0 });
     return true;
+  }
+
+  /** A loose +1 shot (Quái Tinh Anh drop): no shot cap, floats at the spot. */
+  grantShot(x: number, z: number, n = 1): void {
+    this.charges += n;
+    this.events.emit('charge', { charges: this.charges, reason: 'refund' });
+    this.events.emit('shotRefund', { shotId: 0, why: 'relic', charges: this.charges, x, z });
   }
 
   private wireRefunds(): void {

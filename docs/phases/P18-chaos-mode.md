@@ -1,5 +1,5 @@
 # P18 — Hỗn Loạn mode, 6 Tiến Hoá Cộng Hưởng, remove daily
-Status: CLAIMED 2026-12-10T14:16:18Z
+Status: DONE
 Needs: P17
 Touches: src/core/run/**, src/core/relics/evolutions/** (new), src/data/balance.json, src/data/biomes.json, src/data/relics.json (evolution entries), src/data/achievements.json, src/data/schema.ts, src/ui/screens/** (menu, result, delete daily.tsx), src/ui/store.ts, src/ui/app.tsx, src/main.ts (mode wiring only), src/locales/vi.json, docs/spec/game.md, tests/**
 Model: Sonnet 5.5 · medium — mode rules are numeric; evolutions are hook combinations
@@ -14,10 +14,16 @@ Read: docs/spec/v2/DECISIONS.md (5,7), docs/spec/v2/02_CHAOS_MODE_AND_COMBAT_SPE
 4. Meta/achievements: replace daily achievements with Hỗn Loạn ones (plain names).
 
 ## Done when
-- [ ] `grep -rni daily src` returns nothing except the save migration.
-- [ ] Core tests: chaos spawn counts per biome; elite roll rate over a seeded 1000-spawn sample 15% ±3; draft size 4 + free reroll; shop price −15%; each evolution unlocks from its pair and its effect fires.
-- [ ] v2 save (with daily data) migrates to v3 and loads.
-- [ ] balance_bot completes one chaos run on a fixed seed.
-- [ ] typecheck, tests, build green.
+- [x] `grep -rni daily src` returns nothing except the save migration.
+- [x] Core tests: chaos spawn counts per biome; elite roll rate over a seeded 1000-spawn sample 15% ±3; draft size 4 + free reroll; shop price −15%; each evolution unlocks from its pair and its effect fires.
+- [x] v2 save (with daily data) migrates to v3 and loads.
+- [x] balance_bot completes one chaos run on a fixed seed.
+- [x] typecheck, tests, build green.
 
 ## Log
+- Daily removed (core/ui/locale/profile/achievements); profile v3 + run save v3 accept v1/v2 and drop per-day data. `Run.chaos` is now derived from `kind==='chaos'` (`setMode('chaos')`).
+- Chaos: `balance.chaos` block; `WaveDirector.start(spec, hp, chaosMul)` splits into 2 pulses (2nd when alive <= 30% of pulse 1), elite roll via `rollElite`; `Body.elite`, kill event `elite`, `Game.grantShot`.
+- Evolutions: 6 `relics.json` entries with `evolution.needs`, effects in `src/core/relics/evolutions/` merged into `RELIC_EFFECTS`; excluded from normal draft pool, inserted at slot 0 with 85% odds in chaos; held once. Card frame `.rcard--evo`, 6 new icons.
+- Hub: "Chơi Thường" + "Hỗn Loạn" buttons (chaos starts directly with current squad). 5 chaos achievements; relics_all n 24 -> 36.
+- Tests: tests/core/chaos.test.ts (23); balance bot `BOT_MODE=chaos` finishes a chaos run. Not checked: Playwright screenshots (no visual change beyond hub button + evo frame), real devices.
+- Gotcha: elite coin/shot handled in Run kill listener; elite visuals (gold rim, size) are only data (`Body.elite`, bigger `r`) — view rim still TODO for P19.

@@ -21,6 +21,8 @@ export interface Body {
   shotId: number;
   /** Enemies and bosses: hit points. Damage is applied by combat (P03); the sim only carries the number. */
   hp: number;
+  /** Hỗn Loạn Quái Tinh Anh: bigger, tougher, pays double and drops a shot. */
+  elite?: boolean;
 }
 
 export interface Bumper { kind: string; x: number; z: number; r: number; boost: number }

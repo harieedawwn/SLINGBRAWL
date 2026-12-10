@@ -91,7 +91,7 @@ export class Combat {
     for (const d of this.dead.splice(0)) {
       const b = this.g.body(d.id); const st = this.ai.get(d.id);
       if (!b || !st) continue;
-      this.g.events.emit('kill', { shotId: d.shotId, enemyId: d.id, enemyDef: st.def.id, x: b.x, z: b.z });
+      this.g.events.emit('kill', { shotId: d.shotId, enemyId: d.id, enemyDef: st.def.id, x: b.x, z: b.z, ...(b.elite ? { elite: true } : {}) });
       spawnDeathPuddle(this, b, st);
       this.g.removeBody(d.id);
       if (b.kind === 'boss') {

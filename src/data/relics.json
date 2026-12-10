@@ -592,6 +592,168 @@
     "pct",
     "cap"
    ]
+  },
+  {
+   "id": "storm_chain",
+   "name": "Bão Sét",
+   "rarity": "epic",
+   "hook": "onWallBounce",
+   "effect": "storm_chain",
+   "params": {
+    "bolts": 3,
+    "dmg": 26
+   },
+   "desc": "Mỗi lần nảy tường phóng {bolts} tia sét nối chuỗi, mỗi tia {dmg} sát thương.",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "chain_lightning",
+      "n": 2
+     },
+     {
+      "id": "spring_pad",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire_sea",
+   "name": "Biển Lửa",
+   "rarity": "epic",
+   "hook": "onEnemyKill",
+   "effect": "fire_sea",
+   "params": {
+    "duration": 4,
+    "radius": 2.2,
+    "dps": 16,
+    "blast": 45
+   },
+   "desc": "Quái chết để lại vùng lửa {duration} giây. Quái chết trong lửa nổ {blast} sát thương và nhóm thêm vùng lửa.",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "fire_trail",
+      "n": 2
+     },
+     {
+      "id": "ice_shards",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "blizzard",
+   "name": "Bão Tuyết",
+   "rarity": "epic",
+   "hook": "onEnemyHit",
+   "effect": "blizzard",
+   "params": {
+    "freeze": 1.2,
+    "dmg": 55,
+    "radius": 2.4
+   },
+   "desc": "Đụng quái là đóng băng {freeze} giây. Quái băng chết thì vỡ, gây {dmg} sát thương xung quanh và hất quái gần đó trượt đi.",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "ice_touch",
+      "n": 2
+     },
+     {
+      "id": "wall_blast",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "blood_frenzy",
+   "name": "Cuồng Huyết",
+   "rarity": "epic",
+   "hook": "passive",
+   "effect": "blood_frenzy",
+   "params": {
+    "mul": 2,
+    "kills": 2,
+    "backPct": 50
+   },
+   "desc": "Phát bắn trả bằng máu gây ×{mul} sát thương. Hạ {kills} quái trở lên thì nhận lại {backPct}% máu đã trả.",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "blood_battle",
+      "n": 1
+     },
+     {
+      "id": "blood_sip",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "clone_dance",
+   "name": "Vũ Điệu Phân Thân",
+   "rarity": "epic",
+   "hook": "onTireBounce",
+   "effect": "clone_dance",
+   "params": {
+    "max": 3,
+    "duration": 2
+   },
+   "desc": "Mỗi lần nảy lốp xe sinh thêm 1 bóng phụ trong {duration} giây (tối đa {max} bóng).",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "ghost_twin",
+      "n": 1
+     },
+     {
+      "id": "tire_boost",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "black_hole_doom",
+   "name": "Hố Đen Tử Thần",
+   "rarity": "epic",
+   "hook": "onAllyBump",
+   "effect": "black_hole_doom",
+   "params": {
+    "radius": 2.8,
+    "duration": 1.2,
+    "dmg": 50,
+    "critMul": 2.2
+   },
+   "desc": "Hố Đen gom quái vào tâm rồi nổ chí mạng ×{critMul}, mỗi quái nhận {dmg} sát thương gốc.",
+   "group": 2,
+   "scale": [],
+   "evolution": {
+    "needs": [
+     {
+      "id": "gravity_well",
+      "n": 1
+     },
+     {
+      "id": "chain_crit",
+      "n": 1
+     }
+    ]
+   }
   }
  ]
 }

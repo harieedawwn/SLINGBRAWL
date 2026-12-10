@@ -10,10 +10,11 @@ export function ResultCard({ store, onRestart, onHub }: { store: Store; onRestar
   const st = s.run.stats;
   const e = s.end;
   const endless = e.kind === 'endless';
-  const title = endless ? t('result.endlessEnd') : won ? t('result.runWin') : t('result.lose');
+  const chaos = e.kind === 'chaos';
+  const title = endless ? t('result.endlessEnd') : chaos && !won ? t('result.chaosEnd') : won ? t('result.runWin') : t('result.lose');
   const rows: [string, string][] = [
     endless ? [t('result.endlessWave'), String(e.score)] : [t('result.waves'), t('result.wavesLine', { n: st.wave, total: st.waveTotal })],
-    ...(e.kind === 'daily' ? [[t('result.score'), String(e.score)], [t('result.dayBest'), String(e.best)]] as [string, string][] : []),
+    ...(chaos ? [[t('result.chaosBest'), String(e.best)]] as [string, string][] : []),
     ...(e.kind === 'normal' && e.tier > 0 ? [[t('tiers.title'), t('tiers.level', { n: e.tier })]] as [string, string][] : []),
     [t('result.bestChain'), `x${st.bestChain}`],
     [t('result.kills'), String(st.kills)],

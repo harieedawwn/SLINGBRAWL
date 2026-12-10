@@ -44,7 +44,7 @@ describe('meta', () => {
     expect(readMeta(s).heroes).toEqual([]);
   });
   it('every achievement is reachable: boss ids and counts valid', () => {
-    expect(data.achievements).toHaveLength(15);
+    expect(data.achievements).toHaveLength(20);
     const m = new Meta(data, memoryStore());
     for (const a of data.achievements) expect(m.progress(a)[1]).toBe(a.n);
   });

@@ -50,3 +50,4 @@
 .stats-list{margin:8px 0 14px;display:flex;flex-direction:column;gap:2px;text-align:left}
 .stats-list__row{display:flex;justify-content:space-between;gap:16px;padding:5px 2px;border-bottom:1px solid var(--line);font:600 max(13px,calc(12px*var(--ui) + 4px))/1.35 var(--font-ui)}
 .stats-list dt{color:var(--muted)}.stats-list dd{margin:0;font-weight:800;color:var(--cream)}
+.rcard--evo{--rc:#e2bd62;--bg:#3a1670;border-color:#e2bd62;box-shadow:0 0 0 2px #7a3fd0,0 0 14px rgba(226,189,98,.55)}

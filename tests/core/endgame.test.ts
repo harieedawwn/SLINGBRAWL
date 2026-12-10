@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyScore, dailySpec, dateKey, emptyProfile, endlessHpMul, endlessUnlocked, memoryStore, Profile, PROFILE_KEY, readProfile, tierMods, tierSelectable } from '../../src/core/run';
+import { emptyProfile, endlessHpMul, endlessUnlocked, memoryStore, Profile, PROFILE_KEY, readProfile, tierMods, tierSelectable } from '../../src/core/run';
 import { Rng } from '../../src/core/sim';
 import { data, newGame } from '../helpers';
 
@@ -41,38 +41,6 @@ describe('tiers', () => {
     g.run!.setMode('normal', 3); g.step(0.5);
     const h = newGame(4, { combat: true, run: true }); h.run!.setMode('normal', 0);
     h.run!.restore(JSON.parse(store.get('slingbrawl.run')!)); expect(h.run!.tier).toBe(3);
-  });
-});
-
-describe('daily', () => {
-  it('same date gives the identical squad, biome, seed', () => {
-    const a = dailySpec(data, 20261209); const b = dailySpec(data, 20261209);
-    expect(a).toEqual(b);
-    expect(new Set(a.squad).size).toBe(3);
-    for (const id of a.squad) expect(data.heroes.find((h) => h.id === id)!.starter).toBe(true);
-    expect(data.balance.run.biomes).toContain(a.biome);
-    expect(dateKey(new Date(2026, 11, 9))).toBe(20261209);
-  });
-  it('different days vary', () => {
-    const s = new Set<string>(); for (let d = 1; d <= 28; d++) { const x = dailySpec(data, 20261200 + d); s.add(x.biome + x.squad.join()); }
-    expect(s.size).toBeGreaterThan(5);
-  });
-  it('two machines replay the same run (event-for-event)', () => {
-    const play = (): string => {
-      const spec = dailySpec(data, 20261209);
-      const g = newGame(spec.seed, { combat: true, run: true, biome: spec.biome, squad: spec.squad });
-      g.run!.setMode('daily'); const log: string[] = [];
-      g.events.on('waveStart', (e) => log.push(`w${e.wave}`)); g.events.on('kill', (e) => log.push(`k${e.enemyDef}@${e.x.toFixed(3)},${e.z.toFixed(3)}`));
-      for (let i = 0; i < 400; i++) g.step(1 / 60);
-      g.run!.update(0);
-      return JSON.stringify([log, g.world.bodies.map((b) => [b.defId, +b.x.toFixed(4), +b.z.toFixed(4), b.hp])]);
-    };
-    expect(play()).toBe(play());
-  });
-  it('daily runs are not saved; score weighs waves, kills, chain, win', () => {
-    const g = newGame(5, { combat: true, run: true }); const store = memoryStore(); g.run!.storage = store; g.run!.setMode('daily'); g.step(0.5);
-    expect(store.get('slingbrawl.run')).toBeNull();
-    expect(dailyScore(data, 5, { kills: 10, bestChain: 4, time: 1 }, true)).toBe(500 + 100 + 80 + 500);
   });
 });
 
@@ -135,9 +103,12 @@ describe('profile / gacha', () => {
   });
   it('save round trip; damaged or foreign data starts clean', () => {
     const { p, store } = mk();
-    p.data.owned.push('hat_no'); p.equip('hat_no'); p.runEnded({ kind: 'daily', tier: 0, won: false, coins: 5, score: 700, dayKey: 20261209 });
+    p.data.owned.push('hat_no'); p.equip('hat_no'); p.runEnded({ kind: 'chaos', tier: 0, won: false, coins: 5, score: 7 });
     const back = readProfile(store, data);
-    expect(back.equipped.hat).toBe('hat_no'); expect(back.daily['20261209']).toBe(700); expect(back.dailyBest).toBe(700);
+    expect(back.equipped.hat).toBe('hat_no'); expect(back.chaosBest).toBe(7);
+    // a version-2 save that still carries per-day records loads and drops them
+    store.set(PROFILE_KEY, JSON.stringify({ version: 2, xu: 40, owned: ['hat_no'], equipped: {}, daily: { '20261209': 700 }, dailyBest: 700, endlessBest: 3 }));
+    const mig = readProfile(store, data); expect(mig.xu).toBe(40); expect(mig.endlessBest).toBe(3); expect(JSON.stringify(mig)).not.toContain('700');
     store.set(PROFILE_KEY, '{oops'); expect(readProfile(store, data)).toEqual(emptyProfile());
     store.set(PROFILE_KEY, JSON.stringify({ version: 1, owned: ['hat_no', 'ghost'], equipped: { hat: 'trail_cam' }, xu: -3 }));
     const c = readProfile(store, data); expect(c.owned).toEqual(['hat_no']); expect(c.equipped.hat).toBe(''); expect(c.xu).toBe(0);

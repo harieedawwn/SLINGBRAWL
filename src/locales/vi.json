@@ -14,11 +14,12 @@
   "offline": "Đã sẵn sàng chơi không cần mạng."
  },
  "hub": {
-  "start": "Vào trận",
+  "start": "Chơi Thường",
   "heroes": "Nhân vật",
   "gacha": "Máy quay đồ",
   "collection": "Sổ tay",
-  "daily": "Thử thách ngày",
+  "chaos": "Hỗn Loạn",
+  "chaosSub": "Thẻ cộng dồn, quái đông gấp đôi",
   "trophies": "Thành tích",
   "squad": "Đội hình hiện tại",
   "changeSquad": "Đổi đội hình",
@@ -32,8 +33,8 @@
  "modes": {
   "main": "Chơi chính",
   "mainDesc": "Vượt qua các sân đấu, đánh bại Trùm và mở khóa nhân vật mới.",
-  "daily": "Thử thách ngày",
-  "dailyDesc": "Sân đấu và đội hình cố định mỗi ngày. So với kỷ lục của bạn.",
+  "chaos": "Hỗn Loạn",
+  "chaosDesc": "Thẻ cộng dồn không giới hạn, đàn quái đông hơn, Quái Tinh Anh và Tiến Hoá.",
   "endless": "Chế độ Vô tận",
   "endlessDesc": "Các đợt quái tăng dần không giới hạn."
  },
@@ -74,6 +75,7 @@
  },
  "draft": {
   "title": "Chọn 1 thẻ nâng cấp",
+  "evo": "Tiến Hoá",
   "waveDone": "Qua đợt {n}!",
   "reroll": "Đổi thẻ ({cost} Xu)",
   "skip": "Bỏ qua (+{gold} Xu)",
@@ -109,8 +111,8 @@
   "coins": "{n} Xu",
   "toHub": "Về Sân chung",
   "xu": "Xu nhận được",
-  "score": "Điểm",
-  "dayBest": "Kỷ lục hôm nay",
+  "chaosEnd": "Kết thúc Hỗn Loạn",
+  "chaosBest": "Kỷ lục Hỗn Loạn",
   "endlessEnd": "Kết thúc Vô tận",
   "endlessWave": "Đợt xa nhất",
   "tier": "Cấp khó {n}"
@@ -246,20 +248,6 @@
  "boss": {
   "phase2": "Trùm nổi giận!",
   "stun": "Đang choáng — đánh mạnh!"
- },
- "daily": {
-  "title": "Thử thách ngày",
-  "back": "Quay lại sân chung",
-  "date": "Ngày {d}",
-  "squad": "Đội hình hôm nay",
-  "arena": "Sân đấu",
-  "today": "Kỷ lục hôm nay",
-  "best": "Kỷ lục của bạn",
-  "none": "Chưa chơi",
-  "start": "Bắt đầu",
-  "desc": "Sân đấu và đội hình cố định mỗi ngày. So với kỷ lục của bạn.",
-  "loading": "Đang chuẩn bị sân đấu…",
-  "score": "Điểm"
  },
  "tiers": {
   "title": "Cấp khó",

@@ -204,6 +204,18 @@
    }
   }
  },
+ "chaos": {
+  "enemyMul": [1.5, 1.8, 2.0],
+  "pulses": 2,
+  "pulseAt": 0.3,
+  "eliteChance": 15,
+  "eliteSizePct": 20,
+  "eliteHpPct": 60,
+  "eliteCoinMul": 2,
+  "eliteShots": 1,
+  "shopPct": -15,
+  "evolutionOfferPct": 85
+ },
  "meta": {
   "gacha": {
    "single": 100,
@@ -216,12 +228,6 @@
    }
   },
   "tierXuPct": 10,
-  "dailyScore": {
-   "wave": 100,
-   "kill": 10,
-   "chain": 20,
-   "win": 500
-  },
   "endlessHpPerLoop": 0.25,
   "tiers": [
    {

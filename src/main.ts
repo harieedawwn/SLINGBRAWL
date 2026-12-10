@@ -1,7 +1,7 @@
 import { h, render } from 'preact';
 import './ui/styles.css';
 import { createGame } from './core/sim';
-import { dailyScore, dailySpec, dateKey, endlessScore, endlessUnlocked, Meta, Profile, readSave, tierSelectable, type RunMode, type SaveStore } from './core/run';
+import { endlessScore, endlessUnlocked, Meta, Profile, readSave, tierSelectable, type RunMode, type SaveStore } from './core/run';
 import { Rng } from './core/sim';
 import { getData } from './data';
 import { Sfx, bindAudio } from './audio';
@@ -56,15 +56,9 @@ Boot.guard(() => {
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage full or blocked: the run just won't resume */ } },
     remove: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   };
-  const dailyBoot = new URLSearchParams(location.search).has('daily');
-  if (dailyBoot) history.replaceState(null, '', location.pathname);
-  const today = dateKey(new Date());
-  const dspec = dailySpec(data, today);
-  const found = dailyBoot ? null : readSave(ls);
+  const found = readSave(ls);
   const save = found && data.biomes.some((b) => b.id === found.biome) && found.squad.every((id) => data.heroes.some((h) => h.id === id)) ? found : null;
-  const game = dailyBoot
-    ? createGame(data, dspec.seed, { biome: dspec.biome, combat: true, run: true, squad: dspec.squad })
-    : createGame(data, save?.seed ?? seed, { biome: save?.biome ?? biomeId, combat: true, run: true, squad: save?.squad ?? readSquad(data) });
+  const game = createGame(data, save?.seed ?? seed, { biome: save?.biome ?? biomeId, combat: true, run: true, squad: save?.squad ?? readSquad(data) });
   const run = game.run!;
   const meta = new Meta(data, ls);
   const profile = new Profile(data, ls);
@@ -91,7 +85,7 @@ Boot.guard(() => {
   const chips = (): { id: string; name: string; img: string; busy: boolean }[] =>
     game.squadIds.map((id) => ({ id, name: data.heroes.find((d) => d.id === id)?.name ?? id, img: portrait(id), busy: false }));
   const store = new Store({
-    screen: dailyBoot ? 'daily' : 'title', started: false, settingsOpen: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
+    screen: 'title', started: false, settingsOpen: false, paused: false, rotate: needsRotate(), fullscreen: isFullscreen(),
     roster: [], dex: EMPTY_DEX, trophies: [], dexTab: 'heroes',
     pick: [...game.squadIds], focus: game.squadIds[0] ?? '', boss: null, intro: null, installable: false,
     selected: game.selected, heroes: chips(),
@@ -124,8 +118,8 @@ Boot.guard(() => {
     });
   };
   syncMeta();
-  // ---------- Máy quay đồ / Thử thách ngày / Cấp khó ----------
-  let mode: { kind: RunMode; tier: number } = dailyBoot ? { kind: 'daily', tier: 0 } : { kind: 'normal', tier: 0 };
+  // ---------- Máy quay đồ / Hỗn Loạn / Cấp khó ----------
+  let mode: { kind: RunMode; tier: number } = { kind: 'normal', tier: 0 };
   let gachaMsg = '';
   let gachaCat: ProfileView['cat'] = 'hat';
   let tierPick = 0;
@@ -146,10 +140,7 @@ Boot.guard(() => {
         id: c.id, name: c.name, blurb: c.blurb, cat: c.cat, rarity: c.rarity, rarityName: rarityName(c.rarity), color: String(c.params.color ?? '#888888'),
         owned: d.owned.includes(c.id), worn: d.equipped[c.cat] === c.id,
       })),
-      dayLabel: `${String(today % 100).padStart(2, '0')}/${String(Math.floor(today / 100) % 100).padStart(2, '0')}/${Math.floor(today / 10000)}`,
-      dailySquad: dspec.squad.map((id) => data.heroes.find((h) => h.id === id)?.name ?? id),
-      dailyArena: data.biomes.find((b) => b.id === dspec.biome)?.name ?? dspec.biome,
-      dailyToday: profile.dailyToday(today), dailyBest: d.dailyBest, dailyReady: true,
+      chaosBest: d.chaosBest,
       tierOpen: top > 0, tierPick, tierTop: top, tierFx, tierRewardPct: bal.meta.tierXuPct,
       endlessOpen: endlessUnlocked(data, meta.data.bosses), endlessBest: d.endlessBest,
     };
@@ -198,9 +189,9 @@ Boot.guard(() => {
   const skillFx = new SkillFx(view, game.events);
   mountDevSquad(data, [...game.squadIds]);
   const restart = (): void => {
-    run.setMode(mode.kind, mode.tier, mode.kind === 'daily' ? dspec.biome : biomeId);
+    run.setMode(mode.kind, mode.tier, biomeId);
     game.reset(); endFor = 0;
-    if (mode.kind === 'daily') game.rng.state = dspec.seed; lastWave = -1; runLogged = false;
+    lastWave = -1; runLogged = false;
     store.set({ result: '', hasSave: false, hp: game.team.max, boss: null, intro: null });
     tutorial.reset();
     syncRun();
@@ -222,10 +213,10 @@ Boot.guard(() => {
   };
   const finishRunProfile = (): void => {
     const won = run.phase === 'won'; const kind = run.kind;
-    const score = kind === 'daily' ? dailyScore(data, won ? run.waveTotal : run.wavesDone, run.stats, won)
+    const score = kind === 'chaos' ? (won ? run.waveTotal : run.wavesDone)
       : kind === 'endless' ? endlessScore(run.loop * bal.run.biomes.length + run.biomeIdx, run.waveIdx, bal.run.wavesPerBiome) : 0;
-    const xu = profile.runEnded({ kind, tier: run.tier, won, coins: run.coins, score, dayKey: today });
-    store.set({ end: { kind, tier: run.tier, xu, score, best: kind === 'daily' ? profile.dailyToday(today) : kind === 'endless' ? profile.data.endlessBest : 0 } });
+    const xu = profile.runEnded({ kind, tier: run.tier, won, coins: run.coins, score });
+    store.set({ end: { kind, tier: run.tier, xu, score, best: kind === 'chaos' ? profile.data.chaosBest : kind === 'endless' ? profile.data.endlessBest : 0 } });
     syncProfile();
   };
   let seenVersion = -1;
@@ -272,7 +263,7 @@ Boot.guard(() => {
     toCollection: () => setScreen('collection'),
     toTrophies: () => setScreen('trophies'),
     toGacha: () => { gachaMsg = ''; syncProfile(); setScreen('gacha'); },
-    toDaily: () => { syncProfile(); setScreen('daily'); },
+    toChaos: () => begin('chaos', 0),
     toTiers: () => { syncProfile(); setScreen('tiers'); },
     setDexTab: (tab) => store.set({ dexTab: tab }),
     toSquad: () => { store.set({ pick: [...game.squadIds] }); setScreen('squad'); },
@@ -323,7 +314,6 @@ Boot.guard(() => {
       startTier: () => begin('normal', tierPick),
       startEndless: () => { if (endlessUnlocked(data, meta.data.bosses)) begin('endless', 0); },
     },
-    startDaily: () => { if (dailyBoot) begin('daily', 0); else { unlock(); location.search = '?daily=1'; } },
     onRestart: () => { restart(); },
     onHub: toHub,
     closeSettings: () => store.set({ settingsOpen: false }),
@@ -359,7 +349,7 @@ Boot.guard(() => {
     if (e.key === 'Escape') {
       const st = store.state;
       if (st.settingsOpen) store.set({ settingsOpen: false });
-      else if (st.screen === 'squad' || st.screen === 'collection' || st.screen === 'trophies' || st.screen === 'gacha' || st.screen === 'daily' || st.screen === 'tiers') setScreen('hub');
+      else if (st.screen === 'squad' || st.screen === 'collection' || st.screen === 'trophies' || st.screen === 'gacha' || st.screen === 'tiers') setScreen('hub');
       else if (st.started) pause(!st.paused);
     }
     if (e.key === 'm' || e.key === 'M') updateSettings({ sfx: !settings.sfx });
@@ -402,7 +392,7 @@ Boot.guard(() => {
     const heroes = store.state.heroes;
     if (heroes.some((hc) => hc.busy !== busy(hc.id))) store.set({ heroes: heroes.map((hc) => ({ ...hc, busy: busy(hc.id) })) });
     if (run.over) endFor += dt; else endFor = 0;
-    if (!runLogged && (run.phase === 'won' || run.phase === 'lost')) { runLogged = true; meta.runEnded(run.phase === 'won'); finishRunProfile(); }
+    if (!runLogged && (run.phase === 'won' || run.phase === 'lost')) { runLogged = true; meta.runEnded(run.phase === 'won', run.chaos ? { maxStack: Math.max(0, ...run.relics.map((id) => run.engine.stacksOf(id))), evolutions: run.relics.filter((id) => data.relics.find((r) => r.id === id)?.evolution).length } : undefined); finishRunProfile(); }
     meta.noteRelics(run.offers); meta.noteRelics(run.relics);
     for (const n of meta.takeNews()) {
       const text = n.kind === 'hero' ? t('unlock.hero', { name: data.heroes.find((x) => x.id === n.id)?.name ?? n.id }) : t('unlock.achievement', { name: data.achievements.find((x) => x.id === n.id)?.name ?? n.id });

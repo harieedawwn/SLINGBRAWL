@@ -79,7 +79,7 @@
    "name": "Đủ Bộ Thẻ",
    "desc": "Gặp đủ {n} loại thẻ.",
    "kind": "relics_seen",
-   "n": 24
+   "n": 36
   },
   {
    "id": "slam_10",
@@ -107,6 +107,41 @@
    "name": "Còn Thở Là Còn Đánh",
    "desc": "Được hồi sinh bởi Bảo Hiểm Mạng.",
    "kind": "revives",
+   "n": 1
+  },
+  {
+   "id": "chaos_1",
+   "name": "Vào Hỗn Loạn",
+   "desc": "Chơi {n} lượt Hỗn Loạn.",
+   "kind": "chaos_runs",
+   "n": 1
+  },
+  {
+   "id": "chaos_win",
+   "name": "Qua Cơn Hỗn Loạn",
+   "desc": "Thắng {n} lượt Hỗn Loạn.",
+   "kind": "chaos_wins",
+   "n": 1
+  },
+  {
+   "id": "elite_25",
+   "name": "Săn Tinh Anh",
+   "desc": "Hạ {n} Quái Tinh Anh.",
+   "kind": "elites",
+   "n": 25
+  },
+  {
+   "id": "stack_5",
+   "name": "Chất Đống",
+   "desc": "Có một thẻ cộng dồn đến ×{n}.",
+   "kind": "max_stack",
+   "n": 5
+  },
+  {
+   "id": "evo_1",
+   "name": "Tiến Hoá Đầu Tiên",
+   "desc": "Nhận {n} thẻ Tiến Hoá.",
+   "kind": "evolutions",
    "n": 1
   }
  ]

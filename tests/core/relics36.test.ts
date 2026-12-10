@@ -34,16 +34,17 @@ const wall = (g: G, shotId = 1, x = 0, z = 0): GameEvents['wall'] =>
   ({ bodyId: hero(g).id, bodyKind: 'hero', defId: hero(g).defId, shotId, x, z, nx: 1, nz: 0, speed: 8 });
 
 describe('36 relics: data', () => {
-  it('has 36 unique relics, every effect registered, params filled, icon file present', () => {
-    expect(data.relics).toHaveLength(36);
-    expect(new Set(data.relics.map((r) => r.id)).size).toBe(36);
+  it('has 36 cards + 6 evolutions, all unique, every effect registered, params filled, icon file present', () => {
+    expect(data.relics).toHaveLength(42);
+    expect(data.relics.filter((r) => !r.evolution)).toHaveLength(36);
+    expect(new Set(data.relics.map((r) => r.id)).size).toBe(42);
     for (const r of data.relics) {
       expect(RELIC_EFFECTS[r.effect], r.id).toBeTypeOf('function');
       for (const k of templateParams(r.desc)) expect(r.params, `${r.id}.${k}`).toHaveProperty(k);
       for (const k of r.scale) expect(typeof r.params[k], `${r.id} scale ${k}`).toBe('number');
       expect(existsSync(`src/ui/icons/relics/${r.id}.svg`), `icon ${r.id}`).toBe(true);
     }
-    const n = (k: string) => data.relics.filter((r) => r.rarity === k).length;
+    const n = (k: string) => data.relics.filter((r) => !r.evolution && r.rarity === k).length;
     expect([n('common'), n('rare'), n('epic')]).toEqual([16, 13, 7]);
   });
   it('stacked description shows the total', () => {
@@ -235,7 +236,7 @@ describe('run integration', () => {
   it('normal draft = 3 cards no free reroll; chaos = 4 cards + 1 free reroll; Đổi Bài adds more', () => {
     const g = newGame(7, { combat: true, run: true }); const r = g.run!;
     until(g, 'draft'); expect(r.offers).toHaveLength(3); expect(r.freeRerolls).toBe(0);
-    const c = newGame(7, { combat: true, run: true }); c.run!.chaos = true; c.run!.engine.cap = 99;
+    const c = newGame(7, { combat: true, run: true }); c.run!.setMode('chaos');
     until(c, 'draft'); expect(c.run!.offers).toHaveLength(4); expect(c.run!.freeRerolls).toBe(1);
     c.run!.coins = 0; const before = [...c.run!.offers];
     expect(c.run!.reroll()).toBe(true); expect(c.run!.coins).toBe(0); expect(c.run!.freeRerolls).toBe(0);

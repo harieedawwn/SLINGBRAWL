@@ -1,6 +1,6 @@
 /** Run save: written at wave starts, draft and rest stop, so a reload resumes at the start of the current wave or screen. */
-/** 2 adds `biomeIdx` (the run walks 3 biomes); version-1 saves still load. */
-export const SAVE_VERSION = 2;
+/** 2 adds `biomeIdx` (the run walks 3 biomes); 3 marks the end of the per-day challenge. Versions 1 and 2 still load. */
+export const SAVE_VERSION = 3;
 export const SAVE_KEY = 'slingbrawl.run';
 
 export interface RunStats { kills: number; bestChain: number; time: number }
@@ -48,7 +48,7 @@ export function readSave(store: SaveStore): RunSave | null {
   if (!raw) return null;
   try {
     const o = JSON.parse(raw) as Partial<RunSave> & { version?: number };
-    if (o.version !== SAVE_VERSION && o.version !== 1) return null;
+    if (o.version !== SAVE_VERSION && o.version !== 2 && o.version !== 1) return null;
     if (!isNum(o.seed) || !Array.isArray(o.squad) || !o.squad.every(isStr) || !isStr(o.biome) || !isNum(o.waveIdx)
       || (o.phase !== 'fight' && o.phase !== 'draft' && o.phase !== 'rest') || !isNum(o.coins) || !Array.isArray(o.relics)
       || !o.relics.every(isStr) || !isNum(o.hp) || !Array.isArray(o.offers) || !isNum(o.rerolls) || !o.stats) return null;

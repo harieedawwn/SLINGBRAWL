@@ -20,11 +20,13 @@ export class RelicEngine {
   has(id: string): boolean { return this.owned.includes(id); }
   stacksOf(id: string): number { return this.count.get(id) ?? 0; }
   /** Ids that cannot take another copy. */
-  maxed(): string[] { return this.owned.filter((id) => this.stacksOf(id) >= this.cap); }
+  maxed(): string[] { return this.owned.filter((id) => this.stacksOf(id) >= this.capOf(this.g.data.relics.find((r) => r.id === id))); }
+  /** Evolutions are held once; everything else up to the mode cap. */
+  private capOf(def: RelicDef | undefined): number { return def?.evolution ? 1 : this.cap; }
 
   add(id: string): boolean {
     const def = this.g.data.relics.find((r) => r.id === id);
-    if (!def || !RELIC_EFFECTS[def.effect] || this.stacksOf(id) >= this.cap) return false;
+    if (!def || !RELIC_EFFECTS[def.effect] || this.stacksOf(id) >= this.capOf(def)) return false;
     if (!this.has(id)) this.owned.push(id);
     this.count.set(id, this.stacksOf(id) + 1);
     this.rebuild();

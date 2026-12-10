@@ -4,9 +4,9 @@ import type { SaveStore } from './save';
 import { MAX_TIER, tierSelectable, tierXuMul } from './tiers';
 
 /** Xu, cosmetics, tier progress and personal bests. Separate key from the run save and the meta save. */
-export const PROFILE_VERSION = 1;
+/** 3 drops the old per-day challenge records; versions 1 and 2 still load. */
+export const PROFILE_VERSION = 3;
 export const PROFILE_KEY = 'slingbrawl.profile';
-const KEEP_DAYS = 30;
 
 export type CosmeticCat = CosmeticDef['cat'];
 export interface ProfileSave {
@@ -18,17 +18,16 @@ export interface ProfileSave {
   won: boolean;
   /** Highest tier cleared. */
   tierMax: number;
-  /** Daily personal bests by YYYYMMDD (latest days only). */
-  daily: Record<string, number>;
-  dailyBest: number;
   endlessBest: number;
+  /** Best Hỗn Loạn run: waves cleared. */
+  chaosBest: number;
 }
 export interface PullResult { id: string; isNew: boolean; refund: number }
-export type RunKind = 'normal' | 'daily' | 'endless';
-export interface RunOutcome { kind: RunKind; tier: number; won: boolean; coins: number; score: number; dayKey?: number }
+export type RunKind = 'normal' | 'chaos' | 'endless';
+export interface RunOutcome { kind: RunKind; tier: number; won: boolean; coins: number; score: number }
 
 export const emptyProfile = (): ProfileSave => ({
-  version: PROFILE_VERSION, xu: 0, owned: [], equipped: { hat: '', trail: '', impact: '' }, won: false, tierMax: 0, daily: {}, dailyBest: 0, endlessBest: 0,
+  version: PROFILE_VERSION, xu: 0, owned: [], equipped: { hat: '', trail: '', impact: '' }, won: false, tierMax: 0, endlessBest: 0, chaosBest: 0,
 });
 
 const nat = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
@@ -38,18 +37,16 @@ export function readProfile(store: SaveStore, data: GameData): ProfileSave {
   if (!raw) return emptyProfile();
   try {
     const o = JSON.parse(raw) as Partial<ProfileSave> | null;
-    if (!o || typeof o !== 'object' || o.version !== PROFILE_VERSION) return emptyProfile();
+    if (!o || typeof o !== 'object' || (typeof o.version !== 'number' || o.version < 1 || o.version > PROFILE_VERSION)) return emptyProfile();
     const ids = new Set(data.cosmetics.map((c) => c.id));
     const owned = Array.isArray(o.owned) ? [...new Set(o.owned.filter((x): x is string => typeof x === 'string' && ids.has(x)))] : [];
     const eq = (cat: CosmeticCat): string => {
       const id = o.equipped?.[cat];
       return typeof id === 'string' && owned.includes(id) && data.cosmetics.find((c) => c.id === id)?.cat === cat ? id : '';
     };
-    const daily: Record<string, number> = {};
-    if (o.daily && typeof o.daily === 'object') for (const [k, v] of Object.entries(o.daily)) if (/^\d{8}$/.test(k)) daily[k] = nat(v);
     return {
       version: PROFILE_VERSION, xu: nat(o.xu), owned, equipped: { hat: eq('hat'), trail: eq('trail'), impact: eq('impact') },
-      won: o.won === true, tierMax: Math.min(MAX_TIER, nat(o.tierMax)), daily, dailyBest: nat(o.dailyBest), endlessBest: nat(o.endlessBest),
+      won: o.won === true, tierMax: Math.min(MAX_TIER, nat(o.tierMax)), endlessBest: nat(o.endlessBest), chaosBest: nat(o.chaosBest),
     };
   } catch { return emptyProfile(); }
 }
@@ -62,7 +59,6 @@ export class Profile {
   private save(): void { this.version++; this.store.set(PROFILE_KEY, JSON.stringify(this.data)); }
 
   get tierSelectable(): number { return tierSelectable(this.data.won, this.data.tierMax); }
-  dailyToday(key: number): number { return this.data.daily[String(key)] ?? 0; }
 
   /** Book a finished run: Xu (more on higher tiers), tier clear, personal bests. Returns the Xu earned. */
   runEnded(o: RunOutcome): number {
@@ -70,12 +66,7 @@ export class Profile {
     const xu = Math.round(o.coins * (o.kind === 'normal' ? tierXuMul(this.gd.balance, o.tier) : 1));
     d.xu += xu;
     if (o.kind === 'normal' && o.won) { d.won = true; d.tierMax = Math.max(d.tierMax, o.tier); }
-    if (o.kind === 'daily' && o.dayKey) {
-      const k = String(o.dayKey);
-      d.daily[k] = Math.max(d.daily[k] ?? 0, o.score); d.dailyBest = Math.max(d.dailyBest, o.score);
-      const keys = Object.keys(d.daily).sort();
-      for (const old of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete d.daily[old];
-    }
+    if (o.kind === 'chaos') d.chaosBest = Math.max(d.chaosBest, o.score);
     if (o.kind === 'endless') d.endlessBest = Math.max(d.endlessBest, o.score);
     this.save();
     return xu;

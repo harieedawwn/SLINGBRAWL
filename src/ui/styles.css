@@ -259,7 +259,6 @@ button{font-family:inherit}
 .tiers__h{margin:0;font:800 max(16px,calc(16px*var(--ui) + 3px))/1.25 var(--font-game);color:var(--yellow)}
 .tiers__desc,.tiers__reward{margin:0;font:600 max(13px,calc(11px*var(--ui) + 4px))/1.4 var(--font-ui);color:var(--cream)}
 .tiers__reward{color:var(--yellow)}
-.daily__list{max-width:min(560px,100%);margin:0 auto;width:100%}
 @media (max-width:620px){.tiers__cols{grid-template-columns:1fr}}
 .is-short .gcell__desc{display:none}.is-short .gcell{padding:4px 6px;gap:2px}.is-short .dex--gacha{grid-template-columns:repeat(auto-fill,minmax(calc(90px*var(--ui) + 40px),1fr))}
 /* P12 transitions: screens fade in, sheets slide from the right edge (transform/opacity only; replay each time `hidden` drops). */

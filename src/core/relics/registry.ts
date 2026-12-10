@@ -36,6 +36,7 @@ import { treasure } from './effects/treasure';
 import { wallStack } from './effects/wall_stack';
 import { wallZap } from './effects/wall_zap';
 import { waveShield } from './effects/wave_shield';
+import { EVOLUTION_EFFECTS } from './evolutions';
 
 /** One line per effect id used in relics.json. A relic whose effect is missing here is not offered in drafts. */
 export const RELIC_EFFECTS: Record<string, RelicEffect> = {
@@ -76,4 +77,5 @@ export const RELIC_EFFECTS: Record<string, RelicEffect> = {
   wall_stack: wallStack,
   wall_zap: wallZap,
   wave_shield: waveShield,
+  ...EVOLUTION_EFFECTS,
 };

@@ -8,6 +8,7 @@ export const META_KEY = 'slingbrawl.meta';
 
 export interface MetaStats {
   kills: number; bestChain: number; wallSlams: number; interrupts: number; runs: number; revives: number; wins: number;
+  chaosRuns: number; chaosWins: number; elites: number; maxStack: number; evolutions: number;
 }
 export interface MetaSave {
   version: number;
@@ -20,7 +21,7 @@ export interface MetaSave {
 }
 export interface MetaNews { kind: 'hero' | 'achievement'; id: string }
 
-const emptyStats = (): MetaStats => ({ kills: 0, bestChain: 1, wallSlams: 0, interrupts: 0, runs: 0, revives: 0, wins: 0 });
+const emptyStats = (): MetaStats => ({ kills: 0, bestChain: 1, wallSlams: 0, interrupts: 0, runs: 0, revives: 0, wins: 0, chaosRuns: 0, chaosWins: 0, elites: 0, maxStack: 0, evolutions: 0 });
 export const emptyMeta = (): MetaSave => ({
   version: META_VERSION, heroes: [], achievements: [], bosses: [], seen: { heroes: [], enemies: [], relics: [] }, stats: emptyStats(),
 });
@@ -43,6 +44,7 @@ export function readMeta(store: SaveStore): MetaSave {
       stats: {
         kills: nat(st.kills, d.kills), bestChain: Math.max(1, nat(st.bestChain, 1)), wallSlams: nat(st.wallSlams, 0), interrupts: nat(st.interrupts, 0),
         runs: nat(st.runs, 0), revives: nat(st.revives, 0), wins: nat(st.wins, 0),
+        chaosRuns: nat(st.chaosRuns, 0), chaosWins: nat(st.chaosWins, 0), elites: nat(st.elites, 0), maxStack: nat(st.maxStack, 0), evolutions: nat(st.evolutions, 0),
       },
     };
   } catch { return emptyMeta(); }
@@ -76,7 +78,7 @@ export class Meta {
       ev.on('launch', (e) => this.seeHero(e.heroId)),
       ev.on('enemyHit', (e) => this.seeEnemy(e.enemyDef)),
       ev.on('kill', (e) => {
-        this.seeEnemy(e.enemyDef); this.data.stats.kills++; this.touch();
+        this.seeEnemy(e.enemyDef); this.data.stats.kills++; if (e.elite) this.data.stats.elites++; this.touch();
         if (bosses.has(e.enemyDef) && !this.data.bosses.includes(e.enemyDef)) { this.data.bosses.push(e.enemyDef); this.checkUnlocks(); }
         this.checkAchievements();
       }),
@@ -97,8 +99,13 @@ export class Meta {
   }
 
   /** A run finished. */
-  runEnded(won: boolean): void {
-    this.data.stats.runs++; if (won) this.data.stats.wins++;
+  runEnded(won: boolean, chaos?: { maxStack: number; evolutions: number }): void {
+    const s = this.data.stats;
+    s.runs++; if (won) s.wins++;
+    if (chaos) {
+      s.chaosRuns++; if (won) s.chaosWins++;
+      s.maxStack = Math.max(s.maxStack, chaos.maxStack); s.evolutions = Math.max(s.evolutions, chaos.evolutions);
+    }
     this.touch(); this.checkAchievements(); this.flush();
   }
 
@@ -116,7 +123,8 @@ export class Meta {
     const s = this.data.stats;
     const have = a.kind === 'kills_total' ? s.kills : a.kind === 'best_chain' ? s.bestChain : a.kind === 'boss' ? (this.data.bosses.includes(a.boss ?? '') ? 1 : 0)
       : a.kind === 'relics_seen' ? this.data.seen.relics.length : a.kind === 'wall_slams' ? s.wallSlams : a.kind === 'interrupts' ? s.interrupts
-        : a.kind === 'runs' ? s.runs : s.revives;
+        : a.kind === 'runs' ? s.runs : a.kind === 'chaos_runs' ? s.chaosRuns : a.kind === 'chaos_wins' ? s.chaosWins : a.kind === 'elites' ? s.elites
+          : a.kind === 'max_stack' ? s.maxStack : a.kind === 'evolutions' ? s.evolutions : s.revives;
     return [Math.min(have, a.n), a.n];
   }
 

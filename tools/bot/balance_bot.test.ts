@@ -1,7 +1,7 @@
 /**
  * Headless balance bot (P12). Not part of `npm test`; run with:
  *   npx vitest run --config tools/bot/vitest.config.ts
- * Env: BOT_RUNS (per biome × style, default 12), BOT_OUT (markdown report path).
+ * Env: BOT_RUNS (per biome × style, default 12), BOT_OUT (markdown report path), BOT_MODE=chaos (Hỗn Loạn rules).
  * Plays real-time runs through the core only: think → aim in slow-mo → launch, draft a random relic, heal at the rest stop.
  * Real seconds are counted (what the player feels), including draft reading time.
  */
@@ -73,6 +73,7 @@ function pickTarget(g: Game, hero: Body, style: Style, r: Rng): { dx: number; dz
 function play(style: Style, seed: number): Result {
   const g = createGame(data, seed, { combat: true, run: true });
   const run = g.run!;
+  if (process.env.BOT_MODE === 'chaos') { run.setMode('chaos'); g.reset(); }
   const r = new Rng(seed * 31 + 7);
   let real = 0; let hpAtEnd = 1; let waveStart = 0; const waves: number[] = []; let lastWave = run.waveNo; let shots = 0;
   let think = r.range(0.4, 1.0); let aim = -1; let chosen: Body | undefined; let read = -1;

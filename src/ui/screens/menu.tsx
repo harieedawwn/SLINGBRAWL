@@ -10,7 +10,7 @@ export interface MenuActions {
   toCollection(): void;
   toTrophies(): void;
   toGacha(): void;
-  toDaily(): void;
+  toChaos(): void;
   toTiers(): void;
   setDexTab(tab: 'heroes' | 'enemies' | 'relics'): void;
   toTitle(): void;
@@ -70,7 +70,7 @@ export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
           <button type="button" class="btn" id="btn-heroes" onClick={a.toSquad}>{t('hub.heroes')}</button>
           <button type="button" class="btn" id="btn-settings" onClick={a.openSettings}>{t('title.settings')}</button>
           <button type="button" class="btn" id="btn-gacha" onClick={a.toGacha}>{t('hub.gacha')}</button>
-          <button type="button" class="btn" id="btn-daily" onClick={a.toDaily}>{t('hub.daily')}</button>
+          <button type="button" class="btn" id="btn-chaos" onClick={a.toChaos} title={t('hub.chaosSub')}>{t('hub.chaos')}</button>
           <button type="button" class="btn" id="btn-collection" onClick={a.toCollection}>{t('hub.collection')}</button>
           <button type="button" class="btn" id="btn-trophies" onClick={a.toTrophies}>{t('hub.trophies')}</button>
           {s.profile.tierOpen || s.profile.endlessOpen

@@ -20,7 +20,7 @@ export interface GameEvents {
     /** Hero velocity right before the impact (head-on checks). */ hvx: number; hvz: number };
   /** Two enemies touched; relSpeed is the closing speed along the normal. */
   enemyContact: { aId: number; bId: number; relSpeed: number; x: number; z: number };
-  kill: { shotId: number; enemyId: number; enemyDef: string; x: number; z: number };
+  kill: { shotId: number; enemyId: number; enemyDef: string; x: number; z: number; elite?: boolean };
   /** Damage dealt to an enemy; `src` says where it came from. */
   damage: { enemyId: number; enemyDef: string; dmg: number; x: number; z: number; crit: boolean; chain: number; src: DamageSrc };
   /** A shielded enemy blocked a frontal hit. */

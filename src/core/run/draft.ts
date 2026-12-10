@@ -7,7 +7,7 @@ const RARITIES: Rarity[] = ['common', 'rare', 'epic'];
 
 /** Relics that can show up in a draft: their effect exists in the registry. */
 export function draftable(relics: readonly RelicDef[]): RelicDef[] {
-  return relics.filter((r) => RELIC_EFFECTS[r.effect] !== undefined);
+  return relics.filter((r) => RELIC_EFFECTS[r.effect] !== undefined && !r.evolution);
 }
 
 /** `count` distinct relics not in `exclude`, rarity picked by the biome weights. May return fewer when the pool runs dry. */

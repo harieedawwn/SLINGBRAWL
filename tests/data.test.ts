@@ -8,7 +8,7 @@ describe('data files', () => {
     expect(d.enemies).toHaveLength(6);
     expect(d.bosses).toHaveLength(3);
     expect(d.biomes).toHaveLength(3);
-    expect(d.relics).toHaveLength(36);
+    expect(d.relics).toHaveLength(42); // 36 cards + 6 evolutions
   });
 
   it('every {param} in a desc exists in params', () => {

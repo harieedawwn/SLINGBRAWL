@@ -69,11 +69,16 @@ export const BalanceSchema = z.object({
       chaos: z.object({ cards: z.number().int().positive(), freeRerolls: z.number().int().nonnegative() }),
     }),
   }),
+  chaos: z.object({
+    /** Enemy count multiplier per biome (index = biome). */
+    enemyMul: z.array(num).min(1), pulses: z.number().int().positive(), pulseAt: num,
+    eliteChance: num, eliteSizePct: num, eliteHpPct: num, eliteCoinMul: num, eliteShots: z.number().int().nonnegative(),
+    shopPct: num, evolutionOfferPct: num,
+  }),
   meta: z.object({
     gacha: z.object({ single: num, five: num, duplicateRefund: num, weights: z.object({ common: num, rare: num, epic: num }) }),
     endlessHpPerLoop: num,
     tierXuPct: num,
-    dailyScore: z.object({ wave: num, kill: num, chain: num, win: num }),
     tiers: z.array(z.object({ tier: z.number().int() }).passthrough()),
   }),
 });
@@ -159,7 +164,7 @@ export const AchievementSchema = z.object({
   name: z.string().min(1),
   /** Template; `{n}` is filled from `n`. */
   desc: z.string().min(1),
-  kind: z.enum(['kills_total', 'best_chain', 'boss', 'relics_seen', 'wall_slams', 'interrupts', 'runs', 'revives']),
+  kind: z.enum(['kills_total', 'best_chain', 'boss', 'relics_seen', 'wall_slams', 'interrupts', 'runs', 'revives', 'chaos_runs', 'chaos_wins', 'elites', 'max_stack', 'evolutions']),
   n: z.number().int().min(1),
   /** Only for kind `boss`: the boss to beat. */
   boss: z.string().optional(),
@@ -178,6 +183,8 @@ export const RelicSchema = z.object({
   scale: z.array(z.string()).default([]),
   /** Name of the relic it combines with ("Cộng hưởng: …"). */
   synergy: z.string().optional(),
+  /** Synergy evolution: offered (Hỗn Loạn) once every listed relic is held with at least `n` stacks. */
+  evolution: z.object({ needs: z.array(z.object({ id: z.string(), n: z.number().int().positive() })).min(2) }).optional(),
 });
 export const RelicsFileSchema = z.object({
   version: z.literal(2),

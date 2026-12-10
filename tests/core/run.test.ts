@@ -291,14 +291,6 @@ describe('save: biome walk', () => {
     stepFor(g, 0.5);
     expect(g.run!.phase).toBe('fight');
   });
-  it('a daily run plays its one biome and is won at its rest stop', () => {
-    const g = newGame(3, { combat: true, run: true, biome: 'hem_chao_nong' }); const r = g.run!;
-    r.setMode('daily', 0, 'hem_chao_nong'); g.reset();
-    expect(g.biomeId).toBe('hem_chao_nong'); expect(r.biomeIdx).toBe(0); expect(r.waveTotal).toBe(5);
-    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
-    until(g, 'rest'); r.restHeal();
-    expect(r.phase).toBe('won');
-  });
   it('a restart after a full walk goes back to Sân Thượng', () => {
     const { g, r } = runGame();
     for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
