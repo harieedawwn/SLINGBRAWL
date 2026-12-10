@@ -25,6 +25,12 @@ export class Run {
   coins = 0;
   offers: string[] = [];
   rerolls = 0;
+  /** Free rerolls left in this draft. */
+  freeRerolls = 0;
+  /** Hỗn Loạn flag (P18 sets it): 4 cards, 99 stacks. */
+  chaos = false;
+  /** The draft on screen is the free biome-start gift (next step starts the wave, does not advance it). */
+  private gift = false;
   /** The rare relic on sale at the rest stop ('' = none left). */
   restOffer = '';
   drafts = 0;
@@ -52,6 +58,7 @@ export class Run {
     this.entry = startBiome;
     this.biomeIdx = Math.max(0, g.bal.run.biomes.indexOf(startBiome));
     this.engine = new RelicEngine(g);
+    this.engine.cap = g.bal.run.stackCap.normal;
     this.director = new WaveDirector(g);
     const ev = g.events;
     ev.on('kill', () => {
@@ -89,14 +96,17 @@ export class Run {
   get waveNo(): number { return (this.loop * this.g.bal.run.biomes.length + this.biomeIdx) * this.g.bal.run.wavesPerBiome + this.waveIdx + 1; }
   get mods(): TierMods { return tierMods(this.g.bal, this.tier); }
   get isBossWave(): boolean { return typeof this.biome.waves[this.waveIdx]?.boss === 'string'; }
-  get rerollPrice(): number { return rerollCost(this.g.bal, this.rerolls, this.g.mods.rerollMul); }
-  get restPrice(): number { return this.g.bal.run.restStop.rareRelicCost; }
+  get rerollPrice(): number { return this.freeRerolls > 0 ? 0 : rerollCost(this.g.bal, this.rerolls, this.g.mods.rerollMul); }
+  get restPrice(): number { return Math.max(1, Math.round(this.g.bal.run.restStop.rareRelicCost * this.g.mods.shopMul)); }
+  /** Cards per draft of this mode. */
+  get cards(): number { return this.g.bal.run.draft[this.chaos ? 'chaos' : 'normal'].cards; }
   get over(): boolean { return this.phase === 'won' || this.phase === 'lost'; }
   get relics(): readonly string[] { return this.engine.owned; }
 
   /** Pick the mode for the next run (call before `restart()` / `Game.reset()`). */
   setMode(kind: RunKind, tier = 0, entry?: string): void {
     this.kind = kind; this.tier = kind === 'normal' ? tier : 0;
+    this.engine.cap = this.g.bal.run.stackCap[this.chaos ? 'chaos' : 'normal'];
     if (entry && this.g.data.biomes.some((b) => b.id === entry)) this.entry = entry;
   }
 
@@ -137,7 +147,7 @@ export class Run {
     const spec = this.tierSpec(base, tm);
     const c = g.combat;
     if (c) { c.telegraphMul = Math.max(0.2, 1 + tm.telegraphPct / 100); c.walkMul = 1 + tm.enemyWalkPct / 100; c.dmgMul = 1 + tm.enemyDmgPct / 100; }
-    g.setBudget(this.shotBudget());
+    g.setBudget(this.shotBudget(this.chaos ? 'chaos' : 'normal') + g.mods.extraShots);
     this.phase = 'fight';
     if (tm.floorHazards && typeof base.boss !== 'string') this.dropHazards();
     this.director.start(spec, hpMul);
@@ -175,7 +185,7 @@ export class Run {
     const spare = Math.max(0, g.charges);
     if (spare > 0) {
       const par = g.bal.shots.par;
-      const coins = spare * (this.isBossWave ? par.bossCoins : par.coins);
+      const coins = Math.round(spare * (this.isBossWave ? par.bossCoins : par.coins) * g.mods.coinMul);
       this.coins += coins;
       this.parBonus = { spare, coins, boss: this.isBossWave };
       g.events.emit('par', this.parBonus);
@@ -187,15 +197,16 @@ export class Run {
   }
 
   private enterDraft(): void {
-    this.offers = drawOffers(this.relicDefs(), this.weights(), this.engine.owned, 3, this.g.rng);
+    this.offers = drawOffers(this.relicDefs(), this.weights(), this.engine.maxed(), this.cards, this.g.rng);
     this.rerolls = this.mods.rerollsPerWave; this.drafts++;
+    this.freeRerolls = this.g.bal.run.draft[this.chaos ? 'chaos' : 'normal'].freeRerolls + this.g.mods.freeRerolls;
     if (this.offers.length === 0) { this.nextWave(); return; }
     this.phase = 'draft';
     this.persist('draft'); this.bump();
   }
 
   private enterRest(): void {
-    this.restOffer = drawOffers(this.relicDefs(), { common: 0, rare: 1, epic: 0 }, this.engine.owned, 1, this.g.rng, 'rare')[0] ?? '';
+    this.restOffer = drawOffers(this.relicDefs(), { common: 0, rare: 1, epic: 0 }, this.engine.maxed(), 1, this.g.rng, 'rare')[0] ?? '';
     this.phase = 'rest';
     this.persist('rest'); this.bump();
   }
@@ -213,27 +224,35 @@ export class Run {
   pick(id: string): boolean {
     if (this.phase !== 'draft' || !this.offers.includes(id)) return false;
     this.engine.add(id);
-    this.nextWave();
+    this.leaveDraft();
     return true;
   }
 
   skip(): boolean {
     if (this.phase !== 'draft') return false;
     this.coins += this.g.bal.run.skipCoins;
-    this.nextWave();
+    this.leaveDraft();
     return true;
+  }
+
+  private leaveDraft(): void {
+    if (this.gift) { this.gift = false; this.startWave(); } else this.nextWave();
   }
 
   reroll(): boolean {
     if (this.phase !== 'draft') return false;
+    const free = this.freeRerolls > 0;
     const cost = this.rerollPrice;
     if (this.coins < cost) return false;
-    const owned = this.engine.owned;
-    let next = drawOffers(this.relicDefs(), this.weights(), [...owned, ...this.offers], 3, this.g.rng);
-    if (next.length < 3) next = drawOffers(this.relicDefs(), this.weights(), owned, 3, this.g.rng);
+    const full = this.engine.maxed(); const n = this.cards;
+    const w = this.gift ? { ...this.weights(), epic: 0 } : this.weights();
+    let next = drawOffers(this.relicDefs(), w, [...full, ...this.offers], n, this.g.rng);
+    if (next.length < n) next = drawOffers(this.relicDefs(), w, full, n, this.g.rng);
     if (next.length === 0) return false;
-    this.coins -= cost; this.rerolls++; this.offers = next;
-    this.persist('draft'); this.bump();
+    if (free) this.freeRerolls--; else { this.coins -= cost; this.rerolls++; }
+    this.offers = next;
+    if (!this.gift) this.persist('draft');
+    this.bump();
     return true;
   }
 
@@ -275,6 +294,14 @@ export class Run {
   private enterBiome(idx: number): void {
     this.biomeIdx = idx; this.waveIdx = 0;
     this.g.loadBiome(this.g.bal.run.biomes[idx] as string);
+    if (this.g.mods.giftPicks > 0) {
+      const offers = drawOffers(this.relicDefs(), { ...this.weights(), epic: 0 }, this.engine.maxed(), this.cards, this.g.rng);
+      if (offers.length > 0) {
+        this.offers = offers; this.gift = true; this.phase = 'draft'; this.bump();
+        this.freeRerolls = this.g.bal.run.draft[this.chaos ? 'chaos' : 'normal'].freeRerolls + this.g.mods.freeRerolls;
+        return;
+      }
+    }
     this.startWave();
   }
 
@@ -285,7 +312,7 @@ export class Run {
     const g = this.g;
     const s: RunSave = {
       version: SAVE_VERSION, seed: g.seed, squad: [...g.squadIds], biome: this.biomeId, waveIdx: this.waveIdx, phase,
-      coins: this.coins, relics: [...this.engine.owned], boost: { ...this.boost }, hp: g.team.hp,
+      coins: this.coins, relics: [...this.engine.owned], stacks: Object.fromEntries(this.engine.owned.map((id) => [id, this.engine.stacksOf(id)])), boost: { ...this.boost }, hp: g.team.hp,
       offers: [...this.offers], rerolls: this.rerolls, restOffer: this.restOffer, drafts: this.drafts, stats: { ...this.stats }, tier: this.tier,
       biomeIdx: this.biomeIdx,
     };
@@ -297,7 +324,7 @@ export class Run {
     const g = this.g;
     this.engine.clear();
     this.kind = 'normal'; this.tier = typeof s.tier === 'number' ? s.tier : 0;
-    for (const id of s.relics) this.engine.add(id);
+    for (const id of s.relics) for (let i = s.stacks?.[id] ?? 1; i > 0; i--) this.engine.add(id);
     // Saves from before the biome walk have no biomeIdx: it is where their biome sits in the list.
     const list = g.bal.run.biomes;
     const at = typeof s.biomeIdx === 'number' ? s.biomeIdx : list.indexOf(s.biome);
@@ -319,7 +346,7 @@ export class Run {
   /** New run on the same court. */
   restart(): void {
     this.engine.clear();
-    this.phase = 'fight'; this.waveIdx = 0; this.coins = 0; this.offers = []; this.rerolls = 0;
+    this.phase = 'fight'; this.waveIdx = 0; this.coins = 0; this.offers = []; this.rerolls = 0; this.freeRerolls = 0; this.gift = false;
     this.restOffer = ''; this.drafts = 0; this.loop = 0; this.boost = {}; this.stats = { kills: 0, bestChain: 1, time: 0 };
     this.director.active = false; this.needStart = true; this.clearT = 0;
     // Daily plays its own biome (always index 0 for scaling); the others start at `entry` and walk on from there.

@@ -1,7 +1,7 @@
 import type { RelicEffect } from '../types';
 import { num } from '../types';
 
-/** onWallBounce: after a hero's first wall bounce in a shot, its heading bends up to `deg` toward the nearest ally. */
+/** onWallBounce: after a hero's first wall bounce in a shot, its heading bends up to `deg` toward the nearest ally (`target: 'enemy'` = nearest enemy). */
 export const homeToAlly: RelicEffect = (c, p) => {
   const done = new Set<number>();
   c.on('onWallBounce', (e) => {
@@ -9,7 +9,8 @@ export const homeToAlly: RelicEffect = (c, p) => {
     done.add(e.shotId);
     const g = c.g; const h = g.body(e.bodyId); if (!h) return;
     let best: { x: number; z: number } | undefined; let bd = Infinity;
-    for (const o of g.skills.heroesOf()) {
+    const pool = p.target === 'enemy' ? g.world.bodies.filter((o) => o.kind !== 'hero' && o.hp > 0) : g.skills.heroesOf();
+    for (const o of pool) {
       if (o.id === h.id) continue;
       const d = Math.hypot(o.x - h.x, o.z - h.z);
       if (d < bd) { bd = d; best = o; }

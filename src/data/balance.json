@@ -1,79 +1,270 @@
 {
-  "version": 2,
-  "physics": {
-    "substepHz": 240,
-    "drag": { "a": 1.9, "b": 0.3 },
-    "enemyDrag": { "a": 6.0, "b": 2.0 },
-    "vStop": 0.25,
-    "maxSpeed": 28,
-    "restitution": { "wall": 0.86, "heroHero": 0.96, "heroEnemy": 0.75, "enemyEnemy": 0.45, "enemyWall": 0.55 },
-    "carryMin": 0.55,
-    "heroRadius": 0.66,
-    "heroMass": 1.0
+ "version": 2,
+ "physics": {
+  "substepHz": 240,
+  "drag": {
+   "a": 1.9,
+   "b": 0.3
   },
-  "aim": {
-    "pickRadiusPx": 100, "pickRadiusMinPx": 64,
-    "pullMin": 0.35, "pullMax": 3.2,
-    "launchMin": 5, "launchMax": 19.5,
-    "previewBase": 4, "previewPerPower": 10, "previewBounces": 1
+  "enemyDrag": {
+   "a": 6.0,
+   "b": 2.0
   },
-  "time": {
-    "slowmoScale": 0.15, "slowmoMaxReal": 2.0, "slowmoLerp": 14,
-    "hitStop": { "enemy": 0.02, "ally": 0.05, "big": 0.1, "interrupt": 0.08, "teamHit": 0.04 }
+  "vStop": 0.25,
+  "maxSpeed": 28,
+  "restitution": {
+   "wall": 0.86,
+   "heroHero": 0.96,
+   "heroEnemy": 0.75,
+   "enemyEnemy": 0.45,
+   "enemyWall": 0.55
   },
-  "shake": { "enemy": 1.5, "ally": 3, "big": 6, "wallSlam": 2, "teamHit": 3 },
-  "shots": {
-    "sandbox": 9,
-    "budget": {
-      "normal": { "waves": [9, 9, 10, 11], "boss": [18, 20, 22] },
-      "chaos": { "waves": [11, 11, 12, 13], "boss": [20, 22, 24] }
-    },
-    "refund": { "chainAt": 3, "killsAt": 2, "perShotCap": 2 },
-    "par": { "coins": 15, "bossCoins": 20, "countUp": 0.6 },
-    "overdraft": { "pct": [12, 16, 20] }
-  },
-  "idle": { "after": 3.5, "walkMul": 1.8, "rangeMul": 1.4 },
-  "shot": { "maxTime": 4, "maxBounces": 15, "overtimeDrag": 3 },
-  "chain": { "minRelSpeed": 2.2, "pairCooldown": 0.28, "bonus": [0, 0, 0.3, 0.6, 1.0], "breakShieldAt": 4 },
-  "combat": {
-    "dmgPerSpeed": 2.5, "minImpact": 1.6,
-    "critMul": 1.5,
-    "interrupt": { "minImpact": 2.0, "stun": 1.0 },
-    "recoverVulnPct": 25,
-    "heroIframes": 0.5,
-    "knockTime": 0.6,
-    "wallSlam": { "minSpeed": 6, "base": 4, "perSpeed": 3 },
-    "domino": { "minSpeed": 5, "base": 3, "perSpeed": 2.5 }
-  },
-  "run": {
-    "biomes": ["san_thuong", "hem_chao_nong", "quang_truong_bang"],
-    "wavesPerBiome": 5,
-    "maxEnemiesOnCourt": 14,
-    "hpScale": { "perBiome": 0.7, "perWave": 0.08 },
-    "coinsPerKill": [5, 10], "coinsBoss": 80,
-    "reroll": { "base": 50, "step": 25 },
-    "skipCoins": 20,
-    "rarityWeights": {
-      "san_thuong": { "common": 70, "rare": 25, "epic": 5 },
-      "hem_chao_nong": { "common": 50, "rare": 35, "epic": 15 },
-      "quang_truong_bang": { "common": 30, "rare": 45, "epic": 25 }
-    },
-    "restStop": { "healPct": 50, "rareRelicCost": 120, "heroDmgPct": 20 }
-  },
-  "meta": {
-    "gacha": { "single": 100, "five": 450, "duplicateRefund": 30, "weights": { "common": 70, "rare": 25, "epic": 5 } },
-    "tierXuPct": 10, "dailyScore": { "wave": 100, "kill": 10, "chain": 20, "win": 500 }, "endlessHpPerLoop": 0.25,
-    "tiers": [
-      { "tier": 1, "enemyHpPct": 20 },
-      { "tier": 2, "extraEnemyPerWave": 1 },
-      { "tier": 3, "waveHealPct": -10 },
-      { "tier": 4, "bossSummons": true },
-      { "tier": 5, "enemyWalkPct": 15 },
-      { "tier": 6, "telegraphPct": -15 },
-      { "tier": 7, "rerollsPerWave": 1 },
-      { "tier": 8, "enemyDmgPct": 25 },
-      { "tier": 9, "floorHazards": true },
-      { "tier": 10, "enemyHpPct": 40, "telegraphPct": -25 }
-    ]
+  "carryMin": 0.55,
+  "heroRadius": 0.66,
+  "heroMass": 1.0
+ },
+ "aim": {
+  "pickRadiusPx": 100,
+  "pickRadiusMinPx": 64,
+  "pullMin": 0.35,
+  "pullMax": 3.2,
+  "launchMin": 5,
+  "launchMax": 19.5,
+  "previewBase": 4,
+  "previewPerPower": 10,
+  "previewBounces": 1
+ },
+ "time": {
+  "slowmoScale": 0.15,
+  "slowmoMaxReal": 2.0,
+  "slowmoLerp": 14,
+  "hitStop": {
+   "enemy": 0.02,
+   "ally": 0.05,
+   "big": 0.1,
+   "interrupt": 0.08,
+   "teamHit": 0.04
   }
+ },
+ "shake": {
+  "enemy": 1.5,
+  "ally": 3,
+  "big": 6,
+  "wallSlam": 2,
+  "teamHit": 3
+ },
+ "shots": {
+  "sandbox": 9,
+  "budget": {
+   "normal": {
+    "waves": [
+     9,
+     9,
+     10,
+     11
+    ],
+    "boss": [
+     18,
+     20,
+     22
+    ]
+   },
+   "chaos": {
+    "waves": [
+     11,
+     11,
+     12,
+     13
+    ],
+    "boss": [
+     20,
+     22,
+     24
+    ]
+   }
+  },
+  "refund": {
+   "chainAt": 3,
+   "killsAt": 2,
+   "perShotCap": 2
+  },
+  "par": {
+   "coins": 15,
+   "bossCoins": 20,
+   "countUp": 0.6
+  },
+  "overdraft": {
+   "pct": [
+    12,
+    16,
+    20
+   ]
+  }
+ },
+ "idle": {
+  "after": 3.5,
+  "walkMul": 1.8,
+  "rangeMul": 1.4
+ },
+ "shot": {
+  "maxTime": 4,
+  "maxBounces": 15,
+  "overtimeDrag": 3
+ },
+ "chain": {
+  "minRelSpeed": 2.2,
+  "pairCooldown": 0.28,
+  "bonus": [
+   0,
+   0,
+   0.3,
+   0.6,
+   1.0
+  ],
+  "breakShieldAt": 4
+ },
+ "combat": {
+  "dmgPerSpeed": 2.5,
+  "minImpact": 1.6,
+  "critMul": 1.5,
+  "interrupt": {
+   "minImpact": 2.0,
+   "stun": 1.0
+  },
+  "recoverVulnPct": 25,
+  "heroIframes": 0.5,
+  "knockTime": 0.6,
+  "wallSlam": {
+   "minSpeed": 6,
+   "base": 4,
+   "perSpeed": 3
+  },
+  "domino": {
+   "minSpeed": 5,
+   "base": 3,
+   "perSpeed": 2.5
+  }
+ },
+ "run": {
+  "biomes": [
+   "san_thuong",
+   "hem_chao_nong",
+   "quang_truong_bang"
+  ],
+  "wavesPerBiome": 5,
+  "maxEnemiesOnCourt": 14,
+  "hpScale": {
+   "perBiome": 0.7,
+   "perWave": 0.08
+  },
+  "coinsPerKill": [
+   5,
+   10
+  ],
+  "coinsBoss": 80,
+  "reroll": {
+   "base": 50,
+   "step": 25
+  },
+  "skipCoins": 20,
+  "rarityWeights": {
+   "san_thuong": {
+    "common": 70,
+    "rare": 25,
+    "epic": 5
+   },
+   "hem_chao_nong": {
+    "common": 50,
+    "rare": 35,
+    "epic": 15
+   },
+   "quang_truong_bang": {
+    "common": 30,
+    "rare": 45,
+    "epic": 25
+   }
+  },
+  "restStop": {
+   "healPct": 50,
+   "rareRelicCost": 120,
+   "heroDmgPct": 20
+  },
+  "stackCap": {
+   "normal": 3,
+   "chaos": 99
+  },
+  "draft": {
+   "normal": {
+    "cards": 3,
+    "freeRerolls": 0
+   },
+   "chaos": {
+    "cards": 4,
+    "freeRerolls": 1
+   }
+  }
+ },
+ "meta": {
+  "gacha": {
+   "single": 100,
+   "five": 450,
+   "duplicateRefund": 30,
+   "weights": {
+    "common": 70,
+    "rare": 25,
+    "epic": 5
+   }
+  },
+  "tierXuPct": 10,
+  "dailyScore": {
+   "wave": 100,
+   "kill": 10,
+   "chain": 20,
+   "win": 500
+  },
+  "endlessHpPerLoop": 0.25,
+  "tiers": [
+   {
+    "tier": 1,
+    "enemyHpPct": 20
+   },
+   {
+    "tier": 2,
+    "extraEnemyPerWave": 1
+   },
+   {
+    "tier": 3,
+    "waveHealPct": -10
+   },
+   {
+    "tier": 4,
+    "bossSummons": true
+   },
+   {
+    "tier": 5,
+    "enemyWalkPct": 15
+   },
+   {
+    "tier": 6,
+    "telegraphPct": -15
+   },
+   {
+    "tier": 7,
+    "rerollsPerWave": 1
+   },
+   {
+    "tier": 8,
+    "enemyDmgPct": 25
+   },
+   {
+    "tier": 9,
+    "floorHazards": true
+   },
+   {
+    "tier": 10,
+    "enemyHpPct": 40,
+    "telegraphPct": -25
+   }
+  ]
+ }
 }

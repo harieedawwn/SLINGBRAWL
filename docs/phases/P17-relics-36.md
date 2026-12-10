@@ -1,5 +1,5 @@
 # P17 — 36 relics, stacking, draft of 4 + reroll, new relic card UI
-Status: CLAIMED 14:02Z
+Status: DONE
 Needs: P16
 Touches: src/core/relics/**, src/core/run/draft*, src/core/run/economy*, src/data/relics.json, src/data/balance.json, src/data/schema.ts, src/ui/screens/** (draft, shop, relic list), src/ui/components/**, src/ui/icons/** (new), src/ui/styles.css, src/locales/vi.json, tests/**
 Model: Sonnet 5.5 · medium — 36 entries with explicit numbers; hooks already exist
@@ -21,3 +21,8 @@ Read: docs/spec/v2/DECISIONS.md (5,6,8), docs/spec/v2/01_NAMING_AND_COPY_V2.md �
 - [ ] typecheck, tests, build green.
 
 ## Log
+- 36 relics in `relics.json` (ids kept where an old relic mapped; 12 old ones dropped: push_glove, backstab, oil_trail, counter_punch, overload, giant_marble, wall_warp, last_stand, ...). New schema fields `scale` (param keys that grow per stack) and `synergy`; balance `run.stackCap` / `run.draft`.
+- Engine: `stacksOf`, `maxed()`, `cap` (3 normal; `Run.chaos` flag + cap 99 for P18). Save has optional `stacks`; unknown ids dropped on restore.
+- Run: `cards`, `freeRerolls`, gift draft at biome start (Hộp Quà), `extraShots`, `shopMul`, par coins x coinMul. Mods added: freeRerolls, shopMul, extraShots, overdraftSub, aimMul, maxHpAdd, giftPicks.
+- UI: draft cards per §4 colours, inline SVG icons in `src/ui/icons/relics/*.svg`, ×N badge, bold numbers, "Cộng hưởng" tag. `main.ts` got 3 wiring lines (stacks, freeRerolls).
+- Gotchas: Mắt Đại Bàng sets `mods.aimMul` but `view3d/aim.ts` is outside Touches, so the aim line is NOT longer yet (follow-up). Lửa is burn-on-hit, not a floor trail. Cố Thủ has damage only (no fire rate). Fabricated `enemyHit` events in tests also trigger other listeners, so assert on tick counts, not raw damage. `tools/check_p17.mjs` = draft overflow check.

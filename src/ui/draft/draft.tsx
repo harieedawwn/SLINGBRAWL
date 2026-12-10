@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
+import { RELIC_ICONS } from '../icons/relics';
 import { useStore, type RelicView, type Store } from '../store';
 import './draft.css';
 
@@ -12,23 +13,26 @@ export interface RunActions {
   restBoost(heroId: string): void;
 }
 
-/** Vinyl gem: one soft blob per rarity, no emoji. */
-function Gem({ rarity }: { rarity: RelicView['rarity'] }) {
-  return (
-    <svg class={`gem gem--${rarity}`} viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="25" r="19" class="gem__base" />
-      <ellipse cx="18" cy="16" rx="8" ry="5" class="gem__shine" transform="rotate(-25 18 16)" />
-      {rarity === 'common' ? null : <path d="M24 12l3.4 7.2 7.8 1-5.7 5.4 1.5 7.8L24 29.6 17 33.4l1.5-7.8-5.7-5.4 7.8-1z" class="gem__star" />}
-    </svg>
-  );
+/** Numbers in a description go bold. */
+function boldNumbers(text: string) {
+  return text.split(/(\d+(?:[.,]\d+)?[%°]?)/).map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
+}
+
+export function RelicIcon({ id }: { id: string }) {
+  return <svg class="ricon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" dangerouslySetInnerHTML={{ __html: RELIC_ICONS[id] ?? '' }} />;
 }
 
 export function RelicCard({ r, onPick, disabled = false, label }: { r: RelicView; onPick?(): void; disabled?: boolean; label?: string }) {
   return (
     <button type="button" class={`rcard rcard--${r.rarity}`} disabled={disabled || !onPick} onClick={onPick} aria-label={`${r.name}. ${r.rarityName}. ${r.desc}`}>
-      <span class="rcard__top"><Gem rarity={r.rarity} /><span class="rcard__rar">{r.rarityName}</span></span>
+      <span class="rcard__top">
+        <span class="rcard__badge">{r.rarityName}</span>
+        {r.stacks > 1 ? <span class="rcard__stack num">×{r.stacks}</span> : null}
+      </span>
+      <span class="rcard__icon"><RelicIcon id={r.id} /></span>
       <span class="rcard__name">{r.name}</span>
-      <span class="rcard__desc">{r.desc}</span>
+      <span class="rcard__desc">{boldNumbers(r.desc)}</span>
+      {r.synergy ? <span class="rcard__syn">{t('draft.synergy', { name: r.synergy })}</span> : null}
       {label ? <span class="rcard__go">{label}</span> : null}
     </button>
   );
@@ -38,7 +42,7 @@ function Owned({ relics }: { relics: RelicView[] }) {
   if (relics.length === 0) return null;
   return (
     <div class="owned" aria-label={t('draft.owned')}>
-      {relics.map((r) => <span key={r.id} class={`owned__dot owned__dot--${r.rarity}`} title={`${r.name}: ${r.desc}`}><Gem rarity={r.rarity} /></span>)}
+      {relics.map((r) => <span key={r.id} class={`owned__dot owned__dot--${r.rarity}`} title={`${r.name}: ${r.desc}`}><RelicIcon id={r.id} />{r.stacks > 1 ? <i class="owned__n num">{r.stacks}</i> : null}</span>)}
     </div>
   );
 }
@@ -47,7 +51,7 @@ export function DraftScreen({ store, actions }: { store: Store; actions: RunActi
   const s = useStore(store);
   const run = s.run;
   const open = run.phase === 'draft' && s.started && !s.rotate;
-  const broke = run.coins < run.rerollCost;
+  const broke = run.freeRerolls === 0 && run.coins < run.rerollCost;
   if (!open) return null;
   return (
     <div class="overlay overlay--draft">
@@ -56,12 +60,12 @@ export function DraftScreen({ store, actions }: { store: Store; actions: RunActi
           <h2 class="draft__title">{t('draft.title')}</h2>
           <span class="chip draft__coins num">{t('hud.coins', { n: run.coins })}</span>
         </div>
-        <div class="cards">
+        <div class={`cards cards--${Math.min(run.offers.length, 4)}`}>
           {run.offers.map((o) => <RelicCard key={o.id} r={o} onPick={() => actions.pick(o.id)} label={t('draft.pick')} />)}
         </div>
         <div class="draft__foot">
           <Owned relics={run.relics} />
-          <button type="button" class="btn" disabled={broke} onClick={actions.reroll}>{t('draft.reroll', { cost: run.rerollCost })}</button>
+          <button type="button" class="btn" disabled={broke} onClick={actions.reroll}>{run.freeRerolls > 0 ? t('draft.rerollFree', { n: run.freeRerolls }) : t('draft.reroll', { cost: run.rerollCost })}</button>
           <button type="button" class="btn" onClick={actions.skip}>{t('draft.skip', { gold: run.skipGold })}</button>
         </div>
         <p class={`draft__warn${broke ? ' on' : ''}`} aria-live="polite">{broke ? t('draft.notEnough') : ''}</p>

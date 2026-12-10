@@ -79,7 +79,9 @@
   "skip": "Bỏ qua (+{gold} Xu)",
   "notEnough": "Không đủ Xu.",
   "owned": "Thẻ đã có",
-  "pick": "Chọn"
+  "pick": "Chọn",
+  "rerollFree": "Đổi thẻ (miễn phí ×{n})",
+  "synergy": "Cộng hưởng: {name}"
  },
  "rest": {
   "title": "Trạm nghỉ",

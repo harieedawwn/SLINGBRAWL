@@ -61,6 +61,13 @@ export const BalanceSchema = z.object({
     skipCoins: num,
     rarityWeights: z.record(z.string(), z.object({ common: num, rare: num, epic: num })),
     restStop: z.object({ healPct: num, rareRelicCost: num, heroDmgPct: num }),
+    /** Max stacks of one relic per mode. */
+    stackCap: z.object({ normal: z.number().int().positive(), chaos: z.number().int().positive() }),
+    /** Draft size and free rerolls per mode. */
+    draft: z.object({
+      normal: z.object({ cards: z.number().int().positive(), freeRerolls: z.number().int().nonnegative() }),
+      chaos: z.object({ cards: z.number().int().positive(), freeRerolls: z.number().int().nonnegative() }),
+    }),
   }),
   meta: z.object({
     gacha: z.object({ single: num, five: num, duplicateRefund: num, weights: z.object({ common: num, rare: num, epic: num }) }),
@@ -167,6 +174,10 @@ export const RelicSchema = z.object({
     'onInterrupt', 'onWallSlam', 'onWaveStart', 'onWaveEnd', 'onTeamDown']),
   effect: z.string().min(1), params, desc: z.string().min(1),
   group: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** Param keys that grow linearly with the number of stacks (the rest stay as written). */
+  scale: z.array(z.string()).default([]),
+  /** Name of the relic it combines with ("Cộng hưởng: …"). */
+  synergy: z.string().optional(),
 });
 export const RelicsFileSchema = z.object({
   version: z.literal(2),

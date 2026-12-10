@@ -209,10 +209,10 @@ Boot.guard(() => {
     const phase = run.phase;
     return {
       phase, coins: run.coins, boss: run.isBossWave,
-      relics: run.relics.map((id) => relicView(data, id)),
-      offers: run.offers.map((id) => relicView(data, id)),
-      rerollCost: run.rerollPrice, skipGold: bal.run.skipCoins,
-      restOffer: run.restOffer ? relicView(data, run.restOffer) : null, restPrice: run.restPrice,
+      relics: run.relics.map((id) => relicView(data, id, run.engine.stacksOf(id))),
+      offers: run.offers.map((id) => relicView(data, id, run.engine.stacksOf(id) + 1)),
+      rerollCost: run.rerollPrice, freeRerolls: run.freeRerolls, skipGold: bal.run.skipCoins,
+      restOffer: run.restOffer ? relicView(data, run.restOffer, run.engine.stacksOf(run.restOffer) + 1) : null, restPrice: run.restPrice,
       healPct: bal.run.restStop.healPct, boostPct: bal.run.restStop.heroDmgPct,
       stats: {
         wave: phase === 'won' ? run.waveTotal : run.wavesDone, waveTotal: run.waveTotal, kills: run.stats.kills,

@@ -15,6 +15,8 @@ export interface RunSave {
   phase: 'fight' | 'draft' | 'rest';
   coins: number;
   relics: string[];
+  /** Copies held per relic id (missing = 1 each; saves from before stacking). */
+  stacks?: Record<string, number>;
   /** Hero id -> +% damage from the rest stop. */
   boost: Record<string, number>;
   hp: number;
@@ -52,7 +54,7 @@ export function readSave(store: SaveStore): RunSave | null {
       || !o.relics.every(isStr) || !isNum(o.hp) || !Array.isArray(o.offers) || !isNum(o.rerolls) || !o.stats) return null;
     return {
       version: SAVE_VERSION, seed: o.seed, squad: o.squad, biome: o.biome, waveIdx: o.waveIdx, phase: o.phase,
-      coins: o.coins, relics: o.relics, boost: o.boost && typeof o.boost === 'object' ? o.boost : {}, hp: o.hp,
+      coins: o.coins, relics: o.relics, stacks: o.stacks && typeof o.stacks === 'object' ? o.stacks : undefined, boost: o.boost && typeof o.boost === 'object' ? o.boost : {}, hp: o.hp,
       offers: o.offers.filter(isStr), rerolls: o.rerolls, restOffer: isStr(o.restOffer) ? o.restOffer : '',
       drafts: isNum(o.drafts) ? o.drafts : 0,
       biomeIdx: isNum(o.biomeIdx) ? Math.max(0, Math.floor(o.biomeIdx)) : undefined,

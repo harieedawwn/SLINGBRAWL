@@ -18,10 +18,24 @@ export interface Mods {
   damageTakenMul: number;
   /** Extra seconds of stun on an interrupt. */
   stunAdd: number;
+  /** Free draft rerolls per draft. */
+  freeRerolls: number;
+  /** Rest stop price multiplier. */
+  shopMul: number;
+  /** Extra shots every wave. */
+  extraShots: number;
+  /** Percent points off the overdraft HP cost. */
+  overdraftSub: number;
+  /** Aim line length multiplier (the view reads it). */
+  aimMul: number;
+  /** Max HP added to the team bar. */
+  maxHpAdd: number;
+  /** Free relic picks at the start of every biome. */
+  giftPicks: number;
 }
 
 export function newMods(): Mods {
-  return { bounceMul: 1, knockbackMul: 1, chargeRegenMul: 1, coinMul: 1, rerollMul: 1, heroFrictionMul: 1, heroMassMul: 1, damageTakenMul: 1, stunAdd: 0 };
+  return { bounceMul: 1, knockbackMul: 1, chargeRegenMul: 1, coinMul: 1, rerollMul: 1, heroFrictionMul: 1, heroMassMul: 1, damageTakenMul: 1, stunAdd: 0, freeRerolls: 0, shopMul: 1, extraShots: 0, overdraftSub: 0, aimMul: 1, maxHpAdd: 0, giftPicks: 0 };
 }
 
 export interface HitInfo { interrupt: boolean }

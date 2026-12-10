@@ -338,7 +338,7 @@ export class Game {
   overdraftCost(): number {
     if (this.charges > 0 || !this.combat) return 0;
     const pct = this.bal.shots.overdraft.pct;
-    const p = pct[Math.min(this.overdraftN, pct.length - 1)] as number;
+    const p = Math.max(0, (pct[Math.min(this.overdraftN, pct.length - 1)] as number) - this.mods.overdraftSub);
     return Math.max(1, Math.round((this.team.max * p) / 100));
   }
 

@@ -27,7 +27,7 @@ describe('draft', () => {
   it('draws 3 distinct relics from the registry, never owned ones', () => {
     const rng = new Rng(1);
     for (let i = 0; i < 200; i++) {
-      const owned = ['spring_pad', 'push_glove'];
+      const owned = ['spring_pad', 'stud'];
       const o = drawOffers(data.relics, weights.san_thuong!, owned, 3, rng);
       expect(o).toHaveLength(3);
       expect(new Set(o).size).toBe(3);
@@ -85,7 +85,7 @@ describe('run loop', () => {
     const { g, r, store } = runGame();
     expect(r.waveTotal).toBe(15);
     const seen: string[] = [g.biomeId];
-    r.coins = 400; const relicsBefore = (): number => r.relics.length;
+    r.coins = 400; const relicsBefore = (): number => r.relics.reduce((n, id) => n + r.engine.stacksOf(id), 0);
     for (let b = 0; b < 3; b++) {
       expect(r.biomeIdx).toBe(b); expect(g.biomeId).toBe(bal.run.biomes[b]);
       for (let w = 0; w < 4; w++) { until(g, 'draft'); expect(r.wavesDone).toBe(b * 5 + w); r.pick(r.offers[0]!); }

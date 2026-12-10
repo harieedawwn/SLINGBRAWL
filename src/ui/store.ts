@@ -35,7 +35,13 @@ export interface TrophyItem { id: string; name: string; desc: string; have: numb
 
 export interface BossView { name: string; hp: number; hpMax: number; phase: number; stunned: boolean }
 
-export interface RelicView { id: string; name: string; desc: string; rarity: 'common' | 'rare' | 'epic'; rarityName: string }
+export interface RelicView {
+  id: string; name: string; desc: string; rarity: 'common' | 'rare' | 'epic'; rarityName: string;
+  /** Copies held (owned list) or copies you would hold after picking (offers). */
+  stacks: number;
+  /** Relic this one combines with, shown as "Cộng hưởng: …". */
+  synergy?: string;
+}
 
 /** What the run screens need; rebuilt only when `Run.version` changes. */
 export interface RunView {
@@ -45,6 +51,8 @@ export interface RunView {
   relics: RelicView[];
   offers: RelicView[];
   rerollCost: number;
+  /** Free rerolls left in this draft. */
+  freeRerolls: number;
   skipGold: number;
   restOffer: RelicView | null;
   restPrice: number;
@@ -90,7 +98,7 @@ export interface UiState {
 export const EMPTY_DEX: DexView = { heroes: [], enemies: [], relics: [] };
 
 export const EMPTY_RUN: RunView = {
-  phase: 'fight', coins: 0, boss: false, relics: [], offers: [], rerollCost: 0, skipGold: 0, restOffer: null, restPrice: 0, healPct: 0, boostPct: 0,
+  phase: 'fight', coins: 0, boss: false, relics: [], offers: [], rerollCost: 0, freeRerolls: 0, skipGold: 0, restOffer: null, restPrice: 0, healPct: 0, boostPct: 0,
   stats: { wave: 0, waveTotal: 0, kills: 0, bestChain: 1, time: 0, reward: 0 },
 };
 
