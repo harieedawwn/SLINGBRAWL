@@ -12,6 +12,7 @@ function runGame(seed = 7) {
   g.run!.storage = store;
   return { g, r: g.run!, store };
 }
+const snapWave = (g: ReturnType<typeof newGame>): number => g.snapshot().wave;
 const killAll = (g: ReturnType<typeof newGame>): void => {
   for (const b of g.world.bodies.filter((x) => x.kind !== 'hero')) g.skills.hurt(b, 99999, 'skill', 0, 0);
 };
@@ -77,8 +78,43 @@ describe('run loop', () => {
     g.team.hp = 1;
     expect(r.restHeal()).toBe(true);
     expect(g.team.hp).toBe(1 + Math.round(g.team.max * 0.5));
+    // the run walks on: biome 2, wave 1, same team HP
+    expect(r.phase).toBe('fight'); expect(r.biomeIdx).toBe(1); expect(r.waveIdx).toBe(0); expect(g.biomeId).toBe(bal.run.biomes[1]);
+  });
+  it('walks Sân Thượng → Hẻm Chảo Nóng → Quảng Trường Băng and is won after boss 3', () => {
+    const { g, r, store } = runGame();
+    expect(r.waveTotal).toBe(15);
+    const seen: string[] = [g.biomeId];
+    r.coins = 400; const relicsBefore = (): number => r.relics.length;
+    for (let b = 0; b < 3; b++) {
+      expect(r.biomeIdx).toBe(b); expect(g.biomeId).toBe(bal.run.biomes[b]);
+      for (let w = 0; w < 4; w++) { until(g, 'draft'); expect(r.wavesDone).toBe(b * 5 + w); r.pick(r.offers[0]!); }
+      expect(r.isBossWave).toBe(true);
+      until(g, 'rest');
+      expect(readSave(store)?.biomeIdx).toBe(b);
+      if (b === 1) { expect(r.restBuy()).toBe(true); } else r.restHeal();
+      if (b < 2) { seen.push(g.biomeId); expect(r.phase).toBe('fight'); }
+    }
     expect(r.phase).toBe('won');
+    expect(seen).toEqual(['san_thuong', 'hem_chao_nong', 'quang_truong_bang']);
+    expect(relicsBefore()).toBeGreaterThanOrEqual(12);
     expect(store.get(SAVE_KEY)).toBeNull();
+  });
+  it('carries team HP, coins and boosts into the next biome and loads its court', () => {
+    const { g, r } = runGame();
+    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
+    until(g, 'rest');
+    const hid = g.squadIds[0]!; const coins = r.coins; g.team.hp = 100;
+    const next = data.biomes[1]!;
+    r.restBoost(hid);
+    expect(g.team.hp).toBe(100); expect(r.coins).toBe(coins); expect(r.boost[hid]).toBe(bal.run.restStop.heroDmgPct);
+    expect(g.world.friction).toBe(next.friction); expect(g.world.bumpers).toHaveLength(next.bumpers.length);
+    expect(g.world.zones.length).toBeGreaterThanOrEqual(next.zones.filter((z) => !z.random).length);
+    expect(g.world.bodies.filter((b) => b.kind === 'hero')).toHaveLength(3);
+    stepFor(g, 1);
+    const hp0 = g.world.bodies.find((b) => b.kind === 'enemy')!;
+    expect(hp0).toBeDefined();
+    expect(snapWave(g)).toBe(6);
   });
   it('staggers entry and never has more than 14 enemies on court', () => {
     const { g } = runGame();
@@ -136,7 +172,7 @@ describe('run loop', () => {
     const hid = g.squadIds[0]!;
     expect(r.restBoost(hid)).toBe(true);
     expect(r.boost[hid]).toBe(bal.run.restStop.heroDmgPct);
-    expect(r.phase).toBe('won');
+    expect(r.phase).toBe('fight');
   });
   it('losing ends the run and clears the save', () => {
     const { g, r, store } = runGame();
@@ -161,6 +197,18 @@ describe('run loop', () => {
       return `${g.hash()}|${r.coins}|${r.offers.join()}`;
     };
     expect(play()).toBe(play());
+  });
+});
+
+describe('biome scaling', () => {
+  it('enemy HP grows per biome and per wave', () => {
+    const { g, r } = runGame();
+    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
+    until(g, 'rest'); r.restHeal();
+    stepFor(g, 0.5);
+    const e = g.world.bodies.find((b) => b.kind === 'enemy')!;
+    const def = data.enemies.find((d) => d.id === e.defId)!;
+    expect(e.hp).toBe(Math.round(def.hp * (1 + bal.run.hpScale.perBiome)));
   });
 });
 
@@ -205,5 +253,57 @@ describe('save / resume', () => {
     s.set(SAVE_KEY, '{nope'); expect(readSave(s)).toBeNull();
     s.set(SAVE_KEY, JSON.stringify({ version: 99 })); expect(readSave(s)).toBeNull();
     s.set(SAVE_KEY, JSON.stringify({ version: 1, seed: 1 })); expect(readSave(s)).toBeNull();
+  });
+});
+
+describe('save: biome walk', () => {
+  const resumeFrom = (save: RunSave) => {
+    const g = newGame(save.seed, { combat: true, run: true, squad: save.squad, biome: save.biome });
+    g.run!.restore(save);
+    return g;
+  };
+  it('resume mid-biome-2 keeps the biome, wave, scaling and relics', () => {
+    const { g, r, store } = runGame();
+    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.pick(r.offers[0]!); }
+    until(g, 'rest'); r.restHeal();
+    until(g, 'draft'); r.pick(r.offers[0]!);
+    stepFor(g, 1);
+    const save = readSave(store)!;
+    expect(save.biome).toBe('hem_chao_nong'); expect(save.biomeIdx).toBe(1); expect(save.waveIdx).toBe(1);
+    const g2 = resumeFrom(JSON.parse(JSON.stringify(save)) as RunSave); const r2 = g2.run!;
+    expect(g2.biomeId).toBe('hem_chao_nong'); expect(r2.biomeIdx).toBe(1); expect(r2.relics).toEqual(r.relics);
+    stepFor(g2, 1);
+    expect(r2.phase).toBe('fight'); expect(r2.waveNo).toBe(7);
+    // finishing the biome moves to the third, not back to the first
+    for (let w = 1; w < 4; w++) { until(g2, 'draft'); r2.skip(); }
+    until(g2, 'rest'); r2.restHeal();
+    expect(g2.biomeId).toBe('quang_truong_bang'); expect(r2.biomeIdx).toBe(2);
+  });
+  it('old version-1 saves (no biomeIdx) load; the index comes from their biome', () => {
+    const { store } = runGame();
+    const old = { version: 1, seed: 5, squad: ['capy', 'spray_jelly', 'bun_bao'], biome: 'quang_truong_bang', waveIdx: 2, phase: 'fight', coins: 40, relics: [], boost: {}, hp: 150, offers: [], rerolls: 0, restOffer: '', drafts: 2, stats: { kills: 3, bestChain: 2, time: 90 } };
+    store.set(SAVE_KEY, JSON.stringify(old));
+    const save = readSave(store);
+    expect(save).not.toBeNull();
+    const squad = data.heroes.filter((h) => h.starter).slice(0, 3).map((h) => h.id);
+    const g = resumeFrom({ ...save!, squad });
+    expect(g.biomeId).toBe('quang_truong_bang'); expect(g.run!.biomeIdx).toBe(2); expect(g.run!.waveIdx).toBe(2);
+    stepFor(g, 0.5);
+    expect(g.run!.phase).toBe('fight');
+  });
+  it('a daily run plays its one biome and is won at its rest stop', () => {
+    const g = newGame(3, { combat: true, run: true, biome: 'hem_chao_nong' }); const r = g.run!;
+    r.setMode('daily', 0, 'hem_chao_nong'); g.reset();
+    expect(g.biomeId).toBe('hem_chao_nong'); expect(r.biomeIdx).toBe(0); expect(r.waveTotal).toBe(5);
+    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
+    until(g, 'rest'); r.restHeal();
+    expect(r.phase).toBe('won');
+  });
+  it('a restart after a full walk goes back to Sân Thượng', () => {
+    const { g, r } = runGame();
+    for (let w = 0; w < 4; w++) { until(g, 'draft'); r.skip(); }
+    until(g, 'rest'); r.restHeal();
+    g.reset();
+    expect(g.biomeId).toBe('san_thuong'); expect(r.biomeIdx).toBe(0); expect(r.waveIdx).toBe(0);
   });
 });

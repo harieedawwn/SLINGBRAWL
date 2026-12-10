@@ -1,5 +1,6 @@
 /** Run save: written at wave starts, draft and rest stop, so a reload resumes at the start of the current wave or screen. */
-export const SAVE_VERSION = 1;
+/** 2 adds `biomeIdx` (the run walks 3 biomes); version-1 saves still load. */
+export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'slingbrawl.run';
 
 export interface RunStats { kills: number; bestChain: number; time: number }
@@ -24,6 +25,8 @@ export interface RunSave {
   stats: RunStats;
   /** Difficulty tier of the run (0 = none). Optional so saves from before tiers still load. */
   tier?: number;
+  /** Which biome of `balance.run.biomes` the run is in. Missing in version-1 saves: derived from `biome`. */
+  biomeIdx?: number;
 }
 
 /** Storage the app injects (localStorage in the browser, a Map in tests). */
@@ -43,7 +46,7 @@ export function readSave(store: SaveStore): RunSave | null {
   if (!raw) return null;
   try {
     const o = JSON.parse(raw) as Partial<RunSave> & { version?: number };
-    if (o.version !== SAVE_VERSION) return null;
+    if (o.version !== SAVE_VERSION && o.version !== 1) return null;
     if (!isNum(o.seed) || !Array.isArray(o.squad) || !o.squad.every(isStr) || !isStr(o.biome) || !isNum(o.waveIdx)
       || (o.phase !== 'fight' && o.phase !== 'draft' && o.phase !== 'rest') || !isNum(o.coins) || !Array.isArray(o.relics)
       || !o.relics.every(isStr) || !isNum(o.hp) || !Array.isArray(o.offers) || !isNum(o.rerolls) || !o.stats) return null;
@@ -52,6 +55,7 @@ export function readSave(store: SaveStore): RunSave | null {
       coins: o.coins, relics: o.relics, boost: o.boost && typeof o.boost === 'object' ? o.boost : {}, hp: o.hp,
       offers: o.offers.filter(isStr), rerolls: o.rerolls, restOffer: isStr(o.restOffer) ? o.restOffer : '',
       drafts: isNum(o.drafts) ? o.drafts : 0,
+      biomeIdx: isNum(o.biomeIdx) ? Math.max(0, Math.floor(o.biomeIdx)) : undefined,
       tier: isNum(o.tier) ? Math.max(0, Math.min(10, Math.floor(o.tier))) : 0,
       stats: { kills: o.stats.kills ?? 0, bestChain: o.stats.bestChain ?? 1, time: o.stats.time ?? 0 },
     };

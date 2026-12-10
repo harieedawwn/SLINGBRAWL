@@ -82,11 +82,17 @@ describe('endless', () => {
     expect(endlessUnlocked(data, data.bosses.map((b) => b.id))).toBe(true);
     expect(endlessHpMul(bal, 0)).toBe(1); expect(endlessHpMul(bal, 2)).toBeCloseTo(1.5);
   });
-  it('after the rest stop the arena laps instead of winning', () => {
+  it('Endless walks every biome, then laps back to the first with tougher enemies', () => {
     const g = newGame(6, { combat: true, run: true }); const r = g.run!; r.setMode('endless');
-    until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip();
-    until(g, 'rest'); expect(r.restHeal()).toBe(true);
-    expect(r.phase).toBe('fight'); expect(r.loop).toBe(1); expect(r.waveIdx).toBe(0); expect(r.waveNo).toBe(bal.run.wavesPerBiome + 1);
+    const biomes = bal.run.biomes;
+    for (let b = 0; b < biomes.length; b++) {
+      expect(g.biomeId).toBe(biomes[b]); expect(r.loop).toBe(0);
+      until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip(); until(g, 'draft'); r.skip();
+      until(g, 'rest'); expect(r.restHeal()).toBe(true);
+      expect(r.phase).toBe('fight');
+    }
+    expect(r.loop).toBe(1); expect(r.biomeIdx).toBe(0); expect(g.biomeId).toBe(biomes[0]); expect(r.waveIdx).toBe(0);
+    expect(r.waveNo).toBe(biomes.length * bal.run.wavesPerBiome + 1);
     g.step(0.5); r.update(1);
     expect(r.phase).toBe('fight');
   });

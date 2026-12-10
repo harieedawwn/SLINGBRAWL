@@ -9,7 +9,7 @@ import { EXPR, type Actor } from './actors/actor';
 import { buildEnemy, buildHero } from './actors/recipes';
 import { renderPortrait } from '../ui/portraits/render';
 import { fitCamera, type FitPoint } from './camera';
-import { GFX, createStage, type Stage } from './scene';
+import { GFX, createStage, skyTexture, type Stage } from './scene';
 import { angLerp, clamp, lerp, rand, sharedTextures } from './util';
 import { Decals } from './vfx/decals';
 import { CombatFloor } from './vfx/telegraph';
@@ -31,7 +31,10 @@ export interface AimState { heroBodyId: number; dirX: number; dirZ: number; powe
 
 export class View {
   readonly stage: Stage;
-  readonly arena: ArenaView;
+  arena: ArenaView;
+  /** Biome whose court is on screen. */
+  biomeId: string;
+  private layoutArgs: [number, number, number, number] | undefined;
   readonly fxAdd: Particles;
   readonly fxNorm: Particles;
   readonly fxStar: Particles;
@@ -61,6 +64,7 @@ export class View {
 
   constructor(canvas: HTMLCanvasElement, readonly data: GameData, biomeId: string) {
     const biome = data.biomes.find((b) => b.id === biomeId) ?? data.biomes[0]!;
+    this.biomeId = biome.id;
     this.stage = createStage(canvas, [biome.palette.sky[0] ?? '#6fa9de', biome.palette.sky[1] ?? '#f3dcc0']);
     this.arena = buildArena(biome);
     this.stage.scene.add(this.arena.group);
@@ -93,10 +97,38 @@ export class View {
     renderer.setSize(this.size.w, this.size.h, false);
   }
 
+  // ---------- biome ----------
+  /** Swap the court (walls, props, sky) when the run walks into another biome. Actors and effects stay. */
+  setBiome(id: string): void {
+    if (id === this.biomeId) return;
+    const biome = this.data.biomes.find((b) => b.id === id);
+    if (!biome) return;
+    const { scene, renderer } = this.stage;
+    scene.remove(this.arena.group);
+    this.arena.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      for (const mat of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) {
+        for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
+        mat.dispose();
+      }
+    });
+    this.arena = buildArena(biome);
+    scene.add(this.arena.group);
+    const old = scene.background;
+    scene.background = skyTexture([biome.palette.sky[0] ?? '#6fa9de', biome.palette.sky[1] ?? '#f3dcc0']);
+    if (old instanceof THREE.Texture) old.dispose();
+    this.biomeId = id;
+    this.decals.clear();
+    if (this.layoutArgs) this.resize(...this.layoutArgs);
+    renderer.shadowMap.needsUpdate = true;
+  }
+
   // ---------- layout ----------
   /** Size the canvas and fit the court between the HUD bands (pixel rows from the top of the app). */
   resize(w: number, h: number, freeTop: number, freeBottom: number): void {
     this.size = { w, h };
+    this.layoutArgs = [w, h, freeTop, freeBottom];
     const { renderer, camera } = this.stage;
     renderer.setPixelRatio(this.pixelRatio);
     renderer.setSize(w, h, false);

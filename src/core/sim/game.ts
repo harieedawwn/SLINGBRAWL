@@ -61,7 +61,7 @@ export class Game {
   reviveUsed = false;
   readonly squadIds: string[];
   readonly seed: number;
-  readonly biomeId: string;
+  private biomeNow: string;
   private readonly h: number;
   private acc = 0;
   private idSeq = 0;
@@ -77,7 +77,7 @@ export class Game {
     const biomeId = opts.biome ?? this.bal.run.biomes[0];
     const biome = data.biomes.find((b) => b.id === biomeId);
     if (!biome) throw new Error(`createGame: không có biome "${biomeId}"`);
-    this.biomeId = biomeId;
+    this.biomeNow = biomeId;
     this.world = createWorld(biome, this.rng, () => ++this.idSeq);
     const squadIds = opts.squad ?? data.heroes.filter((x) => x.starter).slice(0, 3).map((x) => x.id);
     squadIds.forEach((id, i) => {
@@ -125,6 +125,30 @@ export class Game {
     this.events.emit('launch', { shotId: shot.id, heroId, bodyId: b.id, x: b.x, z: b.z, dirX: ux, dirZ: uz, speed });
     this.events.emit('charge', { charges: this.charges, reason: 'launch' });
     return true;
+  }
+
+  /** Biome id of the court that is loaded now (changes when a run walks on to the next biome). */
+  get biomeId(): string { return this.biomeNow; }
+
+  /**
+   * Swap the court for another biome (walls, bumpers, floor zones, friction) and keep everything else: team HP, heroes,
+   * relics, run state. Enemies, projectiles and shots are cleared and the heroes go back to their start spots.
+   */
+  loadBiome(id: string): void {
+    const biome = this.data.biomes.find((b) => b.id === id);
+    if (!biome) throw new Error(`loadBiome: không có biome "${id}"`);
+    this.biomeNow = id;
+    const fresh = createWorld(biome, this.rng, () => ++this.idSeq);
+    const w = this.world;
+    w.w = fresh.w; w.d = fresh.d; w.friction = fresh.friction; w.bumpers = fresh.bumpers; w.zones = fresh.zones;
+    w.bodies = w.bodies.filter((b) => b.kind === 'hero');
+    this.shots.clear(); this.pairLast.clear();
+    let n = 0;
+    for (const b of w.bodies) {
+      const p = heroStart(n++, this.squadIds.length);
+      b.x = p.x; b.z = p.z; b.vx = 0; b.vz = 0; b.shotId = 0; b.knock = 0;
+    }
+    this.combat?.reset();
   }
 
   /** Start over in place: heroes back home, enemies and projectiles gone, bar full. */

@@ -19,29 +19,22 @@
 - Instanced particles fade with a per-instance alpha attribute (fading colour to black makes dark smoke).
 - Headless checks: Playwright Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`. In this cloud, the browser lives at `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`; `tools/check_devices.mjs` tries it first.
 
-## Balance bot (P12, 2026-12-10)
-Tool: `npx vitest run --config tools/bot/vitest.config.ts` (env `BOT_RUNS`, `BOT_OUT`). Plays each biome in real time through the core: think, aim in slow-mo, launch; random relic each draft; heal at the rest stop. Times are real seconds incl. 7 s on each draft and the 1.3 s clear pause.
+## Balance bot (P12 → P12b, 2026-12-10)
+Tool: `npx vitest run --config tools/bot/vitest.config.ts` (env `BOT_RUNS`, `BOT_OUT`). Plays **full runs** through the core: all 3 biomes in order, think, aim in slow-mo, launch; random relic each draft; heal at each rest stop. Times are real seconds incl. 7 s on each draft, 6 s at the rest stop and the 1.3 s clear pause.
 - **random**: random direction/power, fires as soon as a charge is up. **greedy**: best target (wind-up > low HP > near), waits for the shot. **human**: greedy + aim error ±8°, 0.6–1.6 s think + 0.5–1.4 s aim, sometimes chains through an ally on the line, avoids the Golem's shielded front.
-- A run is still one biome in code (see Run.finishRest); the 3-biome figure sums the biome medians. Real 3-biome runs add +15%/+30% enemy HP in biomes 2/3, so expect ~+1 min.
+- Team HP, relics, coins and boosts carry across biomes; enemy HP = `(1 + perBiome·biomeIdx)(1 + perWave·waveIdx)`.
 
-Tier 0, 32 seeds per row, after tuning:
+Tier 0, 48 seeds per row, `hpScale { perBiome 0.7, perWave 0.08 }`:
 
-| Biome | Bot | Wins | Median min | Median wave s (1–5) | Deaths by wave | HP left (wins) | Best chain | Shots |
-|---|---|---|---|---|---|---|---|---|
-| san_thuong | random | 32/32 | 2.3 | 24.4 / 23.3 / 25.7 / 29.8 / 19.0 | {} | 90% | 8 | 35 |
-| san_thuong | greedy | 32/32 | 4.2 | 21.2 / 26.1 / 92.6 / 46.4 / 29.1 | {} | 71% | 7.5 | 67 |
-| san_thuong | human | 30/32 | 4.0 | 28.8 / 27.5 / 50.9 / 55.0 / 48.7 | {"5":1} | 56% | 7 | 47 |
-| hem_chao_nong | random | 30/32 | 3.1 | 27.3 / 23.4 / 46.6 / 31.6 / 28.6 | {"5":2} | 59% | 7 | 55 |
-| hem_chao_nong | greedy | 20/32 | 6.9 | 26.2 / 22.1 / 154.0 / 44.3 / 39.8 | {"3":1,"4":8,"5":2} | 41% | 6 | 117 |
-| hem_chao_nong | human | 23/32 | 4.1 | 31.7 / 25.0 / 77.5 / 62.4 / 56.0 | {"4":5,"5":4} | 38% | 6 | 47 |
-| quang_truong_bang | random | 29/32 | 4.4 | 30.9 / 62.1 / 38.7 / 39.4 / 60.5 | {"5":1} | 52% | 7 | 76 |
-| quang_truong_bang | greedy | 25/32 | 5.6 | 27.3 / 93.6 / 47.0 / 56.4 / 55.3 | {"3":2,"4":1,"5":2} | 40% | 7 | 74.5 |
-| quang_truong_bang | human | 23/32 | 4.9 | 35.9 / 82.4 / 42.8 / 51.1 / 86.8 | {"3":4,"4":3,"5":1} | 30% | 6 | 54.5 |
+| Bot | Wins | Median min (wins) | Median min (all) | Median s per biome (1/2/3) | Deaths by wave (1–15) | Best chain | Shots |
+|---|---|---|---|---|---|---|---|
+| random | 40/48 | 7.9 | 7.9 | 135.6 / 167.5 / 137.7 | {"6":1,"7":1,"13":1,"15":1} | 12 | 114.5 |
+| greedy | 35/48 | 13.4 | 14.4 | 248.3 / 345.2 / 190.8 | {"7":1,"8":1,"9":1,"14":1,"15":1} | 10.5 | 208 |
+| human | 34/48 | **12.0** | **12.0** | 233.9 / 274.1 / 198.3 | {"5":1,"8":1,"9":2,"10":3,"13":1,"14":1,"15":1} | 11 | 123.5 |
 
-3-biome run (human bot, sum of biome medians): **13.1 min**
+Human bot: 71% wins, median full run 12.0 min (edge of the 12–15 target; real players read the cards longer than 7 s, so ~13 in practice). Random bot is faster than any human would be (relics pile up, 6–8 min): it is the floor, not a target.
 
-Changes from the first pass (3-biome 13.9 min, human wins 9/12, 3/12, 5/12; Golem waves up to 3–5 min):
-- Golem shield arc 120° → 90° (lone Golem walking into the squad stalled waves for minutes).
-- Waves: Sân Thượng w1 Bình Sơn 4→5, w2 +1 Pháo Chạy, w3 Bình Sơn 3→4; Hẻm w1 Bình Sơn 3→4, w4 Chai Tương Ớt 3→2 +1 Bình Sơn; Quảng Trường w1 Bình Sơn 5→6, w4 Golem 2→1 +1 Bình Sơn.
-- Bosses: Vua Bình Xịt HP 600→800 (died in ~25 s); Chảo Gang lanes 12→10, blast 15→12; Người Tuyết ice blocks 12→10.
-- Note: `shieldBlocksPct` in enemies.json is not read by combat (shield blocks all or nothing).
+What I tried (human median / win rate, 48 seeds): perBiome 0.15 → 11.1 min (first walk, 20/24); 0.30+perWave 0.12 → 11.1 / 67%; 0.45 → 11.6 / 69%; 0.55 → 12.0 (35/48 wins); 0.50+perWave 0.05 → 11.0 / 83%; **0.70 → 12.0 / 71%**. Raising HP scale mostly adds deaths at wave 9–10 (biome 2 waves 4–5) rather than minutes, so 0.7 is near the ceiling of what HP alone does.
+Gotchas:
+- Relics stack over 15 waves (12+ owned): the bot's HP before the last rest stop is ~100% in every win, so biome 3 is the easiest biome of the walk (~3.3 min). Next balance lever is relic power / draft count, not enemy HP.
+- `shieldBlocksPct` in enemies.json is not read by combat (shield blocks all or nothing).

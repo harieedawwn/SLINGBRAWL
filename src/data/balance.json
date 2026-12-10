@@ -39,7 +39,7 @@
     "biomes": ["san_thuong", "hem_chao_nong", "quang_truong_bang"],
     "wavesPerBiome": 5,
     "maxEnemiesOnCourt": 14,
-    "hpScale": { "perBiome": 0.15, "perWave": 0.08 },
+    "hpScale": { "perBiome": 0.7, "perWave": 0.08 },
     "coinsPerKill": [5, 10], "coinsBoss": 80,
     "reroll": { "base": 50, "step": 25 },
     "skipCoins": 20,

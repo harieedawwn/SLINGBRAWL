@@ -167,7 +167,7 @@ Boot.guard(() => {
   const skillFx = new SkillFx(view, game.events);
   mountDevSquad(data, [...game.squadIds]);
   const restart = (): void => {
-    run.setMode(mode.kind, mode.tier);
+    run.setMode(mode.kind, mode.tier, mode.kind === 'daily' ? dspec.biome : biomeId);
     game.reset(); endFor = 0;
     if (mode.kind === 'daily') game.rng.state = dspec.seed; lastWave = -1; runLogged = false;
     store.set({ result: '', hasSave: false, hp: game.team.max, boss: null, intro: null });
@@ -184,15 +184,15 @@ Boot.guard(() => {
       restOffer: run.restOffer ? relicView(data, run.restOffer) : null, restPrice: run.restPrice,
       healPct: bal.run.restStop.healPct, boostPct: bal.run.restStop.heroDmgPct,
       stats: {
-        wave: phase === 'won' ? run.waveTotal : run.waveIdx, waveTotal: run.waveTotal, kills: run.stats.kills,
+        wave: phase === 'won' ? run.waveTotal : run.wavesDone, waveTotal: run.waveTotal, kills: run.stats.kills,
         bestChain: run.stats.bestChain, time: run.stats.time, reward: run.coins,
       },
     };
   };
   const finishRunProfile = (): void => {
     const won = run.phase === 'won'; const kind = run.kind;
-    const score = kind === 'daily' ? dailyScore(data, won ? run.waveTotal : run.waveIdx, run.stats, won)
-      : kind === 'endless' ? endlessScore(run.loop, run.waveIdx, bal.run.wavesPerBiome) : 0;
+    const score = kind === 'daily' ? dailyScore(data, won ? run.waveTotal : run.wavesDone, run.stats, won)
+      : kind === 'endless' ? endlessScore(run.loop * bal.run.biomes.length + run.biomeIdx, run.waveIdx, bal.run.wavesPerBiome) : 0;
     const xu = profile.runEnded({ kind, tier: run.tier, won, coins: run.coins, score, dayKey: today });
     store.set({ end: { kind, tier: run.tier, xu, score, best: kind === 'daily' ? profile.dailyToday(today) : kind === 'endless' ? profile.data.endlessBest : 0 } });
     syncProfile();
@@ -338,6 +338,7 @@ Boot.guard(() => {
   const pipEls: HTMLElement[] = [];
   Boot.loop((dt) => {
     game.step(dt);
+    if (view.biomeId !== game.biomeId) view.setBiome(game.biomeId);
     const snap = game.snapshot();
     view.frame(snap, dt);
     skillFx.update(snap, dt);
@@ -391,7 +392,7 @@ Boot.guard(() => {
     tutorial.update(dt);
     store.set({
       selected: snap.selected, best: run.stats.bestChain, kills: run.stats.kills, hp: snap.team.hp, hpMax: snap.team.max,
-      wave: Math.min(run.waveTotal, run.waveIdx + 1), waveTotal: run.waveTotal,
+      wave: Math.min(run.waveTotal, run.wavesDone + 1), waveTotal: run.waveTotal,
       result: run.phase === 'won' && endFor > 0.6 ? 'won' : run.phase === 'lost' && endFor > 0.9 ? 'lost' : '',
     });
     const hpEl = refs.top?.querySelector('.teamhp');

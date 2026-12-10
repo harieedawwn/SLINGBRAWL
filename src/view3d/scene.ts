@@ -40,14 +40,19 @@ export function createStage(canvas: HTMLCanvasElement, sky: [string, string]): S
   back.position.set(6, 6, -12);
   scene.add(back);
 
+  scene.background = skyTexture(sky);
+  scene.fog = new THREE.Fog(0xe9dcc6, 34, 95);
+  return { renderer, scene, camera, sun };
+}
+
+/** Vertical sky gradient (biome palette top and horizon), used as scene background and for reflections. */
+export function skyTexture(sky: [string, string]): THREE.Texture {
   const [c, g] = cnv(16, 256);
   const gr = g.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, sky[0]); gr.addColorStop(0.55, '#a9d0ef'); gr.addColorStop(0.85, '#f1e2c8'); gr.addColorStop(1, sky[1]);
   g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
   const bg = tex(c); bg.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = bg;
-  scene.fog = new THREE.Fog(0xe9dcc6, 34, 95);
-  return { renderer, scene, camera, sun };
+  return bg;
 }
 
 /** Graphics level -> pixel ratio cap, shadow size, soft shadows (platform.md). */

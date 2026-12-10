@@ -15,9 +15,9 @@ type Style = 'random' | 'greedy' | 'human';
 const DT = 1 / 60;
 const DRAFT_READ = 7; // real seconds a player spends on the relic cards
 const REST_READ = 6;
-const MAX_REAL = 60 * 20;
+const MAX_REAL = 60 * 40;
 
-interface Result { biome: string; style: Style; won: boolean; deathWave: number; total: number; waves: number[]; hpLeft: number; bestChain: number; shots: number }
+interface Result { style: Style; won: boolean; deathWave: number; total: number; waves: number[]; hpLeft: number; bestChain: number; shots: number }
 
 const data = getData();
 
@@ -69,11 +69,12 @@ function pickTarget(g: Game, hero: Body, style: Style, r: Rng): { dx: number; dz
   return { dx, dz, power: Math.min(1, 0.45 + d / 14 + (style === 'human' ? r.range(-0.1, 0.1) : 0.1)) };
 }
 
-function play(biome: string, style: Style, seed: number): Result {
-  const g = createGame(data, seed, { combat: true, run: true, biome });
+/** One full run: every biome of `balance.run.biomes` in order, as the real game plays it. */
+function play(style: Style, seed: number): Result {
+  const g = createGame(data, seed, { combat: true, run: true });
   const run = g.run!;
   const r = new Rng(seed * 31 + 7);
-  let real = 0; let hpAtEnd = 1; let waveStart = 0; const waves: number[] = []; let lastWave = run.waveIdx; let shots = 0;
+  let real = 0; let hpAtEnd = 1; let waveStart = 0; const waves: number[] = []; let lastWave = run.waveNo; let shots = 0;
   let think = r.range(0.4, 1.0); let aim = -1; let chosen: Body | undefined; let read = -1;
   const thinkRange = style === 'human' ? [0.6, 1.6] : [0.3, 0.8];
   while (!run.over && real < MAX_REAL) {
@@ -87,7 +88,7 @@ function play(biome: string, style: Style, seed: number): Result {
       }
       continue;
     }
-    if (run.waveIdx !== lastWave) { waves.push(real - waveStart); waveStart = real; lastWave = run.waveIdx; }
+    if (run.waveNo !== lastWave) { waves.push(real - waveStart); waveStart = real; lastWave = run.waveNo; }
     if (run.phase === 'fight') {
       const idle = g.world.bodies.filter((b) => b.kind === 'hero' && b.shotId === 0 && Math.hypot(b.vx, b.vz) < 1);
       const waitShot = style !== 'random' && g.shotActive && g.charges < 3;
@@ -109,12 +110,12 @@ function play(biome: string, style: Style, seed: number): Result {
         }
       }
     }
-    if (process.env.BOT_DIAG && real - waveStart > 90 && Math.abs((real - waveStart) % 30) < DT) console.error('DIAG', biome, style, seed, run.waveIdx, g.world.bodies.filter((b) => b.kind !== 'hero').map((b) => `${b.defId}:${b.hp}@${b.x.toFixed(1)},${b.z.toFixed(1)}:${g.combat?.aiSnap(b)?.state}`).join(' '));
+    if (process.env.BOT_DIAG && real - waveStart > 90 && Math.abs((real - waveStart) % 30) < DT) console.error('DIAG', style, seed, run.waveNo, g.world.bodies.filter((b) => b.kind !== 'hero').map((b) => `${b.defId}:${b.hp}@${b.x.toFixed(1)},${b.z.toFixed(1)}:${g.combat?.aiSnap(b)?.state}`).join(' '));
     g.step(DT); real += DT;
   }
   if (run.phase === 'won') waves.push(real - waveStart - REST_READ);
   return {
-    biome, style, won: run.phase === 'won', deathWave: run.phase === 'lost' ? run.waveIdx + 1 : 0, total: real,
+    style, won: run.phase === 'won', deathWave: run.phase === 'lost' ? run.wavesDone + 1 : 0, total: real,
     waves, hpLeft: hpAtEnd, bestChain: run.stats.bestChain, shots,
   };
 }
@@ -124,28 +125,22 @@ const f1 = (x: number): string => x.toFixed(1);
 
 it('balance bot', () => {
   const N = Number(process.env.BOT_RUNS ?? 12);
+  const nb = data.balance.run.biomes.length; const wpb = data.balance.run.wavesPerBiome;
   const out: string[] = [];
-  const all: Result[] = [];
-  for (const biome of data.balance.run.biomes) {
-    for (const style of ['random', 'greedy', 'human'] as Style[]) {
-      const res: Result[] = [];
-      for (let i = 0; i < N; i++) res.push(play(biome, style, 1000 + i));
-      all.push(...res);
-      const won = res.filter((x) => x.won);
-      const deaths: Record<number, number> = {};
-      for (const x of res) if (x.deathWave) deaths[x.deathWave] = (deaths[x.deathWave] ?? 0) + 1;
-      const perWave = [0, 1, 2, 3, 4].map((w) => f1(med(res.map((x) => x.waves[w]).filter((v): v is number => v !== undefined))));
-      out.push(`| ${biome} | ${style} | ${won.length}/${N} | ${f1(med(res.map((x) => x.total)) / 60)} | ${perWave.join(' / ')} | ${JSON.stringify(deaths)} | ${Math.round(med(won.map((x) => x.hpLeft)) * 100)}% | ${med(res.map((x) => x.bestChain))} | ${med(res.map((x) => x.shots))} |`);
-    }
+  for (const style of ['random', 'greedy', 'human'] as Style[]) {
+    const res: Result[] = [];
+    for (let i = 0; i < N; i++) res.push(play(style, 1000 + i));
+    const won = res.filter((x) => x.won);
+    const deaths: Record<number, number> = {};
+    for (const x of res) if (x.deathWave) deaths[x.deathWave] = (deaths[x.deathWave] ?? 0) + 1;
+    // median seconds spent in each biome (5 waves, drafts and rest stop included), over the runs that got that far
+    const perBiome = Array.from({ length: nb }, (_, b) => f1(med(res.map((x) => x.waves.slice(b * wpb, (b + 1) * wpb)).filter((w) => w.length === wpb).map((w) => w.reduce((a, v) => a + v, 0)))));
+    out.push(`| ${style} | ${won.length}/${N} | ${f1(med(won.map((x) => x.total)) / 60)} | ${f1(med(res.map((x) => x.total)) / 60)} | ${perBiome.join(' / ')} | ${JSON.stringify(deaths)} | ${Math.round(med(won.map((x) => x.hpLeft)) * 100)}% | ${med(res.map((x) => x.bestChain))} | ${med(res.map((x) => x.shots))} |`);
   }
-  const human = all.filter((x) => x.style === 'human');
-  const byBiome = data.balance.run.biomes.map((b) => med(human.filter((x) => x.biome === b).map((x) => x.total)));
   const report = [
-    '| Biome | Bot | Wins | Median min | Median wave s (1–5) | Deaths by wave | HP left (wins) | Best chain | Shots |',
+    '| Bot | Wins | Median min (wins) | Median min (all) | Median s per biome (1/2/3) | Deaths by wave (1–15) | HP left at last rest (wins) | Best chain | Shots |',
     '|---|---|---|---|---|---|---|---|---|',
     ...out,
-    '',
-    `3-biome run (human bot, sum of biome medians): **${f1(byBiome.reduce((a, b) => a + b, 0) / 60)} min**`,
   ].join('\n');
   console.log('\n' + report);
   if (process.env.BOT_OUT) writeFileSync(process.env.BOT_OUT, report + '\n');
