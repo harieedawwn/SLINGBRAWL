@@ -1,5 +1,5 @@
 # P20 — Verify pass against the v2 spec, release 2.0.0
-Status: TODO
+Status: CLAIMED 2026-12-10T14:41:47Z
 Needs: P18 P19
 Touches: anything needed for fixes found; package.json (version), docs/**
 Model: Sonnet 5.5 · high — verify pass; cheaper than building at high
