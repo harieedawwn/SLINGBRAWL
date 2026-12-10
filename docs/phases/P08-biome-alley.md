@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T01:45:28Z
 Needs: P07
 Touches: src/view3d/arena/hem_chao_nong/**, src/view3d/actors/recipes/{sauce_bottle,bun,giant_pan}*, src/core/enemies/boss/chao_gang*, src/core/sim/zones/oil*
 Model: Sonnet 5.5 · medium
