@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10 02:58 UTC
 Needs: P10 P11
 Touches: src/data/*.json, src/view3d/**, src/audio/**, src/ui/**
 Model: Opus 5.5 · medium — tuning feel, difficulty curve and mix is taste
