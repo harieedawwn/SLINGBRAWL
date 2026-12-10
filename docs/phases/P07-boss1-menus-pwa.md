@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T00:02:52Z
 Needs: P06
 Touches: src/core/enemies/boss/**, src/view3d/actors/recipes/aerosol_king*, src/ui/screens/**, src/platform/**, public/**
 Model: Sonnet 5.5 · medium
