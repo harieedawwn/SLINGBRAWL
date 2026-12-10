@@ -20,8 +20,9 @@ export function ResultCard({ store, onRestart, onHub }: { store: Store; onRestar
     [t('result.time'), mmss(st.time)],
     [t('result.xu'), t('result.coins', { n: e.xu || st.reward })],
   ];
+  if (s.result === '' || s.rotate) return null;
   return (
-    <div class="overlay overlay--over" hidden={s.result === '' || s.rotate}>
+    <div class="overlay overlay--over">
       <div class="card card--result" role="dialog" aria-modal="true" aria-label={title}>
         <h2 class="card__title">{title}</h2>
         {won && !endless ? <p class="card__sub">{t('result.biomeWin')}</p> : null}

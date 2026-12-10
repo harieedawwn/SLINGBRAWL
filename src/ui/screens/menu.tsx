@@ -23,8 +23,9 @@ export interface MenuActions {
 /** Title: wordmark over the live rooftop. First tap is the user gesture that unlocks audio and fullscreen. */
 export function TitleScreen({ store, a }: { store: Store; a: MenuActions }) {
   const s = useStore(store);
+  if (s.screen !== 'title' || s.rotate) return null;
   return (
-    <div class="menu menu--title" hidden={s.screen !== 'title' || s.rotate}>
+    <div class="menu menu--title">
       <div class="title" role="dialog" aria-modal="true" aria-label="SLINGBRAWL">
         <h1 class="wordmark wordmark--big">SLINGBRAWL</h1>
         <p class="title__tag">{t('title.tagline')}</p>
@@ -52,8 +53,9 @@ function Lock({ label }: { label: string }) {
 /** Sân chung: the squad hops on the rooftop (3D, behind), the menu sits on the right. */
 export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
   const s = useStore(store);
+  if (s.screen !== 'hub' || s.rotate) return null;
   return (
-    <div class="menu menu--hub" hidden={s.screen !== 'hub' || s.rotate}>
+    <div class="menu menu--hub">
       <div class="panel" role="dialog" aria-modal="true" aria-label={t('game.title')}>
         <div class="panel__head">
           <span class="brand__name">SLINGBRAWL</span>
@@ -84,8 +86,9 @@ export function HubScreen({ store, a }: { store: Store; a: MenuActions }) {
 export function SquadScreen({ store, a }: { store: Store; a: MenuActions }) {
   const s = useStore(store);
   const n = s.pick.length;
+  if (s.screen !== 'squad' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'squad' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('squad.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('squad.back')} title={t('squad.back')} onClick={a.toHub}><IconClose /></button>

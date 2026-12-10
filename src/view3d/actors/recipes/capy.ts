@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fabric, vinyl, type FlashUniform } from '../../materials';
+import { bodySegments } from '../../quality';
 import { TAU, blobShadow, clamp, cnv, tex } from '../../util';
 import type { Actor } from '../actor';
 import { Jelly } from '../jelly';
@@ -98,7 +99,7 @@ function drawCapyFaces(): HTMLCanvasElement {
 }
 
 function capyBodyGeometry(): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 72, 52);
+  const g = new THREE.SphereGeometry(1, ...bodySegments());
   const p = g.attributes.position as THREE.BufferAttribute;
   const col: number[] = [];
   for (let i = 0; i < p.count; i++) {

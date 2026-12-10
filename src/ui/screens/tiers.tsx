@@ -9,8 +9,9 @@ export function TiersScreen({ store, a, onBack }: { store: Store; a: TierActions
   const s = useStore(store);
   const p = s.profile;
   const fx = p.tierFx.filter((x) => x.tier <= p.tierPick);
+  if (s.screen !== 'tiers' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'tiers' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('tiers.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('tiers.back')} title={t('tiers.back')} onClick={onBack}><IconClose /></button>

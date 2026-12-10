@@ -6,8 +6,9 @@ import { useStore, type Store } from '../store';
 export function TrophiesScreen({ store, onBack }: { store: Store; onBack(): void }) {
   const s = useStore(store);
   const have = s.trophies.filter((x) => x.done).length;
+  if (s.screen !== 'trophies' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'trophies' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('trophies.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('trophies.back')} title={t('trophies.back')} onClick={onBack}><IconClose /></button>

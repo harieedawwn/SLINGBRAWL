@@ -48,8 +48,9 @@ export function DraftScreen({ store, actions }: { store: Store; actions: RunActi
   const run = s.run;
   const open = run.phase === 'draft' && s.started && !s.rotate;
   const broke = run.coins < run.rerollCost;
+  if (!open) return null;
   return (
-    <div class="overlay overlay--draft" hidden={!open}>
+    <div class="overlay overlay--draft">
       <div class="draft" role="dialog" aria-modal="true" aria-label={t('draft.title')}>
         <div class="draft__head">
           <h2 class="draft__title">{t('draft.title')}</h2>
@@ -75,8 +76,9 @@ export function RestScreen({ store, actions }: { store: Store; actions: RunActio
   const run = s.run;
   const open = run.phase === 'rest' && s.started && !s.rotate;
   const canBuy = run.restOffer !== null && run.coins >= run.restPrice;
+  if (!open) return null;
   return (
-    <div class="overlay overlay--draft" hidden={!open}>
+    <div class="overlay overlay--draft">
       <div class="draft" role="dialog" aria-modal="true" aria-label={t('rest.title')}>
         <div class="draft__head">
           <h2 class="draft__title">{pick ? t('rest.pickHero') : t('rest.title')}</h2>

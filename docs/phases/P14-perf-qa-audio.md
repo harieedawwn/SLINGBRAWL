@@ -1,5 +1,5 @@
 # P14 — Mobile 60fps, QA-3/4/5/7/8, audio overhaul
-Status: CLAIMED 2026-12-10T13:25:18Z
+Status: DONE
 Needs: —
 Touches: src/view3d/scene.ts, src/view3d/vfx/**, src/view3d/aim.ts, src/view3d/juice.ts, src/view3d/actors/** (segments + blob shadow only), src/view3d/arena/san_thuong/**, src/ui/**, src/platform/**, src/audio/**, public/audio/**, src/locales/vi.json, src/data/balance.json, tests/**
 Model: Sonnet 5.5 · medium — every item has concrete numbers in the spec; checkable by grep, tests and Playwright
@@ -18,9 +18,14 @@ Read: docs/spec/v2/DECISIONS.md, docs/spec/v2/03_3D_MODELS_AND_MOBILE_PERF_GUIDE
 8. Audio per 04_AUDIO.md: delete the BGM synth, keep toggle + volume, optional `bgm.mp3` loop; tyre "bụp-boing" recipe (170→65 Hz sine + 280→190 Hz layer, 130 ms), warm hit thud with ±6% pitch, soft stretch and pop; remove per-chain rising notes; combo tiers 3/5/8/12/18 from the MP3s, preloaded as AudioBuffers, highest newly reached tier once per shot.
 
 ## Done when
-- [ ] Unit tests: preset table values; combo-tier picker (2→5 in one shot plays tier 2 only; never twice per shot); bgm loader resolves silently on 404.
-- [ ] `grep -rn "new THREE.Mesh" src/view3d/vfx` shows only pool construction; no PCFSoftShadowMap left.
-- [ ] Playwright script (add to tools/, text output only): 1280×720 HUD-vs-graffiti boxes don't intersect; 740×360 top HUD single line with "Đã hạ" visible; title screen button count printed and ≤ 20; WebGL-disabled launch (`--disable-gpu --disable-software-rasterizer` or stubbed getContext) shows the help panel.
-- [ ] check_devices 7/7, typecheck, tests, build green.
+- [x] Unit tests: preset table values; combo-tier picker (2→5 in one shot plays tier 2 only; never twice per shot); bgm loader resolves silently on 404.
+- [x] `grep -rn "new THREE.Mesh" src/view3d/vfx` shows only pool construction; no PCFSoftShadowMap left.
+- [x] Playwright script (add to tools/, text output only): 1280×720 HUD-vs-graffiti boxes don't intersect; 740×360 top HUD single line with "Đã hạ" visible; title screen button count printed and ≤ 20; WebGL-disabled launch (`--disable-gpu --disable-software-rasterizer` or stubbed getContext) shows the help panel.
+- [x] check_devices 7/7, typecheck, tests, build green.
 
 ## Log
+- Presets in `src/view3d/quality.ts` (dpr, shadows, PMREM, segments); `Stage.applyQuality` toggles shadowMap/sun/env (PMREM built lazily, Cao only). Auto-drop: once per session, 3 s under 45 fps (no toast yet — no toast UI exists).
+- VFX/aim/decals/telegraph meshes were already pool-built in constructors; grep shows only those. PCFSoft removed. Blob shadows stay on for all presets (ground contact), real shadows only on Cao.
+- QA-3 `showGpuFail` in main.ts (+ `gpu.*` in vi.json). QA-4: curb strips skip a gap around `half_tyre` (san_thuong). QA-5: team HP moved to top-right beside pause (graffiti owns top centre). QA-7: short layout shows "Đã hạ N", hint is nowrap. QA-8: every screen/overlay returns null when inactive (title = 6 buttons).
+- Audio: Music synth deleted -> `audio/bgm.ts` (loads public/audio/bgm.mp3, silent if missing/HTML fallback); `buffers.ts` loader, `combo.ts` picker (3/5/8/12/18, once per shot, reset on launch); tyre/hit/pop/stretch retuned; no per-chain bell. CREDITS line for the old loop removed.
+- Check: `node tools/check_p14.mjs <url>` (needs `?qa` added automatically; exposes `window.__graffitiBox`). Not done: portraits use no PMREM on Thấp/TB (slightly flatter), not checked on device.

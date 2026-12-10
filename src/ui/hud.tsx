@@ -23,11 +23,6 @@ export function Hud({ store, actions, refs, charges }: { store: Store; actions: 
           <span class="brand__wave num">{s.run.boss ? t('hud.bossWave') : t('hud.wave', { current: s.wave, total: s.waveTotal })}</span>
         </div>
         <div class="center">
-        <div class="chip teamhp" role="meter" aria-label={t('hud.teamHp')} aria-valuemin={0} aria-valuemax={s.hpMax} aria-valuenow={s.hp}>
-          <span class="teamhp__label">{t('hud.teamHp')}</span>
-          <span class="teamhp__bar"><span class="teamhp__fill" style={{ transform: `scaleX(${hpPct})` }} /></span>
-          <span class="teamhp__val num">{Math.ceil(s.hp)}/{s.hpMax}</span>
-        </div>
         {s.boss ? (
           <div class={`chip bosshp${s.boss.stunned ? ' stun' : ''}`} role="meter" aria-label={s.boss.name} aria-valuemin={0} aria-valuemax={s.boss.hpMax} aria-valuenow={s.boss.hp}>
             <span class="bosshp__name">{s.boss.name}</span>
@@ -35,6 +30,11 @@ export function Hud({ store, actions, refs, charges }: { store: Store; actions: 
             <span class="bosshp__phase num">{s.boss.stunned ? t('boss.stun') : t('hud.phase', { n: s.boss.phase })}</span>
           </div>
         ) : null}
+        </div>
+        <div class="chip teamhp" role="meter" aria-label={t('hud.teamHp')} aria-valuemin={0} aria-valuemax={s.hpMax} aria-valuenow={s.hp}>
+          <span class="teamhp__label">{t('hud.teamHp')}</span>
+          <span class="teamhp__bar"><span class="teamhp__fill" style={{ transform: `scaleX(${hpPct})` }} /></span>
+          <span class="teamhp__val num">{Math.ceil(s.hp)}/{s.hpMax}</span>
         </div>
         <button type="button" class="ibtn" aria-label={t('hud.pause')} title={t('hud.pause')} onClick={actions.pause}><IconPause /></button>
       </div>
@@ -55,7 +55,7 @@ export function Hud({ store, actions, refs, charges }: { store: Store; actions: 
         <div class="chip stats num">
           <span class="coins">{t('hud.coins', { n: s.run.coins })}</span>
           <span class="long"> · {t('hud.relics', { n: s.run.relics.length })} · {t('hud.best', { n: s.best })} · {t('hud.kills', { n: s.kills })}</span>
-          <span class="short"> · {t('hud.relics', { n: s.run.relics.length })} · x{s.best}</span>
+          <span class="short"> · {t('hud.kills', { n: s.kills })} · x{s.best}</span>
         </div>
       </div>
     </div>

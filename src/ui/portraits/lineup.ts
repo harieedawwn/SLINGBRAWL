@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameData } from '../../data';
 import { EXPR, type ExprName } from '../../view3d/actors/actor';
 import { buildHero } from '../../view3d/actors/recipes';
+import { dprCap } from '../../view3d/quality';
 import { createStage } from '../../view3d/scene';
 
 /**
@@ -13,7 +14,8 @@ export function runLineup(canvas: HTMLCanvasElement, data: GameData): void {
   const stage = createStage(canvas, ['#7fb6e6', '#e9dcc6']);
   const { renderer, scene, camera, sun } = stage;
   renderer.shadowMap.autoUpdate = true;
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  stage.applyQuality(2);
+  renderer.setPixelRatio(Math.min(dprCap(2), devicePixelRatio));
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ color: 0xc9bfae, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const heroes = data.heroes.map((d) => buildHero(d));

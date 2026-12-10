@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fabric, vinyl, type FlashUniform } from '../../materials';
+import { bodySegments } from '../../quality';
 import { blobShadow, clamp, tex } from '../../util';
 import type { Actor } from '../actor';
 import { Jelly } from '../jelly';
@@ -42,7 +43,7 @@ export interface Species {
 export type Accessory = (c: Ctx, color: string, tw: Required<NonNullable<Species['hatTweak']>>) => void;
 
 function bodyGeometry(b: BodySpec): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 64, 44);
+  const g = new THREE.SphereGeometry(1, ...bodySegments());
   const p = g.attributes.position as THREE.BufferAttribute;
   const base = 0.7075 * b.sy;
   for (let i = 0; i < p.count; i++) {

@@ -103,10 +103,18 @@ export function buildSanThuong(biome: BiomeDef): ArenaView {
       if (!geo) { geo = new RoundedBoxGeometry(w, h, d, 2, 0.06); geoCache.set(key, geo); }
       const m = new THREE.Mesh(geo, cm); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; group.add(m);
     };
-    for (let x = -AW / 2 - T / 2; x < AW / 2 + T / 2 - 0.1; x += 2.4) {
-      const w = Math.min(2.36, AW / 2 + T - x - T / 2);
-      block(x + w / 2, -AD / 2 - T / 2, w, T, hb); block(x + w / 2, AD / 2 + T / 2, w, T, hf);
-    }
+    // QA-4: a half tyre on the wall line sits in a real gap of the curb (its arch, not a block, is what the ball meets).
+    const gapsAt = (sign: number): [number, number][] =>
+      biome.bumpers.filter((b) => b.kind === 'half_tyre' && Math.sign(b.z) === sign).map((b): [number, number] => [b.x - b.r - 0.12, b.x + b.r + 0.12]);
+    const strip = (z: number, h: number, gaps: [number, number][]): void => {
+      for (let x = -AW / 2 - T / 2; x < AW / 2 + T / 2 - 0.1; x += 2.4) {
+        const x1 = x + Math.min(2.36, AW / 2 + T - x - T / 2);
+        let spans: [number, number][] = [[x, x1]];
+        for (const [g0, g1] of gaps) spans = spans.flatMap(([a, b]): [number, number][] => (g1 <= a || g0 >= b ? [[a, b]] : [[a, Math.min(b, g0)], [Math.max(a, g1), b]].filter(([p, q]) => q! - p! > 0.05) as [number, number][]));
+        for (const [a, b] of spans) block((a + b) / 2, z, b - a, T, h);
+      }
+    };
+    strip(-AD / 2 - T / 2, hb, gapsAt(-1)); strip(AD / 2 + T / 2, hf, gapsAt(1));
     for (let z = -AD / 2; z < AD / 2 - 0.1; z += 2.5) {
       const d = Math.min(2.46, AD / 2 - z);
       block(-AW / 2 - T / 2, z + d / 2, T, d, hb); block(AW / 2 + T / 2, z + d / 2, T, d, hb);
@@ -122,6 +130,7 @@ export function buildSanThuong(biome: BiomeDef): ArenaView {
 
   // low graffiti wall right behind the back curb: close enough to sit in frame at 16:9
   const wallZ = -AD / 2 - T - 0.3; const wallH = 1.8; const wallW = AW + 2.2;
+  let tag: THREE.Object3D | undefined;
   {
     const wall = new THREE.Mesh(new THREE.BoxGeometry(wallW, wallH, 0.5), new THREE.MeshStandardMaterial({ map: tex(brickTexture(512, 256, '#a2543d', false), true, [3.2, 0.9]), roughness: 0.92 }));
     wall.position.set(0, wallH / 2, wallZ); wall.castShadow = wall.receiveShadow = true; group.add(wall);
@@ -129,7 +138,7 @@ export function buildSanThuong(biome: BiomeDef): ArenaView {
     cap.position.set(0, wallH + 0.09, wallZ); cap.castShadow = true; group.add(cap);
     const gm = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, opacity: 0 });
     const gp = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.8), gm);
-    gp.position.set(0, wallH * 0.52, wallZ + 0.26); group.add(gp);
+    gp.position.set(0, wallH * 0.52, wallZ + 0.26); group.add(gp); tag = gp;
     const fontReady = Promise.race([document.fonts?.load(`800 120px "Baloo 2"`, TAG) ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
     void fontReady.then(() => { gm.map = tex(graffiti()); gm.opacity = 1; gm.needsUpdate = true; });
   }
@@ -182,6 +191,7 @@ export function buildSanThuong(biome: BiomeDef): ArenaView {
   const bumpers = buildBumpers(biome.bumpers, group);
   return {
     group, bumpers,
+    tag,
     showcase: [{ x: -4.8, y: wallH, z: wallZ }, { x: 4.8, y: wallH, z: wallZ }],
     hit(i, speed) { const b = bumpers[i]; if (b) hitBumper(b, speed); },
     update(dt) { for (const b of bumpers) updateBumper(b, dt); },

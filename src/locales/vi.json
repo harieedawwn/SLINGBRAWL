@@ -121,6 +121,11 @@
   "stay": "Ở lại",
   "leave": "Thoát"
  },
+ "gpu": {
+  "title": "Không bật được đồ họa 3D",
+  "body": "Trình duyệt đang tắt WebGL. Vào cài đặt trình duyệt, bật \"Tăng tốc phần cứng\" (Use hardware acceleration), rồi tải lại trang.",
+  "reload": "Tải lại"
+ },
  "settings": {
   "sfx": "Âm thanh hiệu ứng",
   "music": "Nhạc nền",

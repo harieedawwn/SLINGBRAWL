@@ -9,7 +9,8 @@ import { EXPR, type Actor } from './actors/actor';
 import { buildEnemy, buildHero } from './actors/recipes';
 import { renderPortrait } from '../ui/portraits/render';
 import { fitCamera, type FitPoint } from './camera';
-import { GFX, createStage, skyTexture, type Stage } from './scene';
+import { dprCap } from './quality';
+import { createStage, skyTexture, type Stage } from './scene';
 import { angLerp, clamp, lerp, rand, sharedTextures } from './util';
 import { Decals } from './vfx/decals';
 import { CombatFloor } from './vfx/telegraph';
@@ -85,16 +86,26 @@ export class View {
   // ---------- quality ----------
   setGraphics(level: number): void {
     this.gfx = clamp(level, 0, 2);
-    const g = GFX[this.gfx]!;
-    this.pixelRatio = Math.min(window.devicePixelRatio || 1, g.dpr);
-    const { renderer, sun } = this.stage;
-    renderer.shadowMap.type = g.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    if (sun.shadow.mapSize.x !== g.shadow) {
-      sun.shadow.mapSize.set(g.shadow, g.shadow);
-      sun.shadow.map?.dispose(); sun.shadow.map = null;
-    }
+    this.pixelRatio = Math.min(window.devicePixelRatio || 1, dprCap(this.gfx));
+    const { renderer } = this.stage;
+    this.stage.applyQuality(this.gfx);
     renderer.setPixelRatio(this.pixelRatio);
     renderer.setSize(this.size.w, this.size.h, false);
+  }
+
+  /** Screen box (CSS px) of the wall graffiti, for layout checks. Null when the biome has none. */
+  graffitiRect(): { x: number; y: number; w: number; h: number } | null {
+    const tag = this.arena.tag as THREE.Mesh | undefined;
+    if (!tag) return null;
+    const cam = this.stage.camera; cam.updateMatrixWorld(true); tag.updateWorldMatrix(true, false);
+    const gp = (tag.geometry as THREE.PlaneGeometry).parameters;
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      const v = this.tmpV.set((sx * gp.width) / 2, (sy * gp.height) / 2, 0).applyMatrix4(tag.matrixWorld).project(cam);
+      const px = (v.x * 0.5 + 0.5) * this.size.w; const py = (-v.y * 0.5 + 0.5) * this.size.h;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
 
   // ---------- biome ----------
@@ -260,14 +271,16 @@ export class View {
     renderer.render(scene, camera);
   }
 
-  /** Adaptive quality: drop one notch after 2 s averaging > 21 ms/frame. */
+  /** Adaptive quality: once per session, drop one notch after 3 s averaging < 45 fps (> 22 ms/frame). */
   private adapt(dt: number): void {
+    if (this.dropped) return;
     this.frameAvg = this.frameAvg * 0.95 + dt * 1000 * 0.05;
-    if (this.frameAvg > 21 && this.gfx > 0) {
+    if (this.frameAvg > 22 && this.gfx > 0) {
       this.slowFor += dt;
-      if (this.slowFor > 2) { this.slowFor = 0; this.frameAvg = 16; this.onAutoDrop?.(this.gfx - 1); }
+      if (this.slowFor > 3) { this.dropped = true; this.onAutoDrop?.(this.gfx - 1); }
     } else this.slowFor = 0;
   }
+  private dropped = false;
   onAutoDrop?: (level: number) => void;
 
   private heroFrame(st: ActorState, dt: number, simDt: number, t: number): void {

@@ -8,8 +8,9 @@ import { useStore, type Store } from './store';
 
 export function RotateGate({ store }: { store: Store }) {
   const s = useStore(store);
+  if (!s.rotate) return null;
   return (
-    <div class="rotate" hidden={!s.rotate} role="dialog" aria-modal="true" aria-label={t('rotate.title')}>
+    <div class="rotate" role="dialog" aria-modal="true" aria-label={t('rotate.title')}>
       <div class="rotate__phone" aria-hidden="true"><span /></div>
       <p class="rotate__title">{t('rotate.title')}</p>
       <p class="rotate__sub">{t('rotate.sub')}</p>
@@ -51,8 +52,9 @@ export function SettingsBody({ fullscreen, onFullscreen }: { fullscreen: boolean
 /** Settings from the title or the hub (not mid-run). */
 export function SettingsSheet({ store, onClose, onFullscreen }: { store: Store; onClose(): void; onFullscreen(): void }) {
   const s = useStore(store);
+  if (!s.settingsOpen || s.started || s.rotate) return null;
   return (
-    <div class="sheet-wrap" hidden={!s.settingsOpen || s.started || s.rotate} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div class="sheet-wrap" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={t('title.settings')}>
         <div class="sheet__head">
           <h2 class="sheet__title">{t('title.settings')}</h2>
@@ -67,8 +69,9 @@ export function SettingsSheet({ store, onClose, onFullscreen }: { store: Store; 
 export function PauseSheet({ store, actions }: { store: Store; actions: PauseActions }) {
   const s = useStore(store);
   const [asking, setAsking] = useState(false);
+  if (!s.paused || !s.started || s.rotate) return null;
   return (
-    <div class="sheet-wrap" hidden={!s.paused || !s.started || s.rotate} onClick={(e) => { if (e.target === e.currentTarget) actions.resume(); }}>
+    <div class="sheet-wrap" onClick={(e) => { if (e.target === e.currentTarget) actions.resume(); }}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={t('pause.title')}>
         <div class="sheet__head">
           <h2 class="sheet__title">{t('pause.title')}</h2>

@@ -7,8 +7,9 @@ export function DailyScreen({ store, onStart, onBack }: { store: Store; onStart(
   const s = useStore(store);
   const p = s.profile;
   const num = (n: number): string => (n > 0 ? String(n) : t('daily.none'));
+  if (s.screen !== 'daily' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'daily' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('daily.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('daily.back')} title={t('daily.back')} onClick={onBack}><IconClose /></button>

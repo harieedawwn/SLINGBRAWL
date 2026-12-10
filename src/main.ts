@@ -26,6 +26,18 @@ import { bindCombatFx } from './view3d/vfx/combat';
 import { SkillFx } from './view3d/vfx/skills';
 import { View } from './view3d/view';
 
+/** QA-3: no WebGL (hardware acceleration off): explain and offer a reload instead of a blank screen. */
+function showGpuFail(app: HTMLElement, err: unknown): void {
+  console.warn('[gpu]', err);
+  app.replaceChildren();
+  const box = document.createElement('div'); box.className = 'gpu-fail'; box.setAttribute('role', 'alert');
+  const title = document.createElement('h1'); title.textContent = t('gpu.title');
+  const body = document.createElement('p'); body.textContent = t('gpu.body');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = t('gpu.reload');
+  btn.addEventListener('click', () => location.reload());
+  box.append(title, body, btn); app.append(box);
+}
+
 Boot.guard(() => {
   if (new URLSearchParams(location.search).has('lineup')) {
     const c = document.getElementById('c') as HTMLCanvasElement;
@@ -65,8 +77,10 @@ Boot.guard(() => {
   const canvas = document.getElementById('c') as HTMLCanvasElement;
   const vignette = document.getElementById('slowmo')!;
   Boot.watchCanvas(canvas);
-  const view = new View(canvas, data, game.biomeId);
+  let view: View;
+  try { view = new View(canvas, data, game.biomeId); } catch (err) { showGpuFail(app, err); return; }
   view.setGraphics(settings.gfx);
+  if (new URLSearchParams(location.search).has('qa')) (window as unknown as { __graffitiBox: () => unknown }).__graffitiBox = () => view.graffitiRect();
   const fx = new FxLayer(app);
   const sfx = new Sfx(settings.sfx, settings.music);
   bindAudio(sfx, game.events, data);

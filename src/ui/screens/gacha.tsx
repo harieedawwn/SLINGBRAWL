@@ -25,8 +25,9 @@ export function GachaScreen({ store, a, onBack }: { store: Store; a: GachaAction
   const names = tList('gacha.cats');
   const list = p.items.filter((i) => i.cat === p.cat);
   const have = p.items.filter((i) => i.owned).length;
+  if (s.screen !== 'gacha' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'gacha' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('gacha.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('gacha.back')} title={t('gacha.back')} onClick={onBack}><IconClose /></button>

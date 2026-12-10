@@ -1,3 +1,4 @@
+import { bodySegments } from '../../quality';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -50,7 +51,10 @@ const once = (k: string, f: () => THREE.BufferGeometry): THREE.BufferGeometry =>
   if (!g) { g = f(); cache.set(k, g); }
   return g;
 };
-export const sph = (seg = 18): THREE.BufferGeometry => once(`s${seg}`, () => new THREE.SphereGeometry(1, seg, Math.max(8, Math.round(seg * 0.7))));
+export const sph = (want = 18): THREE.BufferGeometry => {
+  const seg = Math.min(want, bodySegments()[0]); // preset cap: 16 wide on phones, 20 on desktop
+  return once(`s${seg}`, () => new THREE.SphereGeometry(1, seg, Math.max(8, Math.round(seg * 0.7))));
+};
 /** Half sphere, open side down (y >= 0). */
 export const dome = (seg = 32): THREE.BufferGeometry => once(`d${seg}`, () => new THREE.SphereGeometry(1, seg, Math.round(seg / 2), 0, Math.PI * 2, 0, Math.PI / 2));
 /** Cone, base at y=0, tip at y=1. */

@@ -19,8 +19,9 @@ export function CollectionScreen({ store, onBack, setTab }: { store: Store; onBa
   const s = useStore(store);
   const list = s.dex[s.dexTab];
   const have = list.filter((i) => i.seen).length;
+  if (s.screen !== 'collection' || s.rotate) return null;
   return (
-    <div class="overlay overlay--squad" hidden={s.screen !== 'collection' || s.rotate}>
+    <div class="overlay overlay--squad">
       <div class="squad-screen" role="dialog" aria-modal="true" aria-label={t('collection.title')}>
         <div class="squad-screen__head">
           <button type="button" class="ibtn" aria-label={t('collection.back')} title={t('collection.back')} onClick={onBack}><IconClose /></button>
