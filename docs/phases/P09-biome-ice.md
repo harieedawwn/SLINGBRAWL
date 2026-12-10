@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-10T01:54Z
 Needs: P07
 Touches: src/view3d/arena/quang_truong_bang/**, src/view3d/actors/recipes/concrete_snowman*, src/core/enemies/boss/nguoi_tuyet*, src/core/sim/zones/ice*
 Model: Sonnet 5.5 · medium
