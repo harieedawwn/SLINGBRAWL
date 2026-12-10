@@ -1,15 +1,20 @@
 import * as THREE from 'three';
+import type { FireLane } from '../../core/events';
 import type { BodySnap, ProjectileSnap, Snapshot } from '../../core/sim/types';
 
 interface Slot { ring: THREE.Mesh; fill: THREE.Mesh; lane: THREE.Mesh; tip: THREE.Mesh }
 
 const RED = 0xff3b30;
+/** Floor-puddle colours by zone kind: [colour, emissive]. */
+const PUDDLE: Record<string, [number, number]> = { goo: [0x6b3fa0, 0x000000], oil: [0xb9741a, 0x2a1400], hot_sauce: [0xd8312e, 0x6a1208] };
 
 /** Combat floor readouts: red filling ring + attack lane under winding-up enemies, projectiles and goo puddles. All pooled. */
 export class CombatFloor {
   private readonly slots: Slot[] = [];
   private readonly shots: THREE.Mesh[] = [];
   private readonly puddles: THREE.Mesh[] = [];
+  private readonly laneFx: { mesh: THREE.Mesh; until: number; dur: number; hot: boolean; lane: FireLane }[] = [];
+  private now = 0; private aw = 13.4; private ad = 8.4;
   private readonly ringMat = new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false });
   private readonly fillMat = new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false });
   private readonly laneMat = new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false });
@@ -31,14 +36,44 @@ export class CombatFloor {
       const m = new THREE.Mesh(sph, new THREE.MeshStandardMaterial({ roughness: 0.25, emissive: 0x000000 }));
       m.visible = false; m.castShadow = true; scene.add(m); this.shots.push(m);
     }
+    const band = new THREE.PlaneGeometry(1, 1);
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(band, new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+      m.rotation.x = -Math.PI / 2; m.visible = false; m.layers.set(1); m.renderOrder = 2; scene.add(m);
+      this.laneFx.push({ mesh: m, until: 0, dur: 1, hot: false, lane: { axis: 'z', c: 0, w: 1 } });
+    }
     const cyl = new THREE.CylinderGeometry(1, 1, 0.04, 40);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(cyl, new THREE.MeshStandardMaterial({ color: 0x6b3fa0, roughness: 0.2, transparent: true, opacity: 0.8 }));
       m.visible = false; m.receiveShadow = true; m.layers.set(1); scene.add(m); this.puddles.push(m);
     }
   }
 
+  /** Fire lanes on the floor: a red band while the boss winds up, a hot orange one while it burns. */
+  showLanes(lanes: FireLane[], dur: number, hot: boolean): void {
+    for (const l of lanes) {
+      const f = this.laneFx.find((q) => q.until <= this.now) ?? this.laneFx[0]!;
+      f.lane = l; f.dur = dur; f.until = this.now + dur; f.hot = hot;
+    }
+  }
+
+  private lanes(t: number): void {
+    for (const f of this.laneFx) {
+      const m = f.mesh; const left = f.until - t;
+      if (left <= 0) { m.visible = false; continue; }
+      const k = left / f.dur; const mat = m.material as THREE.MeshBasicMaterial;
+      mat.color.setHex(f.hot ? 0xff8a1f : RED);
+      mat.opacity = f.hot ? 0.55 + 0.25 * Math.sin(t * 30) : 0.18 + 0.25 * (1 - k);
+      const len = (f.lane.axis === 'z' ? this.aw : this.ad);
+      m.scale.set(f.lane.axis === 'z' ? len : f.lane.w, f.lane.axis === 'z' ? f.lane.w : len, 1);
+      m.position.set(f.lane.axis === 'z' ? 0 : f.lane.c, 0.062, f.lane.axis === 'z' ? f.lane.c : 0);
+      m.visible = true;
+    }
+  }
+
   update(snap: Snapshot, t: number): void {
+    this.now = t; this.aw = snap.arena.w; this.ad = snap.arena.d;
+    this.lanes(t);
     let n = 0;
     for (const b of snap.bodies) {
       const a = b.ai;
@@ -88,10 +123,14 @@ export class CombatFloor {
   private zones(snap: Snapshot): void {
     let n = 0;
     for (const z of snap.zones) {
-      if (z.life === Infinity || z.life === null || z.kind === 'frost' || z.kind === 'slick' || n >= this.puddles.length) continue; // frost + slick: vfx/skills
+      const floorZone = z.kind === 'oil'; // permanent biome oil is drawn here too
+      if ((!floorZone && (z.life === Infinity || z.life === null)) || z.kind === 'frost' || z.kind === 'slick' || n >= this.puddles.length) continue; // frost + slick: vfx/skills
       const m = this.puddles[n++]!;
-      m.position.set(z.x, 0.03, z.z); m.scale.set(z.r, 1, z.r); m.visible = true;
-      (m.material as THREE.MeshStandardMaterial).opacity = Math.min(0.8, z.life * 1.6);
+      m.position.set(z.x, floorZone ? 0.02 : 0.03, z.z); m.scale.set(z.r, 1, z.r); m.visible = true;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      const [col, em] = PUDDLE[z.kind] ?? PUDDLE.goo!;
+      mat.color.setHex(col); mat.emissive.setHex(em);
+      mat.opacity = floorZone ? 0.78 : Math.min(0.8, z.life * 1.6);
     }
     for (let i = n; i < this.puddles.length; i++) this.puddles[i]!.visible = false;
   }

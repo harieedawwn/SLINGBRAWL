@@ -33,7 +33,9 @@ Boot.guard(() => {
   registerSW();
   const data = getData();
   const bal = data.balance;
-  const biomeId = bal.run.biomes[0] ?? 'san_thuong';
+  // ?biome=<id> starts the run in another biome (until the run walks through all of them)
+  const asked = new URLSearchParams(location.search).get('biome');
+  const biomeId = data.biomes.some((b) => b.id === asked) ? (asked as string) : bal.run.biomes[0] ?? 'san_thuong';
   const seed = (Date.now() >>> 0) ^ 0x5b1d;
   const ls: SaveStore = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -52,7 +54,7 @@ Boot.guard(() => {
   const canvas = document.getElementById('c') as HTMLCanvasElement;
   const vignette = document.getElementById('slowmo')!;
   Boot.watchCanvas(canvas);
-  const view = new View(canvas, data, biomeId);
+  const view = new View(canvas, data, game.biomeId);
   view.setGraphics(settings.gfx);
   const fx = new FxLayer(app);
   const sfx = new Sfx(settings.sfx);
@@ -249,7 +251,7 @@ Boot.guard(() => {
     if (run.version !== seenVersion) { seenVersion = run.version; store.set({ run: viewOf() }); }
     if (run.waveIdx !== lastWave && run.phase === 'fight' && store.state.started) {
       lastWave = run.waveIdx;
-      const bossId = data.biomes.find((b) => b.id === biomeId)?.waves[run.waveIdx]?.boss;
+      const bossId = data.biomes.find((b) => b.id === game.biomeId)?.waves[run.waveIdx]?.boss;
       const bd = typeof bossId === 'string' ? data.bosses.find((b) => b.id === bossId) : undefined;
       if (bd) {
         store.set({ intro: { name: bd.name, line: bd.intro ?? '' } });

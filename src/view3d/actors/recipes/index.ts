@@ -6,6 +6,9 @@ import { makeGooBlob } from '../enemy/goo_blob';
 import { makeTrashGolem } from '../enemy/trash_golem';
 import { makeSprayJelly } from './spray_jelly';
 import { makeAerosolKing } from './aerosol_king';
+import { makeBun } from './bun';
+import { makeGiantPan } from './giant_pan';
+import { makeSauceBottle } from './sauce_bottle';
 import '../accessories';
 import { axolotl } from './axolotl';
 import { beetle } from './beetle';
@@ -43,6 +46,9 @@ const ENEMY_RECIPES: Record<string, (def: EnemyDef, variant: number) => Actor> =
   trash_golem: (d) => makeTrashGolem(d.model.colors?.[0] ?? '#9aa1a8', d.radius),
   firecracker: (d) => makeFirecracker(d.model.colors?.[0] ?? '#d8312e', d.radius),
   aerosol_king: (d) => makeAerosolKing(d.model.colors?.[0] ?? '#b4693f', d.radius),
+  sauce_bottle: (d) => makeSauceBottle(d.model.colors?.[0] ?? '#e2412b', d.radius),
+  bun: (d) => makeBun(d.model.colors?.[0] ?? '#f3ece0', d.radius),
+  giant_pan: (d) => makeGiantPan(d.model.colors?.[0] ?? '#3a3532', d.radius),
 };
 
 /** Build a hero. Unknown recipes fall back to a Capy body that keeps the hero's hat colour. */

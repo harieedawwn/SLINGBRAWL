@@ -5,6 +5,7 @@ import { bossAsEnemy, bossStrike, bossWall, newBrain, tickBoss, type BossBrain }
 import { chainBonus } from '../sim/chain';
 import type { Game } from '../sim/game';
 import type { AiSnap, Body, ProjectileSnap } from '../sim/types';
+import { spawnDeathPuddle, tickHotZones } from '../sim/zones/hot_sauce';
 import { dominoDamage, hitDamage, shieldBlocks, slamDamage } from './damage';
 
 export interface Projectile {
@@ -67,6 +68,7 @@ export class Combat {
       if (br) tickBoss(this, b, st, br, dt); else tickEnemy(this, b, st, dt);
     }
     this.updateProjectiles(dt);
+    tickHotZones(this, dt);
   }
 
   private flushDead(): void {
@@ -75,6 +77,7 @@ export class Combat {
       const b = this.g.body(d.id); const st = this.ai.get(d.id);
       if (!b || !st) continue;
       this.g.events.emit('kill', { shotId: d.shotId, enemyId: d.id, enemyDef: st.def.id, x: b.x, z: b.z });
+      spawnDeathPuddle(this, b, st);
       this.g.removeBody(d.id);
       if (b.kind === 'boss') {
         // the boss falls: whatever it summoned goes with it
@@ -328,8 +331,8 @@ export class Combat {
       const k = br.cur?.kind;
       return {
         state: st.state, p: st.state === 'windup' ? Math.min(1, st.t / st.dur) : 0, fx: st.fx, fz: st.fz,
-        lane: k === 'roll' ? 9 : 0, ring: k === 'roll' ? b.r * 1.15 : b.r * 1.5, hpMax: st.hpMax,
-        kind: k === 'roll' ? 'roll' : k === 'spit_puddles' ? 'puddles' : k === 'summon' ? 'summon' : 'dash', shield: 0, phase: br.phase + 1,
+        lane: k === 'roll' ? 9 : 0, ring: k === 'roll' ? b.r * 1.15 : k === 'spin_pull_blast' ? numOf(br.cur?.pullRadius, 5) : b.r * 1.5, hpMax: st.hpMax,
+        kind: k === 'roll' ? 'roll' : k === 'spit_puddles' ? 'puddles' : k === 'summon' ? 'summon' : k === 'fire_lanes' ? 'lanes' : k === 'spin_pull_blast' ? 'blast' : 'dash', shield: 0, phase: br.phase + 1,
       };
     }
     const a = st.def.attack;

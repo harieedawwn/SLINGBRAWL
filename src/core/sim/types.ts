@@ -33,6 +33,8 @@ export interface Zone {
   frictionMul: number;
   /** Seconds left; Infinity for floor zones that belong to the biome. */
   life: number;
+  /** Damage per second to heroes standing inside (hot sauce). */
+  dps?: number;
 }
 
 export interface Shot {
@@ -72,7 +74,7 @@ export interface AiSnap {
   /** Lane length in world units (0 = no lane) and danger radius around the body. */
   lane: number; ring: number;
   hpMax: number;
-  kind: 'dash' | 'spit' | 'burst' | 'fuse' | 'puddles' | 'summon' | 'roll';
+  kind: 'dash' | 'spit' | 'burst' | 'fuse' | 'puddles' | 'summon' | 'roll' | 'lanes' | 'blast';
   /** Bosses: 1-based phase number (0 = not a boss). */
   phase: number;
   /** The shielded front arc in degrees (0 = none). */

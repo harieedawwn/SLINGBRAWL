@@ -54,6 +54,7 @@ export function bindCombatFx(view: View, bus: EventBus, bal: Balance, ui: JuiceU
     else if (e.kind === 'puddles') { burst(e.x, e.z, 14, c, 6); view.shake(sh.ally); }
     else if (e.kind === 'summon') { view.decals.ring(e.x, e.z, 0xffffff, e.r * 3, 0.4); burst(e.x, e.z, 16, c, 6); view.shake(sh.ally); }
     else if (e.kind === 'roll') { burst(e.x, e.z, 18, 0xe8e0d0, 7); view.shake(sh.enemy); }
+    else if (e.kind === 'blast') { view.decals.ring(e.x, e.z, 0xff7a2a, e.r * 2, 0.5); burst(e.x, e.z, 36, 0xffb43a, 12, true); burst(e.x, e.z, 14, 0x3a2a24, 6); view.shake(sh.big); }
     else if (e.kind === 'burst') { view.decals.ring(e.x, e.z, 0xffffff, e.r * 2, 0.35); burst(e.x, e.z, 16, 0xf3ece0, 7); view.shake(sh.ally); }
     else {
       view.decals.ring(e.x, e.z, 0xff7a2a, e.r * 2.3, 0.45); burst(e.x, e.z, 30, 0xffb43a, 10, true); burst(e.x, e.z, 14, 0x3a2a24, 5);
@@ -63,6 +64,13 @@ export function bindCombatFx(view: View, bus: EventBus, bal: Balance, ui: JuiceU
   }));
   offs.push(bus.on('bossTelegraph', (e) => {
     if (e.kind === 'spit_puddles') for (const p of e.points) view.decals.ring(p.x, p.z, 0xff3b30, e.r * 2.1, e.dur);
+    else if (e.kind === 'fire_lanes' && e.lanes) view.floor.showLanes(e.lanes, e.dur, false);
+    else if (e.kind === 'spin_pull_blast') { const st = view.actor(e.enemyId); if (st) view.decals.ring(st.x, st.z, 0xff7a2a, e.r * 2, e.dur); }
+  }));
+  offs.push(bus.on('bossFire', (e) => {
+    view.floor.showLanes(e.lanes, e.dur, true);
+    const st = view.actor(e.enemyId); if (st) burst(st.x, st.z, 20, 0xffb43a, 8, true);
+    view.shake(sh.ally);
   }));
   offs.push(bus.on('bossPhase', (e) => {
     const st = view.actor(e.enemyId); if (!st) return;

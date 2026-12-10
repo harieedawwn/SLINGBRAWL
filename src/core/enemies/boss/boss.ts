@@ -2,6 +2,8 @@ import type { BossDef, EnemyDef } from '../../../data/schema';
 import type { Combat } from '../../combat/combat';
 import type { Body } from '../../sim/types';
 import { numOf, setState, type EnemyAI } from '../ai';
+import './chao_gang';
+import { BOSS_ATTACKS } from './registry';
 
 type BossAttack = BossDef['phases'][number]['attacks'][number];
 
@@ -17,6 +19,8 @@ export interface BossBrain {
   strikeCd: number;
   /** Damage bonus (percent) while the boss is stunned after a roll or an interrupt. */
   vulnPct: number;
+  /** Scratch space for attacks that live in their own file (lanes, spin). */
+  mem: Record<string, unknown>;
 }
 
 /** The synthetic enemy record: lets hp, kills, hits and snapshots reuse the enemy machinery. */
@@ -29,7 +33,7 @@ export function bossAsEnemy(d: BossDef): EnemyDef {
 
 export function newBrain(def: BossDef): BossBrain {
   const roll = def.phases.flatMap((p) => p.attacks).find((a) => a.kind === 'roll');
-  return { def, phase: 0, next: 0, cur: null, targets: [], bounces: 0, strikeCd: 0, vulnPct: numOf(roll?.vulnerablePct, 50) };
+  return { def, phase: 0, next: 0, cur: null, targets: [], bounces: 0, strikeCd: 0, vulnPct: numOf(roll?.vulnerablePct, 50), mem: {} };
 }
 
 export function phaseAt(def: BossDef, hpPct: number): number {
@@ -48,9 +52,11 @@ function nearest(c: Combat, b: Body): Body | undefined {
 const cd = (a: BossAttack | null): number => numOf(a?.cooldown, 3);
 
 /** Where the boss telegraphs: puddle spots (on or near the heroes) or the summon ring. */
-function pickTargets(c: Combat, b: Body, a: BossAttack): { x: number; z: number }[] {
+function pickTargets(c: Combat, b: Body, a: BossAttack, br: BossBrain): { x: number; z: number }[] {
   const w = c.g.world;
   const out: { x: number; z: number }[] = [];
+  const impl = BOSS_ATTACKS[a.kind];
+  if (impl?.pick) return impl.pick(c, b, a, br);
   if (a.kind === 'spit_puddles') {
     const hs = heroes(c); const n = Math.max(1, numOf(a.count, 2));
     const r = numOf((a.puddle as { radius?: number } | undefined)?.radius, 1.3);
@@ -72,16 +78,18 @@ function pickTargets(c: Combat, b: Body, a: BossAttack): { x: number; z: number 
 function startAttack(c: Combat, b: Body, st: EnemyAI, br: BossBrain): void {
   const list = br.def.phases[br.phase]!.attacks;
   const a = list[br.next++ % list.length]!;
-  br.cur = a; br.targets = pickTargets(c, b, a); br.bounces = 0;
+  br.cur = a; br.targets = pickTargets(c, b, a, br); br.bounces = 0;
   setState(st, 'windup', numOf(a.telegraph, 1) * c.telegraphMul);
   st.locked = false; st.hitDone = false;
   b.vx = b.vz = 0;
   c.g.events.emit('windupStart', { enemyId: b.id, enemyDef: br.def.id });
-  c.g.events.emit('bossTelegraph', { enemyId: b.id, kind: a.kind, points: br.targets.map((p) => ({ ...p })), r: a.kind === 'spit_puddles' ? numOf((a.puddle as { radius?: number } | undefined)?.radius, 1.3) : b.r * 1.5, dur: st.dur });
+  c.g.events.emit('bossTelegraph', { enemyId: b.id, kind: a.kind, points: br.targets.map((p) => ({ ...p })), r: BOSS_ATTACKS[a.kind]?.ring?.(a, b) ?? (a.kind === 'spit_puddles' ? numOf((a.puddle as { radius?: number } | undefined)?.radius, 1.3) : b.r * 1.5), dur: st.dur, lanes: BOSS_ATTACKS[a.kind]?.lanes?.(br) });
 }
 
 function fire(c: Combat, b: Body, st: EnemyAI, br: BossBrain): void {
   const a = br.cur!; const g = c.g;
+  const impl = BOSS_ATTACKS[a.kind];
+  if (impl?.fire) { impl.fire(c, b, st, br); return; }
   if (a.kind === 'spit_puddles') {
     const p = (a.puddle ?? {}) as { radius?: number; duration?: number; slowPct?: number };
     const slow = numOf(p.slowPct, 50) / 100;
@@ -108,6 +116,7 @@ export function tickBoss(c: Combat, b: Body, st: EnemyAI, br: BossBrain, dt: num
   if (st.done) return;
   st.t += dt;
   br.strikeCd = Math.max(0, br.strikeCd - dt);
+  for (const k of Object.values(BOSS_ATTACKS)) k.tick?.(c, br, dt);
   const hpPct = (b.hp / Math.max(1, st.hpMax)) * 100;
   const ph = phaseAt(br.def, hpPct);
   if (ph !== br.phase) {
@@ -141,6 +150,8 @@ export function tickBoss(c: Combat, b: Body, st: EnemyAI, br: BossBrain, dt: num
       return;
     }
     case 'attack': {
+      const run = br.cur ? BOSS_ATTACKS[br.cur.kind]?.run : undefined;
+      if (run) { run(c, b, st, br, dt); return; }
       const sp = numOf(br.cur?.speed, 14);
       b.vx = st.fx * sp; b.vz = st.fz * sp;
       if (br.bounces >= numOf(br.cur?.bounces, 2) || st.t >= st.dur) {
@@ -170,6 +181,7 @@ export function bossWall(st: EnemyAI, br: BossBrain, nx: number, nz: number): vo
 
 /** Rolling boss touches a hero that is not mid-shot: hurt once per pass and shove them out of the lane. */
 export function bossStrike(c: Combat, br: BossBrain, hero: Body, boss: Body, x: number, z: number): boolean {
+  if (br.cur?.kind !== 'roll') return false;
   if (br.strikeCd > 0) return true;
   br.strikeCd = 0.7;
   c.damageTeam(numOf(br.cur?.dmg, 18), hero, x, z);

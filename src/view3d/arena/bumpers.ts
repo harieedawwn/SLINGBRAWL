@@ -55,14 +55,17 @@ function hydrant(r: number): THREE.Group {
   return wob;
 }
 
+/** Prop builders by bumper kind. Biome folders add theirs here (one registry line each). */
+export const BUMPER_PROPS: Record<string, (b: Bumper) => THREE.Group> = {
+  hydrant: (b) => hydrant(b.r),
+  half_tyre: (b) => halfTyre(b.r),
+};
+
 /** One prop per bumper from biomes.json, placed on its collision circle. */
 export function buildBumpers(list: Bumper[], parent: THREE.Object3D): BumperView[] {
   return list.map((b) => {
     const grp = new THREE.Group();
-    let view: THREE.Group;
-    if (b.kind === 'hydrant') view = hydrant(b.r);
-    else if (b.kind === 'half_tyre') view = halfTyre(b.r);
-    else view = tyreStack(b.r);
+    const view = (BUMPER_PROPS[b.kind] ?? ((o: Bumper) => tyreStack(o.r)))(b);
     grp.add(view); grp.position.set(b.x, 0, b.z); parent.add(grp);
     return { x: b.x, z: b.z, r: b.r, kind: b.kind, view, s: 1, sv: 0 };
   });
