@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { newGame, place, record, run } from '../helpers';
+import { data, newGame, place, record, run } from '../helpers';
+
+const lanesDmg = (data.bosses.find((b) => b.id === 'chao_gang')!.phases[0]!.attacks[0]!.dmg as number);
 
 function alley(seed = 5) {
   const g = newGame(seed, { combat: true, biome: 'hem_chao_nong' });
@@ -52,7 +54,7 @@ describe('Hẻm Chảo Nóng', () => {
     g.events.on('teamHit', (e) => hits.push(e.dmg));
     run(g, 8);
     expect(hits.length).toBeGreaterThanOrEqual(1);
-    expect(hits[0]).toBe(12);
+    expect(hits[0]).toBe(lanesDmg);
   });
   it('phase 2: spin pulls heroes in, blasts them out, then the boss is stunned and vulnerable', () => {
     const { g, boss, br } = alley();

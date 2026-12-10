@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newGame, place, record, run } from '../helpers';
+import { data, newGame, place, record, run } from '../helpers';
 
 function plaza(seed = 5) {
   const g = newGame(seed, { combat: true, biome: 'quang_truong_bang' });
@@ -29,7 +29,7 @@ describe('Quảng Trường Băng', () => {
     const h = g.world.bodies.find((q) => q.kind === 'hero')!;
     for (let i = 0; i < 240 * 8; i++) { g.step(1 / 240); place(h, -3, 3); }
     expect(log.some((l) => l.name === 'bossTelegraph' && (l.e as { kind: string }).kind === 'throw_ice_blocks')).toBe(true);
-    expect(log.some((l) => l.name === "teamHit" && (l.e as { dmg: number }).dmg === 12)).toBe(true);
+    expect(log.some((l) => l.name === "teamHit" && (l.e as { dmg: number }).dmg === (data.bosses.find((b) => b.id === "nguoi_tuyet_be_tong")!.phases[0]!.attacks[0]!.dmg as number))).toBe(true);
   });
   it('a block batted back by a fast hero hurts the boss for reflectDmgToBoss', () => {
     const { g, boss } = plaza();

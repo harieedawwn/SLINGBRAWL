@@ -15,9 +15,9 @@
       ],
       "zones": [],
       "waves": [
-        { "binh_son": 4 },
-        { "binh_son": 4, "bun_nhua": 1 },
-        { "binh_son": 3, "golem_nap_thung": 1, "phao_chay": 1 },
+        { "binh_son": 5 },
+        { "binh_son": 4, "bun_nhua": 1, "phao_chay": 1 },
+        { "binh_son": 4, "golem_nap_thung": 1, "phao_chay": 1 },
         { "binh_son": 4, "golem_nap_thung": 1, "phao_chay": 2, "bun_nhua": 1 },
         { "boss": "vua_binh_xit" }
       ],
@@ -34,10 +34,10 @@
       ],
       "zones": [ { "kind": "oil", "random": 3, "r": 1.1, "speedMul": 1.3, "frictionMul": 0.4 } ],
       "waves": [
-        { "binh_son": 3, "chai_tuong_ot": 2 },
+        { "binh_son": 4, "chai_tuong_ot": 2 },
         { "chai_tuong_ot": 2, "banh_bao_hoi": 1, "phao_chay": 2 },
         { "binh_son": 3, "golem_nap_thung": 1, "banh_bao_hoi": 1, "chai_tuong_ot": 1 },
-        { "chai_tuong_ot": 3, "banh_bao_hoi": 2, "phao_chay": 2, "golem_nap_thung": 1 },
+        { "chai_tuong_ot": 2, "banh_bao_hoi": 2, "phao_chay": 2, "golem_nap_thung": 1, "binh_son": 1 },
         { "boss": "chao_gang" }
       ],
       "dressing": "food_alley", "palette": { "floor": "#4a4440", "lines": ["#e2a238", "#c95a3a"], "sky": ["#3b3f6b", "#f0a46a"] }
@@ -53,10 +53,10 @@
       "zones": [],
       "rules": { "frozenEnemiesSlide": true, "frozenSlideDmg": 20 },
       "waves": [
-        { "binh_son": 5, "bun_nhua": 1 },
+        { "binh_son": 6, "bun_nhua": 1 },
         { "golem_nap_thung": 2, "binh_son": 3, "phao_chay": 1 },
         { "banh_bao_hoi": 2, "chai_tuong_ot": 2, "golem_nap_thung": 1, "phao_chay": 2 },
-        { "binh_son": 4, "golem_nap_thung": 2, "phao_chay": 2, "banh_bao_hoi": 1, "bun_nhua": 1 },
+        { "binh_son": 5, "golem_nap_thung": 1, "phao_chay": 2, "banh_bao_hoi": 1, "bun_nhua": 1 },
         { "boss": "nguoi_tuyet_be_tong" }
       ],
       "dressing": "ice_plaza", "palette": { "floor": "#cfe3ee", "lines": ["#ffffff", "#8fb6d6"], "sky": ["#a9c9e8", "#eef4fa"] }

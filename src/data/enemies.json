@@ -17,7 +17,7 @@
     {
       "id": "golem_nap_thung", "name": "Golem Nắp Thùng", "from": "san_thuong",
       "hp": 110, "radius": 0.66, "mass": 1.6, "walk": 0.7, "range": 2.5,
-      "traits": { "frontShieldDeg": 120, "shieldBlocksPct": 100, "shieldKnockbackPct": 30 },
+      "traits": { "frontShieldDeg": 90, "shieldBlocksPct": 100, "shieldKnockbackPct": 30 },
       "model": { "recipe": "trash_golem", "colors": ["#9aa1a8"] },
       "attack": { "kind": "dash", "telegraph": 1.3, "dashSpeed": 7, "dashTime": 0.3, "dmg": 14, "recover": 1.0, "cooldown": [3.0, 4.0] }
     },

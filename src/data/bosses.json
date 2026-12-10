@@ -4,7 +4,7 @@
     {
       "id": "vua_binh_xit", "name": "Vua Bình Xịt", "biome": "san_thuong",
       "intro": "Ai cho phép tụi bây xịt lên sân của ta?",
-      "hp": 600, "radius": 1.3, "mass": 5, "walk": 0.5,
+      "hp": 800, "radius": 1.3, "mass": 5, "walk": 0.5,
       "model": { "recipe": "aerosol_king" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
@@ -23,11 +23,11 @@
       "model": { "recipe": "giant_pan" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
-          { "kind": "fire_lanes", "telegraph": 1.0, "count": 2, "width": 0.9, "dmg": 12, "duration": 1.5, "cooldown": 4 },
+          { "kind": "fire_lanes", "telegraph": 1.0, "count": 2, "width": 0.9, "dmg": 10, "duration": 1.5, "cooldown": 4 },
           { "kind": "summon", "telegraph": 1.0, "enemy": "chai_tuong_ot", "count": 2, "cooldown": 9 }
         ] },
         { "untilHpPct": 0, "attacks": [
-          { "kind": "spin_pull_blast", "telegraph": 1.2, "pullRadius": 5, "pull": 4, "blastRadius": 3, "push": 14, "dmg": 15, "vulnerable": 2, "vulnerablePct": 50, "cooldown": 5 }
+          { "kind": "spin_pull_blast", "telegraph": 1.2, "pullRadius": 5, "pull": 4, "blastRadius": 3, "push": 14, "dmg": 12, "vulnerable": 2, "vulnerablePct": 50, "cooldown": 5 }
         ] }
       ]
     },
@@ -38,11 +38,11 @@
       "model": { "recipe": "concrete_snowman" },
       "phases": [
         { "untilHpPct": 50, "attacks": [
-          { "kind": "throw_ice_blocks", "telegraph": 1.1, "count": 2, "speed": 8, "dmg": 12, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
+          { "kind": "throw_ice_blocks", "telegraph": 1.1, "count": 2, "speed": 8, "dmg": 10, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
         ] },
         { "untilHpPct": 0, "attacks": [
           { "kind": "ice_armor", "telegraph": 1.0, "armorBreaksOn": ["chain>=2", "ice_block"], "absorbPct": 85, "duration": 10, "vulnerablePct": 50, "vulnerable": 1.5, "cooldown": 6 },
-          { "kind": "throw_ice_blocks", "telegraph": 0.9, "count": 3, "speed": 9, "dmg": 12, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
+          { "kind": "throw_ice_blocks", "telegraph": 0.9, "count": 3, "speed": 9, "dmg": 10, "reflectDmgToBoss": 60, "blockRadius": 0.4, "cooldown": 4 }
         ] }
       ]
     }
