@@ -1,5 +1,5 @@
 # P14 — Mobile 60fps, QA-3/4/5/7/8, audio overhaul
-Status: TODO
+Status: CLAIMED 2026-12-10T13:25:18Z
 Needs: —
 Touches: src/view3d/scene.ts, src/view3d/vfx/**, src/view3d/aim.ts, src/view3d/juice.ts, src/view3d/actors/** (segments + blob shadow only), src/view3d/arena/san_thuong/**, src/ui/**, src/platform/**, src/audio/**, public/audio/**, src/locales/vi.json, src/data/balance.json, tests/**
 Model: Sonnet 5.5 · medium — every item has concrete numbers in the spec; checkable by grep, tests and Playwright
